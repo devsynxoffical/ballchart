@@ -31,7 +31,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.devsynx.ballchart"
+        applicationId = "com.devsynx.ballchartpro"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

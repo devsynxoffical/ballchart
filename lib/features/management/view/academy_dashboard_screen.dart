@@ -19,6 +19,7 @@ import 'package:ballchart/features/profile/view/profile_screen.dart';
 import 'package:ballchart/features/profile/viewmodel/profile_viewmodel.dart';
 import 'package:ballchart/features/player/view/player_detail_screen.dart';
 import 'package:ballchart/features/coach/team_details/view/team_detail_screen.dart';
+import 'package:ballchart/features/court_timer/view/court_timer_screen.dart';
 
 String _teamDivisionLabel(String ageGroup) {
   final raw = ageGroup.trim().toUpperCase().replaceAll('U-', 'U').replaceAll(' ', '');
@@ -171,26 +172,55 @@ class _AcademyDashboardScreenState extends State<AcademyDashboardScreen> {
 
   PreferredSizeWidget _buildTopAppBar() {
     final academyName = context.watch<AcademyProvider>().academy.name.trim();
-    final titleText = academyName.isEmpty ? 'ACADEMY' : academyName.toUpperCase();
+    final titleText = academyName.isEmpty ? 'BallChart Pro' : academyName;
     return AppBar(
-      backgroundColor: bgColor,
+      backgroundColor: AppColors.surface,
       elevation: 0,
+      scrolledUnderElevation: 0.5,
       automaticallyImplyLeading: false,
-      title: Text(
-        titleText,
-        style: const TextStyle(
-          color: primaryColor,
-          fontFamily: 'Space Grotesk',
-          fontWeight: FontWeight.bold,
-          letterSpacing: -1,
-          fontSize: 18,
-        ),
+      title: Row(
+        children: [
+          Flexible(
+            child: Text(
+              titleText,
+              style: const TextStyle(
+                color: AppColors.inkPrimary,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.5,
+                fontSize: 19,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(
+              color: AppColors.primarySoft,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: const Text(
+              'ADMIN',
+              style: TextStyle(
+                color: AppColors.primary,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.6,
+              ),
+            ),
+          ),
+        ],
       ),
       actions: [
-        const MessagesIconButton(iconColor: Colors.white),
-        const NotificationBellButton(iconColor: Colors.white),
+        const MessagesIconButton(iconColor: AppColors.inkPrimary),
+        const NotificationBellButton(iconColor: AppColors.inkPrimary),
         const SizedBox(width: 8),
       ],
+      bottom: const PreferredSize(
+        preferredSize: Size.fromHeight(1),
+        child: Divider(height: 1, color: AppColors.border),
+      ),
     );
   }
 
@@ -248,7 +278,8 @@ class _AcademyDashboardScreenState extends State<AcademyDashboardScreen> {
       case 0: return _buildDashboard(provider);
       case 1: return _buildTeamsSection(provider);
       case 2: return _buildStaffSection(provider);
-      case 3: return _buildProfileSection(provider);
+      case 3: return const CourtTimerScreen();
+      case 4: return _buildProfileSection(provider);
       default: return _buildDashboard(provider);
     }
   }
@@ -636,21 +667,34 @@ class _AcademyDashboardScreenState extends State<AcademyDashboardScreen> {
   }
 
   Widget _buildModernBottomNav() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1C1B1B),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.5), blurRadius: 20)],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _newNavItem(0, Icons.dashboard_rounded, 'Dashboard'),
-          _newNavItem(1, Icons.groups_rounded, 'Teams'),
-          _newNavItem(2, Icons.badge_rounded, 'Staff'),
-          _newNavItem(3, Icons.person_rounded, 'Profile'),
-        ],
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          decoration: BoxDecoration(
+            color: AppColors.carbon,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.carbon.withValues(alpha: 0.25),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _newNavItem(0, Icons.dashboard_rounded, 'Overview'),
+              _newNavItem(1, Icons.groups_rounded, 'Teams'),
+              _newNavItem(2, Icons.badge_rounded, 'Staff'),
+              _newNavItem(3, Icons.timer_rounded, 'Clock'),
+              _newNavItem(4, Icons.person_rounded, 'Profile'),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -668,25 +712,27 @@ class _AcademyDashboardScreenState extends State<AcademyDashboardScreen> {
         borderRadius: BorderRadius.circular(16),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: isSelected ? BoxDecoration(
-            gradient: LinearGradient(
-              colors: [primaryColor.withOpacity(0.15), primaryColor.withOpacity(0.05)],
-            ),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.primary : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
-          ) : null,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: isSelected ? primaryColor : outlineColor, size: 22),
-              const SizedBox(height: 4),
+              Icon(
+                icon,
+                color: isSelected ? Colors.white : Colors.white60,
+                size: 21,
+              ),
+              const SizedBox(height: 3),
               Text(
                 label.toUpperCase(),
                 style: TextStyle(
-                  color: isSelected ? primaryColor : outlineColor,
-                  fontSize: 9,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  letterSpacing: 0.5,
+                  color: isSelected ? Colors.white : Colors.white60,
+                  fontSize: 9.5,
+                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                  letterSpacing: 0.4,
                 ),
               ),
             ],

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/services/api_service.dart';
 import 'package:ballchart/core/widgets/inbox_header_icons.dart';
+import 'package:ballchart/features/court_timer/view/court_timer_screen.dart';
 import 'package:ballchart/features/inbox/viewmodel/inbox_viewmodel.dart';
 import '../../../profile/viewmodel/profile_viewmodel.dart';
 import '../../../battle/view/battle_screen.dart';
@@ -19,16 +21,6 @@ class CoachHomeScreen extends StatefulWidget {
 class CoachHomeScreenState extends State<CoachHomeScreen> {
   int _currentTab = 0;
 
-  // BallChart Redesign Tokens - Same as Admin Panel
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color bgColor = Color(0xFF131313);
-  static const Color surfaceContainer = Color(0xFF201F1F);
-  static const Color surfaceHigh = Color(0xFF2A2A2A);
-  static const Color surfaceHighest = Color(0xFF353534);
-  static const Color outlineColor = Color(0xFF9D8F79);
-
-  /// Used by [AppNavigator] for a single shared exit flow.
-  /// Returns true if this screen consumed the back (switched to home tab).
   bool handleSystemBack() {
     if (_currentTab != 0) {
       setState(() => _currentTab = 0);
@@ -49,30 +41,36 @@ class CoachHomeScreenState extends State<CoachHomeScreen> {
   Widget build(BuildContext context) {
     context.watch<ProfileViewmodel>();
 
-    // Exit popup is owned by AppNavigator so coach / player / admin all share
-    // one consistent back → exit flow.
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: AppColors.canvas,
       appBar: AppBar(
-        backgroundColor: bgColor,
+        backgroundColor: AppColors.surface,
         elevation: 0,
+        scrolledUnderElevation: 0.5,
         automaticallyImplyLeading: false,
-        title: _buildEnhancedHeader(),
+        toolbarHeight: 70,
+        titleSpacing: 16,
+        title: _buildEditorialHeader(),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: AppColors.border),
+        ),
       ),
       body: IndexedStack(
         index: _currentTab,
         children: [
           const TeamsTab(),
+          const CourtTimerScreen(),
           BattleScreen(),
           EnhancedStrategyScreen(),
           ProfileScreen(),
         ],
       ),
-      bottomNavigationBar: _buildBottomNavigation(),
+      bottomNavigationBar: _buildCarbonPillNav(),
     );
   }
 
-  Widget _buildEnhancedHeader() {
+  Widget _buildEditorialHeader() {
     final user = context.watch<ProfileViewmodel>().user;
     final name = user?.username ?? 'Coach';
     final role = user?.role ?? 'coach';
@@ -85,143 +83,160 @@ class CoachHomeScreenState extends State<CoachHomeScreen> {
     final hasPhoto = picUrl.isNotEmpty &&
         (picUrl.startsWith('http://') || picUrl.startsWith('https://'));
 
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        children: [
-          if (hasPhoto) ...[
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: primaryColor.withValues(alpha: 0.55), width: 2),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Image.network(
-                picUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-              ),
+    return Row(
+      children: [
+        if (hasPhoto) ...[
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.primary, width: 2),
             ),
-            const SizedBox(width: 12),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  displayName,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                    fontFamily: 'Space Grotesk',
-                    height: 1.2,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: primaryColor.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: primaryColor.withValues(alpha: 0.4)),
-                      ),
-                      child: Text(
-                        role.toUpperCase().replaceAll('_', ' '),
-                        style: const TextStyle(
-                          color: primaryColor,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ),
-                    if (academyName.isNotEmpty) ...[
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
-                          academyName,
-                          style: const TextStyle(
-                            color: outlineColor,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ],
+            clipBehavior: Clip.antiAlias,
+            child: Image.network(
+              picUrl,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
             ),
           ),
-          const MessagesIconButton(),
-          const NotificationBellButton(),
+          const SizedBox(width: 12),
         ],
-      ),
-    );
-  }
-
-  Widget _buildBottomNavigation() {
-    return Container(
-      decoration: BoxDecoration(
-        color: surfaceContainer,
-        border: Border(top: BorderSide(color: outlineColor.withOpacity(0.1))),
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              _buildNavItem(0, Icons.home_outlined, Icons.home, 'HOME'),
-              _buildNavItem(1, Icons.sports_basketball_outlined, Icons.sports_basketball, 'GAMES'),
-              _buildNavItem(2, Icons.psychology_outlined, Icons.psychology, 'STRATEGY'),
-              _buildNavItem(3, Icons.person_outline, Icons.person, 'PROFILE'),
+              Text(
+                displayName,
+                style: const TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.inkPrimary,
+                  letterSpacing: -0.4,
+                  height: 1.15,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 3),
+              Row(
+                children: [
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.primarySoft,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      role.toUpperCase().replaceAll('_', ' '),
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                  if (academyName.isNotEmpty) ...[
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        academyName,
+                        style: const TextStyle(
+                          color: AppColors.inkMuted,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
         ),
+        const MessagesIconButton(iconColor: AppColors.inkPrimary),
+        const NotificationBellButton(iconColor: AppColors.inkPrimary),
+      ],
+    );
+  }
+
+  Widget _buildCarbonPillNav() {
+    return Container(
+      color: AppColors.canvas,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.carbon,
+              borderRadius: BorderRadius.circular(26),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.carbon.withValues(alpha: 0.22),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildNavItem(0, Icons.groups_outlined, Icons.groups_rounded, 'Teams'),
+                _buildNavItem(1, Icons.timer_outlined, Icons.timer_rounded, 'Clock'),
+                _buildNavItem(2, Icons.sports_basketball_outlined, Icons.sports_basketball_rounded, 'Games'),
+                _buildNavItem(3, Icons.draw_outlined, Icons.draw_rounded, 'Plays'),
+                _buildNavItem(4, Icons.person_outline_rounded, Icons.person_rounded, 'Profile'),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildNavItem(int index, IconData icon, IconData activeIcon, String label) {
+  Widget _buildNavItem(
+      int index, IconData icon, IconData activeIcon, String label) {
     final isActive = _currentTab == index;
-    
+
     return GestureDetector(
       onTap: () => setState(() => _currentTab = index),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: EdgeInsets.symmetric(
+            horizontal: isActive ? 13 : 10, vertical: 8),
         decoration: BoxDecoration(
-          color: isActive ? primaryColor.withOpacity(0.1) : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
+          color: isActive ? AppColors.primary : Colors.transparent,
+          borderRadius: BorderRadius.circular(18),
         ),
-        child: Column(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               isActive ? activeIcon : icon,
-              color: isActive ? primaryColor : outlineColor,
-              size: 24,
+              color: isActive
+                  ? Colors.white
+                  : Colors.white.withValues(alpha: 0.55),
+              size: 20,
             ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                color: isActive ? primaryColor : outlineColor,
-                fontSize: 10,
-                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                letterSpacing: 0.5,
+            if (isActive) ...[
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),

@@ -10,9 +10,9 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'BallChart',
+      title: 'BallChart Pro',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
+      theme: AppTheme.lightTheme,
       // Use `home` (not initialRoute '/splash') so Flutter does not also
       // push a bare '/' route that becomes the "Route not found" screen
       // sitting under the whole app and showing up on back.

@@ -5,10 +5,10 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = BallChart
+PRODUCT_NAME = BallChart Pro
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.devsynx.ballchart
+PRODUCT_BUNDLE_IDENTIFIER = com.devsynx.ballchartpro
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 com.devsynx. All rights reserved.

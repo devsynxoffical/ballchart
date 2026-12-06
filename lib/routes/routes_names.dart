@@ -1,5 +1,6 @@
-
 class RouteNames {
+  static const onboarding = '/onboarding';
+  static const courtTimer = '/court_timer';
   static const auth = '/auth';
   static const login = '/login';
   static const mainApp = '/mainApp';

@@ -8,8 +8,10 @@ import 'package:ballchart/features/auth/forgotpassword/view/enter_new_password_s
 import 'package:ballchart/features/auth/forgotpassword/view/password_reset_success_screen.dart';
 import 'package:ballchart/features/auth/view/auth_screen.dart';
 import 'package:ballchart/features/auth/view/registration_success_screen.dart';
+import 'package:ballchart/features/court_timer/view/court_timer_screen.dart';
 import 'package:ballchart/features/login/view/login_screen.dart';
 import 'package:ballchart/features/management/view/academy_dashboard_screen.dart';
+import 'package:ballchart/features/onboarding/view/onboarding_screen.dart';
 import 'package:ballchart/features/splash/view/splash_screen.dart';
 
 import '../features/auth/completeyourprofile/player/view/profile_player_screen.dart';
@@ -21,6 +23,11 @@ class AppRoutes {
       case '/':
       case '/splash':
         return MaterialPageRoute(builder: (_) => const SplashScreen());
+      case '/onboarding':
+        return MaterialPageRoute(builder: (_) => const OnboardingScreen());
+      case '/court_timer':
+        return MaterialPageRoute(
+            builder: (_) => const CourtTimerScreen(showAppBar: true));
       case '/auth':
         return MaterialPageRoute(builder: (_) => AuthScreen(initialRole: role));
       case '/login':
@@ -48,8 +55,6 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const AcademyDashboardScreen());
 
       default:
-        // Never leave users on a dead "Route not found" screen — send them
-        // back to splash so auth can re-route cleanly.
         return MaterialPageRoute(builder: (_) => const SplashScreen());
     }
   }
