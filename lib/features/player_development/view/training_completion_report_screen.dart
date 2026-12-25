@@ -77,7 +77,7 @@ class _TrainingCompletionReportScreenState extends State<TrainingCompletionRepor
               decoration: BoxDecoration(
                 color: PlayerDevelopmentTheme.surfaceHigh,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: PlayerDevelopmentTheme.outlineColor.withValues(alpha: 0.3)),
+                border: Border.all(color: AppColors.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

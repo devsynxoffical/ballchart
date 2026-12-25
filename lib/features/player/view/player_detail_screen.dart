@@ -54,9 +54,9 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
   }
 
   double _staffAvg(String k, double fallback) {
-    final avg = _staffPlayerJson?['averages'];
-    if (avg is! Map) return fallback;
-    final v = avg[k];
+    // The server sends these under `stats`; `averages` is an older shape.
+    final v = _asStringMap(_staffPlayerJson?['stats'])[k] ??
+        _asStringMap(_staffPlayerJson?['averages'])[k];
     if (v == null) return fallback;
     if (v is num) return v.toDouble();
     return double.tryParse(v.toString()) ?? fallback;
@@ -160,7 +160,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
 
   static Color get primaryContainer => AppColors.primary;
   static Color get background => AppColors.bg;
-  static Color get surfaceHigh => AppColors.surfaceAlt;
+  static Color get surfaceHigh => AppColors.surface;
   static Color get surfaceContainer => AppColors.surface;
   static Color get surfaceHighest => AppColors.surfaceRaised;
   static Color get outline => AppColors.textMuted;
@@ -320,6 +320,16 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                       Icons.lock_outline_rounded,
                       isPassword: true,
                     ),
+                    if (!isOwnProfile && provider.hasPermission('updatePlayer')) ...[
+                      Divider(height: 1, color: AppColors.textPrimary.withValues(alpha: 0.06)),
+                      SizedBox(
+                        width: double.infinity,
+                        child: TextButton(
+                          onPressed: () => _setNewPassword(context),
+                          child: const Text('Set new password'),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -327,6 +337,24 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
           ],
         );
       },
+    );
+  }
+
+  Future<void> _setNewPassword(BuildContext context) async {
+    final saved = await showDialog<String>(
+      context: context,
+      builder: (_) => _SetPasswordDialog(playerId: widget.player.id),
+    );
+    if (saved == null || !mounted) return;
+    setState(() {
+      widget.player.tempPassword = saved;
+      _staffPlayerJson = {...?_staffPlayerJson, 'tempPassword': saved};
+      _isPasswordVisible = true;
+    });
+    AppMessenger.show(
+      this.context,
+      message: 'New password saved. Share it with the player.',
+      kind: AppMessageKind.success,
     );
   }
 
@@ -720,9 +748,9 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      _metaChip(pos == '—' ? 'POS —' : pos),
-                      const SizedBox(width: 8),
-                      _metaChip(jersey == '—' ? '# —' : '#$jersey', accent: true),
+                      if (pos != '—') _metaChip(pos),
+                      if (pos != '—' && jersey != '—') const SizedBox(width: 8),
+                      if (jersey != '—') _metaChip('#$jersey', accent: true),
                     ],
                   ),
                   if (onTapHeroPhoto != null) ...[
@@ -751,7 +779,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
 
   Widget _avatarFallback() {
     return Container(
-      color: surfaceHighest,
+      color: AppColors.primarySoft,
       alignment: Alignment.center,
       child: Icon(Icons.person_outline_rounded, color: primaryContainer, size: 36),
     );
@@ -1015,8 +1043,12 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
         }
         
         final playerData = _asStringMap(dashboard['player']);
-        final stats = _asStringMap(playerData['stats']).isNotEmpty ? _asStringMap(playerData['stats']) : playerData;
-        
+        final stats = <String, dynamic>{
+          ...playerData,
+          ..._asStringMap(playerData['averages']),
+          ..._asStringMap(playerData['stats']),
+        };
+
         return _buildPerformanceContent(
           ppg: (stats['ppg'] ?? widget.player.ppg).toDouble(),
           apg: (stats['apg'] ?? widget.player.apg).toDouble(),
@@ -1105,12 +1137,12 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
               child: Center(child: CircularProgressIndicator(color: primaryContainer)),
             );
           }
-          final teamLabel = _staffStr('teamName', 'Unassigned');
+          final teamLabel = _staffStr('teamName', 'No team yet');
           return _buildBattleContent(
             totalBattles: _staffStatInt('matchesPlayed', widget.player.matchesPlayed),
             wins: _staffStatInt('wins', widget.player.wins),
             points: _staffStatInt('points', widget.player.points),
-            teamName: teamLabel.isEmpty ? 'Unassigned' : teamLabel,
+            teamName: teamLabel.isEmpty ? 'No team yet' : teamLabel,
             isOwnProfile: false,
             battleStats: null,
           );
@@ -1133,19 +1165,19 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
         final stats = _asStringMap(playerData['stats']).isNotEmpty ? _asStringMap(playerData['stats']) : playerData;
         final battleStats = _asStringMap(playerData['battleStats']);
         final teamObj = dashboard['team'];
-        var resolvedTeam = 'Unassigned';
+        var resolvedTeam = 'No team yet';
         if (teamObj is Map) {
           final n = _asStringMap(teamObj)['name']?.toString().trim();
           if (n != null && n.isNotEmpty) resolvedTeam = n;
         }
-        if (resolvedTeam == 'Unassigned') {
+        if (resolvedTeam == 'No team yet') {
           final pn = playerData['teamName']?.toString().trim();
           if (pn != null && pn.isNotEmpty) resolvedTeam = pn;
         }
         
         return _buildBattleContent(
-          totalBattles: battleStats['totalBattles'] ?? widget.player.matchesPlayed,
-          wins: battleStats['wins'] ?? widget.player.wins,
+          totalBattles: battleStats['totalBattles'] ?? stats['matchesPlayed'] ?? widget.player.matchesPlayed,
+          wins: battleStats['wins'] ?? stats['wins'] ?? widget.player.wins,
           points: battleStats['totalPoints'] ?? stats['points'] ?? widget.player.points,
           teamName: resolvedTeam,
           isOwnProfile: true,
@@ -1224,7 +1256,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                       ),
                     ),
                     Text(
-                      '$winRate% WR',
+                      '$winRate% wins',
                       style: TextStyle(
                         color: primaryContainer,
                         fontSize: 13,
@@ -1236,21 +1268,21 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    Expanded(child: _battleStatTile('W', wins.toString(), accent: true)),
+                    Expanded(child: _battleStatTile('Wins', wins.toString(), accent: true)),
                     const SizedBox(width: 8),
-                    Expanded(child: _battleStatTile('L', losses.toString())),
+                    Expanded(child: _battleStatTile('Losses', losses.toString())),
                     const SizedBox(width: 8),
-                    Expanded(child: _battleStatTile('GP', totalBattles.toString())),
+                    Expanded(child: _battleStatTile('Games', totalBattles.toString())),
                     const SizedBox(width: 8),
-                    Expanded(child: _battleStatTile('PTS', points.toString(), accent: true)),
+                    Expanded(child: _battleStatTile('Points', points.toString(), accent: true)),
                   ],
                 ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 12),
-        Padding(
+        if (isOwnProfile) const SizedBox(height: 12),
+        if (isOwnProfile) Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Container(
             width: double.infinity,
@@ -1273,9 +1305,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                if (!isOwnProfile)
-                  Text('Visible on your own profile', style: TextStyle(color: outline, fontSize: 13))
-                else if (recent.isEmpty)
+                if (recent.isEmpty)
                   Text('No recent games yet', style: TextStyle(color: outline, fontSize: 13))
                 else
                   ...recent.take(3).map((b) {
@@ -1625,6 +1655,74 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
             child: Text('Save', style: TextStyle(color: AppColors.onPrimary)),),
         ],
       ),
+    );
+  }
+}
+
+class _SetPasswordDialog extends StatefulWidget {
+  const _SetPasswordDialog({required this.playerId});
+
+  final String playerId;
+
+  @override
+  State<_SetPasswordDialog> createState() => _SetPasswordDialogState();
+}
+
+class _SetPasswordDialogState extends State<_SetPasswordDialog> {
+  final _controller = TextEditingController();
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final password = _controller.text.trim();
+    if (password.length < 6) {
+      setState(() => _error = 'Use at least 6 characters');
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await StaffService().updatePlayer(playerId: widget.playerId, password: password);
+      if (mounted) Navigator.pop(context, password);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = e.toString().replaceAll('Exception: ', '');
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Set new password'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        autocorrect: false,
+        enableSuggestions: false,
+        decoration: InputDecoration(
+          labelText: 'New password',
+          helperText: 'The player signs in with this from now on.',
+          helperMaxLines: 2,
+          errorText: _error,
+          errorMaxLines: 3,
+        ),
+        onSubmitted: (_) => _saving ? null : _save(),
+      ),
+      actions: [
+        TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancel')),
+        ElevatedButton(onPressed: _saving ? null : _save, child: Text(_saving ? 'Saving' : 'Save')),
+      ],
     );
   }
 }

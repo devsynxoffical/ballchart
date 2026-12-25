@@ -559,14 +559,17 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
       padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
       child: Row(
         children: [
-          UserAvatar(name: name, imageUrl: imageUrl, size: 40),
+          if (name == 'Not assigned')
+            const IconTile(Icons.person_add_rounded, size: 40)
+          else
+            UserAvatar(name: name, imageUrl: imageUrl, size: 40),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  name.displayCase,
+                  name == 'Not assigned' ? name : name.displayCase,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),

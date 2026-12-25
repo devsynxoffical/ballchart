@@ -18,7 +18,7 @@ class CoachTrainingAssignmentScreen extends StatefulWidget {
 
   static Color get primaryColor => AppColors.primary;
   static Color get bgColor => AppColors.bg;
-  static Color get surfaceHigh => AppColors.surfaceAlt;
+  static Color get surfaceHigh => AppColors.surface;
   static Color get outlineColor => AppColors.textMuted;
 
   @override

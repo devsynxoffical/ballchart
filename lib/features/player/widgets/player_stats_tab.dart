@@ -205,7 +205,12 @@ class PlayerStatsTabState extends State<PlayerStatsTab> {
 
         final dashboard = provider.playerDashboard!;
         final playerData = dashboard['player'] as Map<String, dynamic>? ?? {};
-        final battleStats = _asStringMap(dashboard['battleStats']);
+        // The server keeps these totals under the player's own `stats`.
+        final battleStats = [
+          dashboard['battleStats'],
+          playerData['battleStats'],
+          playerData['stats'],
+        ].map(_asStringMap).firstWhere((m) => m.isNotEmpty, orElse: () => const {});
 
         return RefreshIndicator(
           color: primaryColor,
@@ -362,7 +367,7 @@ class PlayerStatsTabState extends State<PlayerStatsTab> {
   }
 
   Widget _buildRecentGames(Map<String, dynamic> playerData, Map<String, dynamic> battleStats) {
-    final raw = battleStats['recentGames'] ?? playerData['recentGames'];
+    final raw = battleStats['recentGames'] ?? battleStats['recentBattles'] ?? playerData['recentGames'];
     final List<dynamic> games = raw is List ? raw : const [];
 
     if (games.isEmpty) {

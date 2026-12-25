@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
 
 import '../../../constants/colors.dart';
 

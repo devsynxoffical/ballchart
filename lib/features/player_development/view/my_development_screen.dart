@@ -282,7 +282,7 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
                         decoration: BoxDecoration(
                           color: PlayerDevelopmentTheme.surfaceHigh,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: PlayerDevelopmentTheme.outlineColor.withValues(alpha: 0.35)),
+                          border: Border.all(color: AppColors.border),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -409,7 +409,7 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
       decoration: BoxDecoration(
         color: PlayerDevelopmentTheme.surfaceHigh,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: PlayerDevelopmentTheme.outlineColor.withValues(alpha: 0.35)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -557,13 +557,13 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    a.sessionIntent.replaceAll('_', ' '),
+                    a.sessionIntent.replaceAll('_', ' ').displayCase,
                     style: TextStyle(color: PlayerDevelopmentTheme.primaryColor, fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                 ),
                 const Spacer(),
                 Text(
-                  pending ? 'Pending' : a.status,
+                  pending ? 'To do' : (a.status == 'completed' ? 'Done' : a.status.displayCase),
                   style: TextStyle(
                     color: pending ? AppColors.primary : AppColors.success,
                     fontSize: 12,
@@ -590,12 +590,12 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'Due: ${a.dueAt!.toLocal().toString().split(' ').take(2).join(' ')}',
+                  'Due ${formatGameTime(a.dueAt!.toLocal()).split(',').first}',
                   style: TextStyle(color: PlayerDevelopmentTheme.outlineColor.withValues(alpha: 0.8), fontSize: 12),
                 ),
               ),
             const SizedBox(height: 8),
-            Text('+${a.pointsValue} pts on completion', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+            Text('+${a.pointsValue} points', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
             if (pending) ...[
               const SizedBox(height: 12),
               SizedBox(
@@ -614,7 +614,7 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
                 ),
                 onPressed: () => _openCompletionReport(a),
                 icon: const Icon(Icons.picture_as_pdf_outlined, size: 20),
-                label: const Text('Open completion PDF'),
+                label: const Text('View report'),
               ),
             ],
           ],

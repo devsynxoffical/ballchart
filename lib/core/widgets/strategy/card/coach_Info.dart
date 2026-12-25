@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/widgets/strategy/card/role_Badge.dart';
 import 'package:ballchart/core/widgets/user_avatar.dart';
 
