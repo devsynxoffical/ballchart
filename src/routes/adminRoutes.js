@@ -7,30 +7,24 @@ const {
     updateAcademy,
     updateAcademyStatus,
     deleteAcademy,
+    resetAcademyPassword,
     deleteAcademyTeam,
     deleteUser,
     verifyUser,
 } = require('../controllers/adminController');
-const { protect } = require('../middleware/authMiddleware');
+const { protect, requirePlatformAdmin } = require('../middleware/authMiddleware');
 
-// Middleware to check if user is admin
-const admin = (req, res, next) => {
-    if (req.user && req.user.role === 'admin') {
-        next();
-    } else {
-        res.status(401);
-        throw new Error('Not authorized as an admin');
-    }
-};
+router.use(protect, requirePlatformAdmin);
 
-router.get('/users', protect, admin, getAllUsers);
-router.delete('/users/:id', protect, admin, deleteUser);
-router.put('/users/:id/verify', protect, admin, verifyUser);
-router.get('/academies', protect, admin, getAcademies);
-router.get('/academies/:id', protect, admin, getAcademyDetails);
-router.put('/academies/:id', protect, admin, updateAcademy);
-router.put('/academies/:id/status', protect, admin, updateAcademyStatus);
-router.delete('/academies/:id', protect, admin, deleteAcademy);
-router.delete('/academies/:academyId/teams/:teamId', protect, admin, deleteAcademyTeam);
+router.get('/users', getAllUsers);
+router.delete('/users/:id', deleteUser);
+router.put('/users/:id/verify', verifyUser);
+router.get('/academies', getAcademies);
+router.get('/academies/:id', getAcademyDetails);
+router.put('/academies/:id', updateAcademy);
+router.put('/academies/:id/status', updateAcademyStatus);
+router.post('/academies/:id/reset-password', resetAcademyPassword);
+router.delete('/academies/:id', deleteAcademy);
+router.delete('/academies/:academyId/teams/:teamId', deleteAcademyTeam);
 
 module.exports = router;

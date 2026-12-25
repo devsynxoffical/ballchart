@@ -1,8 +1,6 @@
 const express = require('express');
-const path = require('path');
 const dotenv = require('dotenv');
 const cors = require('cors');
-const jwt = require('jsonwebtoken');
 const connectDB = require('./config/db');
 const { Server } = require('socket.io');
 const http = require('http');
@@ -10,6 +8,8 @@ const http = require('http');
 dotenv.config();
 
 const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 const io = new Server(server, {
     cors: {
@@ -22,6 +22,8 @@ const io = new Server(server, {
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cors());
+app.use(require('./middleware/safeBody'));
+app.use(require('./utils/mediaLinks').signResponses);
 
 // Connect to Database
 connectDB();
@@ -36,9 +38,17 @@ app.use((req, res, next) => {
 
 const { serveMedia } = require('./controllers/uploadController');
 const presence = require('./utils/presence');
-// Persistent media (Mongo). Must be registered before static /uploads fallback.
+const Battle = require('./models/Battle');
+const { userFromToken } = require('./utils/session');
+const { academyRoom, userRoom } = require('./utils/events');
+const { isStaff } = require('./utils/userLookup');
+const { sameId } = require('./utils/academy');
+const { findUsableConversation } = require('./controllers/messagingController');
+// Persistent media (Mongo). The optional trailing `.ext` keeps URLs playable
+// on iOS AVPlayer while remaining compatible with legacy extension-less URLs.
+// Must be registered before static /uploads fallback.
+app.get('/uploads/media/:id.:ext', serveMedia);
 app.get('/uploads/media/:id', serveMedia);
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 app.get('/', (_req, res) => {
     res.send('BallChart Backend is running!');
@@ -62,66 +72,66 @@ app.use('/api/tactical', require('./routes/tacticalRoutes'));
 app.use(notFound);
 app.use(errorHandler);
 
-io.use((socket, next) => {
-    const token = socket.handshake.auth?.token;
-    if (!token) {
-        next(new Error('Unauthorized'));
-        return;
-    }
+io.use(async (socket, next) => {
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        socket.userId = decoded.id;
-        socket.userRole = decoded.role;
-        next();
+        const user = await userFromToken(socket.handshake.auth?.token || '');
+        if (!user) return next(new Error('Unauthorized'));
+        socket.user = user;
+        return next();
     } catch (err) {
-        next(new Error('Unauthorized'));
+        return next(new Error('Unauthorized'));
     }
 });
 
+/** A malformed or refused message is ignored instead of stopping the server. */
+const safely = (fn) => async (payload) => {
+    try {
+        await fn(payload || {});
+    } catch (err) {
+        if (err.name !== 'CastError') console.error('Socket event failed:', err.message);
+    }
+};
+
 // Socket.io Connection
 io.on('connection', (socket) => {
-    const userId = `${socket.userId || ''}`;
-    console.log('A user connected:', socket.id, userId);
+    const userId = `${socket.user._id}`;
+    const { academyId } = socket.user;
+    const canDirect = isStaff(socket.user);
 
-    if (userId && userId !== 'undefined') {
-        socket.join(`user:${userId}`);
-        const { becameOnline } = presence.addSocket(userId, socket.id);
-        if (becameOnline) {
-            io.emit('USER_ONLINE', { userId });
-        }
+    socket.join([userRoom(userId), academyRoom(academyId)]);
+    if (presence.addSocket(userId, socket.id, academyId).becameOnline) {
+        io.to(academyRoom(academyId)).emit('USER_ONLINE', { userId });
     }
 
-    socket.on('join_conversation', ({ conversationId } = {}) => {
-        if (conversationId) socket.join(`conversation:${conversationId}`);
-    });
+    socket.on('join_conversation', safely(async ({ conversationId }) => {
+        if (await findUsableConversation(socket.user, `${conversationId}`)) {
+            socket.join(`conversation:${conversationId}`);
+        }
+    }));
 
-    socket.on('leave_conversation', ({ conversationId } = {}) => {
-        if (conversationId) socket.leave(`conversation:${conversationId}`);
-    });
+    socket.on('leave_conversation', safely(({ conversationId }) => {
+        socket.leave(`conversation:${conversationId}`);
+    }));
 
-    socket.on('typing', ({ conversationId, isTyping } = {}) => {
-        if (!conversationId || !userId) return;
-        socket.to(`conversation:${conversationId}`).emit('TYPING', {
-            conversationId: `${conversationId}`,
-            userId,
-            isTyping: !!isTyping,
-        });
-    });
+    socket.on('typing', safely(({ conversationId, isTyping }) => {
+        const room = `conversation:${conversationId}`;
+        if (!socket.rooms.has(room)) return;
+        socket.to(room).emit('TYPING', { conversationId: `${conversationId}`, userId, isTyping: !!isTyping });
+    }));
 
-    socket.on('join_tactical_room', ({ battleId }) => {
-        if (battleId) socket.join(`tactical:${battleId}`);
-    });
+    socket.on('join_tactical_room', safely(async ({ battleId }) => {
+        const battle = await Battle.findById(`${battleId}`).select('managedBy');
+        if (battle && sameId(battle.managedBy, academyId)) socket.join(`tactical:${battleId}`);
+    }));
 
-    socket.on('TACTICAL_ANIMATION_FRAME', (payload) => {
-        if (!payload || !payload.battleId) return;
-        socket.to(`tactical:${payload.battleId}`).emit('TACTICAL_ANIMATION_FRAME', payload);
-    });
+    socket.on('TACTICAL_ANIMATION_FRAME', safely((payload) => {
+        const room = `tactical:${payload.battleId}`;
+        if (canDirect && socket.rooms.has(room)) socket.to(room).emit('TACTICAL_ANIMATION_FRAME', payload);
+    }));
 
     socket.on('disconnect', () => {
-        console.log('User disconnected:', socket.id);
-        const { becameOffline } = presence.removeSocket(userId, socket.id);
-        if (becameOffline) {
-            io.emit('USER_OFFLINE', { userId });
+        if (presence.removeSocket(userId, socket.id).becameOffline) {
+            io.to(academyRoom(academyId)).emit('USER_OFFLINE', { userId });
         }
     });
 });

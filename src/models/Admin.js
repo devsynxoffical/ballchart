@@ -16,6 +16,23 @@ const adminSchema = mongoose.Schema(
             type: String,
             required: [true, 'Please add a password'],
         },
+        // Raised when the password changes, which ends older sign-ins.
+        tokenVersion: {
+            type: Number,
+            default: 0,
+        },
+        mustChangePassword: {
+            type: Boolean,
+            default: false,
+        },
+        // Platform operator. Set by hand in the database, never through the API.
+        isPlatformAdmin: {
+            type: Boolean,
+            default: false,
+        },
+        resetCodeHash: { type: String, select: false },
+        resetCodeExpires: { type: Date, select: false },
+        resetCodeTries: { type: Number, default: 0, select: false },
         role: {
             type: String,
             default: 'admin',

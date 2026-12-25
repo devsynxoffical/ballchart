@@ -3,6 +3,11 @@ const Admin = require('../models/Admin');
 const Coach = require('../models/Coach');
 const Player = require('../models/Player');
 const Team = require('../models/Team');
+const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
+const { emitToAcademy, disconnectUser } = require('../utils/events');
+const { resolveAcademyId } = require('../utils/academy');
+const accountDeletion = require('../utils/accountDeletion');
 
 const resolveAcademyScope = async (academyId) => {
     const academy = await Admin.findById(academyId).select('_id');
@@ -14,7 +19,7 @@ const resolveAcademyScope = async (academyId) => {
 
 const getUsersByScope = async ({ academyId, role }) => {
     const coachRoleFilter = role === 'coach'
-        ? { role: { $in: ['coach', 'assistant_coach', 'head_coach'] } }
+        ? { role: { $in: ['coach', 'assistant_coach', 'head_coach', 'custom'] } }
         : {};
     const playerRoleFilter = role === 'player' ? { role: 'player' } : {};
 
@@ -23,7 +28,7 @@ const getUsersByScope = async ({ academyId, role }) => {
         : await Coach.find({
             ...(academyId ? { managedBy: academyId } : {}),
             ...coachRoleFilter,
-        }).select('-password');
+        }).select('-password -tempPassword');
 
     const coachIds = coaches.map((coach) => coach._id);
 
@@ -34,7 +39,7 @@ const getUsersByScope = async ({ academyId, role }) => {
                 ? { $or: [{ managedBy: academyId }, { managedBy: { $in: coachIds } }] }
                 : {}),
             ...playerRoleFilter,
-        }).select('-password');
+        }).select('-password -tempPassword');
 
     return [
         ...coaches.map((coach) => ({ ...coach.toObject(), type: 'coach' })),
@@ -65,7 +70,7 @@ const getAllUsers = asyncHandler(async (req, res) => {
 // @route   GET /api/admin/academies
 // @access  Private/Admin
 const getAcademies = asyncHandler(async (req, res) => {
-    const academies = await Admin.find({}).select('-password').sort({ createdAt: -1 });
+    const academies = await Admin.find({}).select('-password -tempPassword').sort({ createdAt: -1 });
 
     const payload = await Promise.all(
         academies.map(async (academy) => {
@@ -112,13 +117,13 @@ const getAcademies = asyncHandler(async (req, res) => {
 const getAcademyDetails = asyncHandler(async (req, res) => {
     const academyId = await resolveAcademyScope(req.params.id);
 
-    const academy = await Admin.findById(academyId).select('-password');
+    const academy = await Admin.findById(academyId).select('-password -tempPassword');
     if (!academy) {
         res.status(404);
         throw new Error('Academy not found');
     }
 
-    const staff = await Coach.find({ managedBy: academyId }).select('-password');
+    const staff = await Coach.find({ managedBy: academyId }).select('-password -tempPassword');
     const teams = await Team.find({ managedBy: academyId })
         .populate('players', 'username email role position ageRange isVerified profileCompleted profileImageUrl profilePic')
         .populate('coachStaffId', 'username email role isVerified')
@@ -134,7 +139,7 @@ const getAcademyDetails = asyncHandler(async (req, res) => {
             { managedBy: { $in: staffIds } },
             uniquePlayerIds.length > 0 ? { _id: { $in: uniquePlayerIds } } : { _id: null },
         ],
-    }).select('-password');
+    }).select('-password -tempPassword');
 
     res.status(200).json({
         academy: {
@@ -247,8 +252,9 @@ const updateAcademyStatus = asyncHandler(async (req, res) => {
     }
 
     const updated = await academy.save();
+    if (updated.isTempBanned || updated.isStopped) disconnectUser(req.io, updated._id);
 
-    req.io.emit('ACADEMY_STATUS_UPDATED', { academyId: updated._id, status: updated.approvalStatus, action: normalizedAction });
+    emitToAcademy(req.io, updated._id, 'ACADEMY_STATUS_UPDATED', { academyId: updated._id, status: updated.approvalStatus, action: normalizedAction });
 
     res.status(200).json({
         _id: updated._id,
@@ -272,22 +278,35 @@ const deleteAcademy = asyncHandler(async (req, res) => {
         throw new Error('Academy not found');
     }
 
-    const staff = await Coach.find({ managedBy: academyId }).select('_id');
-    const staffIds = staff.map((member) => member._id);
+    if (academy.isPlatformAdmin) {
+        res.status(400);
+        throw new Error('A platform account cannot be deleted here');
+    }
 
-    await Team.deleteMany({ managedBy: academyId });
-    await Player.deleteMany({
-        $or: [
-            { managedBy: academyId },
-            { managedBy: { $in: staffIds } },
-        ],
-    });
-    await Coach.deleteMany({ managedBy: academyId });
-    await academy.deleteOne();
-
-    req.io.emit('ACADEMY_DELETED', { academyId });
+    const removedIds = await accountDeletion.deleteAcademy(academy);
+    emitToAcademy(req.io, academyId, 'ACADEMY_DELETED', { academyId });
+    removedIds.forEach((id) => disconnectUser(req.io, id));
 
     res.status(200).json({ message: 'Academy and related data deleted successfully' });
+});
+
+// @desc    Set a one-time password for an academy admin who lost theirs
+// @route   POST /api/admin/academies/:id/reset-password
+// @access  Private/Admin
+const resetAcademyPassword = asyncHandler(async (req, res) => {
+    const academy = await Admin.findById(req.params.id);
+    if (!academy) {
+        res.status(404);
+        throw new Error('Academy not found');
+    }
+    const password = crypto.randomBytes(9).toString('base64url');
+    academy.password = await bcrypt.hash(password, await bcrypt.genSalt(10));
+    academy.tokenVersion = (academy.tokenVersion || 0) + 1;
+    academy.mustChangePassword = true;
+    await academy.save();
+    disconnectUser(req.io, academy._id);
+    // Shown once, only the hash is stored.
+    res.status(200).json({ email: academy.email, oneTimePassword: password });
 });
 
 // @desc    Delete team inside an academy
@@ -342,31 +361,14 @@ const deleteUser = asyncHandler(async (req, res) => {
         throw new Error('User does not belong to selected academy');
     }
 
+    const userAcademyId = await resolveAcademyId(user);
     if (resolvedType === 'coach') {
-        await Team.updateMany(
-            { coachingStaff: user._id },
-            { $pull: { coachingStaff: user._id } }
-        );
-        await Team.updateMany(
-            { coachStaffId: user._id },
-            { $set: { coachStaffId: null } }
-        );
-        await Team.updateMany(
-            { assistantCoachStaffId: user._id },
-            { $set: { assistantCoachStaffId: null } }
-        );
+        await accountDeletion.deleteStaffMember(user);
+    } else {
+        await accountDeletion.deletePlayers([user]);
     }
-
-    if (resolvedType === 'player') {
-        await Team.updateMany(
-            { players: user._id },
-            { $pull: { players: user._id } }
-        );
-    }
-
-    await user.deleteOne();
-
-    req.io.emit('USER_DELETED', { id, type: resolvedType, academyId });
+    disconnectUser(req.io, user._id);
+    emitToAcademy(req.io, userAcademyId, 'USER_DELETED', { id, type: resolvedType, academyId });
 
     res.status(200).json({ message: `${resolvedType === 'coach' ? 'Coach' : 'Player'} removed` });
 });
@@ -394,7 +396,7 @@ const verifyUser = asyncHandler(async (req, res) => {
     user.isVerified = !user.isVerified;
     const updatedUser = await user.save();
 
-    req.io.emit('USER_VERIFIED', { id: updatedUser._id, type: resolvedType, isVerified: updatedUser.isVerified, academyId });
+    emitToAcademy(req.io, await resolveAcademyId(updatedUser), 'USER_VERIFIED', { id: updatedUser._id, type: resolvedType, isVerified: updatedUser.isVerified, academyId });
 
     res.json({
         _id: updatedUser._id,
@@ -412,6 +414,7 @@ module.exports = {
     updateAcademy,
     updateAcademyStatus,
     deleteAcademy,
+    resetAcademyPassword,
     deleteAcademyTeam,
     deleteUser,
     verifyUser,

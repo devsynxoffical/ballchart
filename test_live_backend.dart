@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
@@ -33,7 +34,7 @@ void main() async {
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'email': 'admin@test.com',
-        'password': 'password123',
+        'password': Platform.environment['TEST_PASSWORD'] ?? '',
       }),
     );
     print('✅ Admin login test: ${response.statusCode}');
@@ -54,7 +55,7 @@ void main() async {
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'email': 'coach@test.com',
-        'password': 'password123',
+        'password': Platform.environment['TEST_PASSWORD'] ?? '',
       }),
     );
     print('✅ Coach login test: ${response.statusCode}');
@@ -75,7 +76,7 @@ void main() async {
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'email': 'player@test.com',
-        'password': 'password123',
+        'password': Platform.environment['TEST_PASSWORD'] ?? '',
       }),
     );
     print('✅ Player login test: ${response.statusCode}');

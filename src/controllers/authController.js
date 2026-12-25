@@ -1,4 +1,5 @@
-const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
+const axios = require('axios');
 const bcrypt = require('bcryptjs');
 const asyncHandler = require('express-async-handler');
 const Coach = require('../models/Coach');
@@ -6,12 +7,49 @@ const Coach = require('../models/Coach');
 const Player = require('../models/Player');
 const Admin = require('../models/Admin');
 const Team = require('../models/Team');
+const Battle = require('../models/Battle');
 
-// Helper to generate JWT
-const generateToken = (id, role) => {
-    return jwt.sign({ id, role }, process.env.JWT_SECRET, {
-        expiresIn: '30d',
-    });
+const { academyScopeId } = require('../utils/userLookup');
+const { STAFF_ROLES } = require('../utils/academy');
+const { modelForRole, signToken } = require('../utils/session');
+const { emitToAcademy, disconnectUser } = require('../utils/events');
+const { deletePlayers, deleteStaffMember, deleteAcademy } = require('../utils/accountDeletion');
+
+const MIN_PASSWORD = 6;
+
+/** Trims and hashes a new password, or fails the request when it is too short. */
+const hashNewPassword = async (res, value) => {
+    const plain = `${value || ''}`.trim();
+    if (plain.length < MIN_PASSWORD) {
+        res.status(400);
+        throw new Error(`Password must be at least ${MIN_PASSWORD} characters`);
+    }
+    return bcrypt.hash(plain, await bcrypt.genSalt(10));
+};
+
+/** Sets a password and ends every sign-in made with the old one. */
+const applyPassword = async (res, doc, value, { mustChange }) => {
+    doc.password = await hashNewPassword(res, value);
+    doc.tokenVersion = (doc.tokenVersion || 0) + 1;
+    doc.mustChangePassword = mustChange;
+};
+
+/** Keeps only ids of teams or coaches that belong to the academy. */
+const ownIds = async (Model, academyId, ids) => {
+    const wanted = normalizeIdList(ids).filter((id) => /^[a-f0-9]{24}$/i.test(id));
+    const found = await Model.find({ _id: { $in: wanted }, managedBy: academyId }).distinct('_id');
+    const known = new Set(found.map(String));
+    return wanted.filter((id) => known.has(id));
+};
+
+const ownStaffId = async (res, academyId, id) => {
+    if (!id) return null;
+    const [own] = await ownIds(Coach, academyId, [id]);
+    if (!own) {
+        res.status(400);
+        throw new Error('Coach not found');
+    }
+    return own;
 };
 
 const ensureAdmin = (req, res) => {
@@ -188,7 +226,7 @@ const normalizeUserResponse = (doc) => {
         _id: doc._id,
         username: doc.username,
         email: doc.email,
-        tempPassword: doc.tempPassword,
+        mustChangePassword: !!doc.mustChangePassword,
         role: doc.role,
         profileCompleted: !!doc.profileCompleted,
         experienceLevel: doc.experienceLevel,
@@ -245,124 +283,28 @@ const assertEmailAvailableAcrossRoles = async (
     }
 };
 
-// @desc    Register new Coach
-// @route   POST /api/auth/coach/signup
-const registerCoach = asyncHandler(async (req, res) => {
-    const { username, email, password, academyName } = req.body;
-
-    if (!username || !email || !password) {
-        res.status(400);
-        throw new Error('Please include username, email and password');
-    }
-
-    const cleanEmail = email.toLowerCase().trim();
-
-    // Prevent duplicate emails
-    await assertEmailAvailableAcrossRoles(cleanEmail);
-
-    // Hash password
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-
-    // Find academy if provided
-    let academyId = null;
-    if (academyName) {
-        const admin = await Admin.findOne({ academyName: new RegExp(`^${academyName}$`, 'i') });
-        if (admin) academyId = admin._id;
-    }
-
-    const coach = await Coach.create({
-        username,
-        email: cleanEmail,
-        password: hashedPassword,
-        role: 'coach',
-        managedBy: academyId,
-        profileCompleted: false,
-        isVerified: false,
-        permissions: defaultCoachPermissions(),
-    });
-
-    if (coach) {
-        res.status(201).json({
-            _id: coach.id,
-            username: coach.username,
-            email: coach.email,
-            role: 'coach',
-            token: generateToken(coach._id, 'coach'),
-        });
-    } else {
-        res.status(400);
-        throw new Error('Invalid coach data');
-    }
-});
-
-// @desc    Register new Player
-// @route   POST /api/auth/player/signup
-const registerPlayer = asyncHandler(async (req, res) => {
-    const { username, email, password, academyName } = req.body;
-
-    if (!username || !email || !password) {
-        res.status(400);
-        throw new Error('Please include username, email and password');
-    }
-
-    const cleanEmail = email.toLowerCase().trim();
-
-    // Prevent duplicate emails
-    await assertEmailAvailableAcrossRoles(cleanEmail);
-
-    // Hash password
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-
-    // Find academy if provided
-    let academyId = null;
-    if (academyName) {
-        const admin = await Admin.findOne({ academyName: new RegExp(`^${academyName}$`, 'i') });
-        if (admin) academyId = admin._id;
-    }
-
-    const player = await Player.create({
-        username,
-        email: cleanEmail,
-        password: hashedPassword,
-        tempPassword: password, // Store plain text for management view
-        role: 'player',
-        managedBy: academyId,
-        profileCompleted: false,
-        isVerified: false,
-    });
-
-    if (player) {
-        res.status(201).json({
-            _id: player.id,
-            username: player.username,
-            email: player.email,
-            role: 'player',
-            token: generateToken(player._id, 'player'),
-        });
-    } else {
-        res.status(400);
-        throw new Error('Invalid player data');
-    }
-});
+/** Finds an account by the email typed at sign-in and checks the password. */
+const findByCredentials = async (Model, { email, password } = {}) => {
+    const typed = `${email || ''}`.trim();
+    if (!typed || !password) return null;
+    const doc = await Model.findOne({ email: { $in: [typed.toLowerCase(), typed] } });
+    if (!doc || !(await bcrypt.compare(`${password}`, doc.password))) return null;
+    return doc;
+};
 
 // @desc    Login Coach
 // @route   POST /api/auth/coach/login
 const loginCoach = asyncHandler(async (req, res) => {
-    const { email, password } = req.body;
-
-    // Check for coach email
-    const coach = await Coach.findOne({ email });
-
-    if (coach && (await bcrypt.compare(password, coach.password))) {
+    const coach = await findByCredentials(Coach, req.body);
+    if (coach) {
         res.json({
             _id: coach.id,
             username: coach.username,
             email: coach.email,
             role: coach.role,
             profileCompleted: coach.profileCompleted,
-            token: generateToken(coach._id, coach.role),
+            mustChangePassword: !!coach.mustChangePassword,
+            token: signToken(coach),
         });
     } else {
         res.status(400);
@@ -373,19 +315,16 @@ const loginCoach = asyncHandler(async (req, res) => {
 // @desc    Login Player
 // @route   POST /api/auth/player/login
 const loginPlayer = asyncHandler(async (req, res) => {
-    const { email, password } = req.body;
-
-    // Check for player email
-    const player = await Player.findOne({ email });
-
-    if (player && (await bcrypt.compare(password, player.password))) {
+    const player = await findByCredentials(Player, req.body);
+    if (player) {
         res.json({
             _id: player.id,
             username: player.username,
             email: player.email,
             role: player.role,
             profileCompleted: player.profileCompleted,
-            token: generateToken(player._id, player.role),
+            mustChangePassword: !!player.mustChangePassword,
+            token: signToken(player),
         });
     } else {
         res.status(400);
@@ -445,8 +384,6 @@ const updateProfile = asyncHandler(async (req, res) => {
             'achievements',
             'additionalInfo',
             'teamName',
-            'assignedTeams',
-            'assignedTeamIds',
             'position',
             'ageRange',
             'profilePic',
@@ -498,11 +435,9 @@ const updateProfile = asyncHandler(async (req, res) => {
             payload.profileImageUrl = pic;
             payload.profilePic = pic;
         }
-        if (req.body.password && String(req.body.password).trim()) {
-            const salt = await bcrypt.genSalt(10);
-            const plain = String(req.body.password).trim();
-            payload.password = await bcrypt.hash(plain, salt);
-            payload.tempPassword = plain;
+        if (req.body.password) {
+            res.status(400);
+            throw new Error('Use Change password to set a new password');
         }
         if (req.body.stats && typeof req.body.stats === 'object') {
             const incoming = req.body.stats;
@@ -557,7 +492,7 @@ const registerAdmin = asyncHandler(async (req, res) => {
         throw new Error('Please add all fields');
     }
 
-    const cleanEmail = email.toLowerCase().trim();
+    const cleanEmail = `${email}`.toLowerCase().trim();
 
     // Check if admin exists
     const adminExists = await Admin.findOne({ email: cleanEmail });
@@ -574,9 +509,7 @@ const registerAdmin = asyncHandler(async (req, res) => {
         throw new Error('Email already exists in another account type');
     }
 
-    // Hash password
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
+    const hashedPassword = await hashNewPassword(res, password);
 
     // Create admin
     const admin = await Admin.create({
@@ -612,18 +545,12 @@ const registerAdmin = asyncHandler(async (req, res) => {
 // @desc    Login Admin
 // @route   POST /api/auth/admin/login
 const loginAdmin = asyncHandler(async (req, res) => {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
+    if (!req.body?.email || !req.body?.password) {
         res.status(400);
         throw new Error('Please include all fields');
     }
 
-    // Normalize email
-    const cleanEmail = email.toLowerCase().trim();
-
-    // Check for admin email
-    const admin = await Admin.findOne({ email: cleanEmail });
+    const admin = await findByCredentials(Admin, req.body);
 
     if (admin) {
         // Temporary bypass: approval is not required for admin academy login.
@@ -643,7 +570,7 @@ const loginAdmin = asyncHandler(async (req, res) => {
         }
     }
 
-    if (admin && (await bcrypt.compare(password, admin.password))) {
+    if (admin) {
         res.json({
             _id: admin.id,
             username: admin.username,
@@ -653,7 +580,9 @@ const loginAdmin = asyncHandler(async (req, res) => {
             logoUrl: admin.logoUrl || null,
             profileCompleted: true,
             approvalStatus: admin.approvalStatus || 'approved',
-            token: generateToken(admin._id, 'admin'),
+            mustChangePassword: !!admin.mustChangePassword,
+            isPlatformAdmin: !!admin.isPlatformAdmin,
+            token: signToken(admin),
         });
     } else {
         res.status(400);
@@ -673,7 +602,7 @@ const updateAdminProfile = asyncHandler(async (req, res) => {
         throw new Error('Admin not found');
     }
 
-    const { academyName, logoUrl, ownerName, ownerEmail, newPassword } = req.body;
+    const { academyName, logoUrl, ownerName, ownerEmail, newPassword, currentPassword } = req.body;
 
     if (academyName && academyName.trim()) admin.academyName = academyName.trim();
     if (ownerName && ownerName.trim()) admin.username = ownerName.trim();
@@ -695,12 +624,17 @@ const updateAdminProfile = asyncHandler(async (req, res) => {
     }
     if (logoUrl !== undefined) admin.logoUrl = logoUrl || null;
 
-    if (newPassword && newPassword.trim()) {
-        const salt = await bcrypt.genSalt(10);
-        admin.password = await bcrypt.hash(newPassword.trim(), salt);
+    const passwordChanged = !!`${newPassword || ''}`.trim();
+    if (passwordChanged) {
+        if (!(await bcrypt.compare(`${currentPassword || ''}`, admin.password))) {
+            res.status(400);
+            throw new Error('Current password is incorrect');
+        }
+        await applyPassword(res, admin, newPassword, { mustChange: false });
     }
 
     const updated = await admin.save();
+    if (passwordChanged) disconnectUser(req.io, updated._id);
 
     res.status(200).json({
         _id: updated._id,
@@ -709,6 +643,7 @@ const updateAdminProfile = asyncHandler(async (req, res) => {
         academyName: updated.academyName,
         logoUrl: updated.logoUrl || null,
         role: 'admin',
+        ...(passwordChanged ? { token: signToken(updated) } : {}),
     });
 });
 
@@ -722,25 +657,8 @@ const changePassword = asyncHandler(async (req, res) => {
         res.status(400);
         throw new Error('Current password and new password are required');
     }
-    if (String(newPassword).trim().length < 6) {
-        res.status(400);
-        throw new Error('New password must be at least 6 characters');
-    }
 
-    const role = req.user.role;
-    let Model;
-    if (role === 'admin' || role === 'head_coach') {
-        Model = Admin;
-    } else if (['coach', 'assistant_coach'].includes(role)) {
-        Model = Coach;
-    } else if (role === 'player') {
-        Model = Player;
-    } else {
-        res.status(400);
-        throw new Error('Unsupported account type');
-    }
-
-    const doc = await Model.findById(req.user._id);
+    const doc = await modelForRole(req.user.role).findById(req.user._id);
     if (!doc) {
         res.status(404);
         throw new Error('User not found');
@@ -752,15 +670,81 @@ const changePassword = asyncHandler(async (req, res) => {
         throw new Error('Current password is incorrect');
     }
 
-    const salt = await bcrypt.genSalt(10);
-    const hashed = await bcrypt.hash(String(newPassword).trim(), salt);
-    doc.password = hashed;
-    if (role === 'player' && Object.prototype.hasOwnProperty.call(doc.toObject(), 'tempPassword')) {
-        doc.tempPassword = String(newPassword).trim();
+    if (String(oldPassword).trim() === String(newPassword).trim()) {
+        res.status(400);
+        throw new Error('Choose a password that is different from the current one');
     }
-    await doc.save();
 
-    res.status(200).json({ ok: true, message: 'Password updated successfully' });
+    await applyPassword(res, doc, newPassword, { mustChange: false });
+    await doc.save();
+    disconnectUser(req.io, doc._id);
+
+    // This device stays signed in with the new token, all others are signed out.
+    res.status(200).json({ ok: true, message: 'Password updated successfully', token: signToken(doc) });
+});
+
+const RESET_MINUTES = 15;
+const hashCode = (code) => crypto.createHmac('sha256', process.env.JWT_SECRET).update(`reset:${code}`).digest('hex');
+
+// @desc    Email a reset code to an academy admin
+// @route   POST /api/auth/admin/forgot-password
+const forgotAdminPassword = asyncHandler(async (req, res) => {
+    const { RESEND_API_KEY, MAIL_FROM } = process.env;
+    if (!RESEND_API_KEY || !MAIL_FROM) {
+        res.status(503);
+        throw new Error('Password reset by email is not set up yet. Please contact support.');
+    }
+    const email = `${req.body?.email || ''}`.toLowerCase().trim();
+    const admin = email ? await Admin.findOne({ email }) : null;
+    if (admin) {
+        const code = `${crypto.randomInt(0, 1e8)}`.padStart(8, '0');
+        admin.resetCodeHash = hashCode(`${admin._id}:${code}`);
+        admin.resetCodeExpires = new Date(Date.now() + RESET_MINUTES * 60 * 1000);
+        admin.resetCodeTries = 0;
+        await admin.save();
+        axios
+            .post(
+                'https://api.resend.com/emails',
+                {
+                    from: MAIL_FROM,
+                    to: [admin.email],
+                    subject: 'Your BallChart reset code',
+                    text: `Your code to set a new BallChart password is ${code}. It works for ${RESET_MINUTES} minutes. If you did not ask for it, ignore this email.`,
+                },
+                { timeout: 15000, headers: { Authorization: `Bearer ${RESEND_API_KEY}` } }
+            )
+            .catch((err) => console.error('Reset email failed:', err.response?.status || err.message));
+    }
+    // Same answer whether or not the account exists.
+    res.json({ ok: true, message: 'If that email belongs to an academy admin, a code is on its way.' });
+});
+
+// @desc    Set a new password with an emailed code
+// @route   POST /api/auth/admin/reset-password
+const resetAdminPassword = asyncHandler(async (req, res) => {
+    const { email, code, newPassword } = req.body || {};
+    // Counting the try in the same step keeps parallel guesses within the limit.
+    const admin = await Admin.findOneAndUpdate(
+        {
+            email: `${email || ''}`.toLowerCase().trim(),
+            resetCodeExpires: { $gt: new Date() },
+            resetCodeTries: { $lt: 5 },
+        },
+        { $inc: { resetCodeTries: 1 } },
+        { new: true }
+    ).select('+resetCodeHash');
+    const expected = Buffer.from(admin?.resetCodeHash || '');
+    const given = Buffer.from(admin ? hashCode(`${admin._id}:${`${code || ''}`.trim()}`) : '');
+    if (!admin || !expected.length || expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) {
+        res.status(400);
+        throw new Error('That code is wrong or has expired');
+    }
+    await applyPassword(res, admin, newPassword, { mustChange: false });
+    admin.resetCodeHash = undefined;
+    admin.resetCodeExpires = undefined;
+    await admin.save();
+    disconnectUser(req.io, admin._id);
+    res.json({ ok: true, message: 'Password updated. You can sign in now.' });
 });
 
 // @desc    Create staff by Head Coach
@@ -790,7 +774,7 @@ const createStaff = asyncHandler(async (req, res) => {
         throw new Error('Please include username, email and password');
     }
 
-    const cleanEmail = email.toLowerCase().trim();
+    const cleanEmail = `${email}`.toLowerCase().trim();
 
     // Check if user exists
     const userExists = await Coach.findOne({ email: cleanEmail });
@@ -801,11 +785,9 @@ const createStaff = asyncHandler(async (req, res) => {
         throw new Error('User already exists');
     }
 
-    // Hash password
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
+    const hashedPassword = await hashNewPassword(res, password);
 
-    const normalizedAssignedTeamIds = normalizeIdList(assignedTeamIds);
+    const normalizedAssignedTeamIds = await ownIds(Team, req.user._id, assignedTeamIds);
 
     const staff = await Coach.create({
         username,
@@ -813,6 +795,7 @@ const createStaff = asyncHandler(async (req, res) => {
         password: hashedPassword,
         role,
         managedBy: req.user._id,
+        mustChangePassword: true,
         profileCompleted: true, // Auto-complete for managed staff
         assignedTeamIds: normalizedAssignedTeamIds,
         assignedTeams: normalizedAssignedTeamIds,
@@ -831,7 +814,7 @@ const createStaff = asyncHandler(async (req, res) => {
         nextAssignedTeamIds: normalizedAssignedTeamIds,
     });
 
-    req.io?.emit('STAFF_CREATED', { academyId: req.user._id, staffId: staff._id });
+    emitToAcademy(req.io, req.user._id, 'STAFF_CREATED', { academyId: req.user._id, staffId: staff._id });
 
     res.status(201).json({
         _id: staff.id,
@@ -848,7 +831,11 @@ const createStaff = asyncHandler(async (req, res) => {
 // @route   POST /api/auth/player/create
 // @access  Private (Coach/Asst Coach/Head Coach)
 const createPlayerByCoach = asyncHandler(async (req, res) => {
-    const { username, email, password, teamId, position, ageRange, profileImageUrl, profilePic } = req.body;
+    const {
+        username, email, password, teamId, position, ageRange, profileImageUrl, profilePic,
+        jerseyNumber, number, height, weight, wingspan, classYear,
+    } = req.body;
+    const academyId = academyScopeId(req.user);
 
     if (!['head_coach', 'coach', 'assistant_coach', 'admin', 'custom'].includes(req.user.role)) {
         res.status(403);
@@ -864,7 +851,13 @@ const createPlayerByCoach = asyncHandler(async (req, res) => {
         throw new Error('Please include username, email and password');
     }
 
-    const cleanEmail = email.toLowerCase().trim();
+    const team = teamId ? await Team.findOne({ _id: `${teamId}`, managedBy: academyId }) : null;
+    if (teamId && !team) {
+        res.status(404);
+        throw new Error('Team not found');
+    }
+
+    const cleanEmail = `${email}`.toLowerCase().trim();
 
     // Check if email exists in any user role to avoid profile crossover.
     try {
@@ -874,46 +867,48 @@ const createPlayerByCoach = asyncHandler(async (req, res) => {
         throw new Error('Email already exists');
     }
 
-    // Hash password
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
+    const hashedPassword = await hashNewPassword(res, password);
 
     const avatar = profileImageUrl || profilePic || '';
     const player = await Player.create({
         username,
         email: cleanEmail,
         password: hashedPassword,
-        tempPassword: password, // Store plain text for management view
+        mustChangePassword: true,
         role: 'player',
-        managedBy: req.user._id,
+        managedBy: academyId,
         profileCompleted: true,
         isVerified: true,
         position,
         ageRange,
         profileImageUrl: avatar,
         profilePic: avatar,
+        jerseyNumber: jerseyNumber ?? number ?? '',
+        height: height ?? '',
+        weight: weight ?? '',
+        wingspan: wingspan ?? '',
+        classYear: classYear ?? '',
     });
 
-    if (teamId) {
-        const team = await Team.findById(teamId);
-        if (team) {
-            if (!team.players.some((id) => id.toString() === player._id.toString())) {
-                team.players.push(player._id);
-            }
-            await team.save();
-        }
+    if (team) {
+        await Team.updateOne({ _id: team._id }, { $addToSet: { players: player._id } });
     }
 
-    req.io?.emit('PLAYER_CREATED', { academyId: req.user._id, teamId, playerId: player._id });
+    emitToAcademy(req.io, academyId, 'PLAYER_CREATED', { academyId, teamId, playerId: player._id });
 
     res.status(201).json({
         _id: player.id,
         username: player.username,
         email: player.email,
-        tempPassword: player.tempPassword,
         role: player.role,
+        mustChangePassword: true,
         position: player.position,
         ageRange: player.ageRange,
+        jerseyNumber: player.jerseyNumber,
+        height: player.height,
+        weight: player.weight,
+        wingspan: player.wingspan,
+        classYear: player.classYear,
     });
 });
 
@@ -977,7 +972,7 @@ const updateStaff = asyncHandler(async (req, res) => {
         staff.profilePic = req.body.profileImageUrl;
     }
     if (Array.isArray(assignedTeamIds)) {
-        const normalizedAssignedTeamIds = normalizeIdList(assignedTeamIds);
+        const normalizedAssignedTeamIds = await ownIds(Team, req.user._id, assignedTeamIds);
         staff.assignedTeamIds = normalizedAssignedTeamIds;
         staff.assignedTeams = normalizedAssignedTeamIds;
     }
@@ -985,12 +980,11 @@ const updateStaff = asyncHandler(async (req, res) => {
         staff.permissions = normalizeStaffPermissions(permissions);
         staff.markModified('permissions');
     }
-    if (password && password.trim()) {
-        const salt = await bcrypt.genSalt(10);
-        staff.password = await bcrypt.hash(password.trim(), salt);
-    }
+    const passwordChanged = !!`${password || ''}`.trim();
+    if (passwordChanged) await applyPassword(res, staff, password, { mustChange: true });
 
     const updated = await staff.save();
+    if (passwordChanged) disconnectUser(req.io, updated._id);
 
     await syncStaffLeadAssignments({
         adminId: req.user._id,
@@ -1001,7 +995,7 @@ const updateStaff = asyncHandler(async (req, res) => {
         nextAssignedTeamIds: normalizeIdList(updated.assignedTeamIds),
     });
 
-    req.io.emit('STAFF_UPDATED', { academyId: req.user._id, staffId: updated._id });
+    emitToAcademy(req.io, req.user._id, 'STAFF_UPDATED', { academyId: req.user._id, staffId: updated._id });
 
     const savedPerms = normalizeStaffPermissions(
         updated.permissions && typeof updated.permissions.toObject === 'function'
@@ -1034,21 +1028,9 @@ const deleteStaff = asyncHandler(async (req, res) => {
         throw new Error('Staff not found');
     }
 
-    await Team.updateMany(
-        { managedBy: req.user._id },
-        { $pull: { coachingStaff: staff._id } }
-    );
-    await Team.updateMany(
-        { managedBy: req.user._id, coachStaffId: staff._id },
-        { $set: { coachStaffId: null } }
-    );
-    await Team.updateMany(
-        { managedBy: req.user._id, assistantCoachStaffId: staff._id },
-        { $set: { assistantCoachStaffId: null } }
-    );
-
-    await staff.deleteOne();
-    req.io.emit('STAFF_DELETED', { academyId: req.user._id, staffId: req.params.id });
+    await deleteStaffMember(staff);
+    disconnectUser(req.io, staff._id);
+    emitToAcademy(req.io, req.user._id, 'STAFF_DELETED', { academyId: req.user._id, staffId: req.params.id });
 
     res.status(200).json({ message: 'Staff deleted successfully' });
 });
@@ -1093,13 +1075,13 @@ const createTeamByAdmin = asyncHandler(async (req, res) => {
         description,
         headCoach: academyId,
         managedBy: academyId,
-        coachStaffId: coachStaffId || null,
-        assistantCoachStaffId: assistantCoachStaffId || null,
+        coachStaffId: await ownStaffId(res, academyId, coachStaffId),
+        assistantCoachStaffId: await ownStaffId(res, academyId, assistantCoachStaffId),
         coachingStaff: [],
         players: [],
     });
 
-    req.io.emit('TEAM_CREATED', { academyId, teamId: team._id });
+    emitToAcademy(req.io, academyId, 'TEAM_CREATED', { academyId, teamId: team._id });
 
     res.status(201).json(team);
 });
@@ -1140,12 +1122,12 @@ const updateTeamByAdmin = asyncHandler(async (req, res) => {
     }
     if (logoPath !== undefined) team.logoPath = logoPath || null;
     if (description !== undefined) team.description = description;
-    if (coachStaffId !== undefined) team.coachStaffId = coachStaffId || null;
-    if (assistantCoachStaffId !== undefined) team.assistantCoachStaffId = assistantCoachStaffId || null;
+    if (coachStaffId !== undefined) team.coachStaffId = await ownStaffId(res, req.user._id, coachStaffId);
+    if (assistantCoachStaffId !== undefined) team.assistantCoachStaffId = await ownStaffId(res, req.user._id, assistantCoachStaffId);
 
     const updated = await team.save();
 
-    req.io.emit('TEAM_UPDATED', { academyId: req.user._id, teamId: updated._id });
+    emitToAcademy(req.io, req.user._id, 'TEAM_UPDATED', { academyId: req.user._id, teamId: updated._id });
 
     res.status(200).json(updated);
 });
@@ -1175,7 +1157,7 @@ const deleteTeamByAdmin = asyncHandler(async (req, res) => {
 
     await team.deleteOne();
 
-    req.io.emit('TEAM_DELETED', { academyId: req.user._id, teamId: teamIdString });
+    emitToAcademy(req.io, req.user._id, 'TEAM_DELETED', { academyId: req.user._id, teamId: teamIdString });
 
     res.status(200).json({ message: 'Team deleted successfully' });
 });
@@ -1219,7 +1201,7 @@ const assignTeamLeadsByAdmin = asyncHandler(async (req, res) => {
     team.coachingStaff = staffIds;
     await team.save();
 
-    req.io.emit('TEAM_LEADS_UPDATED', { academyId: req.user._id, teamId: team._id });
+    emitToAcademy(req.io, req.user._id, 'TEAM_LEADS_UPDATED', { academyId: req.user._id, teamId: team._id });
 
     res.status(200).json(team);
 });
@@ -1240,7 +1222,7 @@ const getManagedPlayerForUser = async (user, playerId) => {
     if (['admin', 'head_coach'].includes(user.role)) {
         return getManagedPlayerForAdmin(user._id, playerId);
     }
-    if (!['coach', 'assistant_coach'].includes(user.role)) return null;
+    if (!STAFF_ROLES.includes(user.role)) return null;
 
     const academyId = user.managedBy;
     if (!academyId) return null;
@@ -1293,15 +1275,14 @@ const updatePlayerByAdmin = asyncHandler(async (req, res) => {
         }
         player.email = cleanEmail;
     }
-    if (password !== undefined && password.trim()) {
-        const salt = await bcrypt.genSalt(10);
-        player.password = await bcrypt.hash(password.trim(), salt);
-        player.tempPassword = password.trim(); // Update temp password as well
-    }
+    const passwordChanged = !!`${password || ''}`.trim();
+    if (passwordChanged) await applyPassword(res, player, password, { mustChange: true });
 
     const updated = await player.save();
+    if (passwordChanged) disconnectUser(req.io, updated._id);
 
-    req.io.emit('PLAYER_UPDATED', { academyId: req.user._id, playerId: updated._id });
+    const academyId = academyScopeId(req.user);
+    emitToAcademy(req.io, academyId, 'PLAYER_UPDATED', { academyId, playerId: updated._id });
 
     res.status(200).json({
         _id: updated._id,
@@ -1334,16 +1315,10 @@ const deletePlayerByAdmin = asyncHandler(async (req, res) => {
         throw new Error('Player not found');
     }
 
-    const adminScopeId = ['admin', 'head_coach'].includes(req.user.role)
-        ? req.user._id
-        : req.user.managedBy;
-    await Team.updateMany(
-        { managedBy: adminScopeId, players: player._id },
-        { $pull: { players: player._id } }
-    );
-    await player.deleteOne();
-
-    req.io.emit('PLAYER_DELETED', { academyId: adminScopeId, playerId: player._id });
+    const academyId = academyScopeId(req.user);
+    await deletePlayers([player]);
+    disconnectUser(req.io, player._id);
+    emitToAcademy(req.io, academyId, 'PLAYER_DELETED', { academyId, playerId: player._id });
 
     res.status(200).json({ message: 'Player deleted successfully' });
 });
@@ -1362,7 +1337,7 @@ const getAdminOverview = asyncHandler(async (req, res) => {
 
     const [staffRaw, teams] = await Promise.all([
         Coach.find({ managedBy: req.user._id }).select('-password'),
-        Team.find({ managedBy: req.user._id }).populate('players', 'username position ageRange profileImageUrl profilePic'),
+        Team.find({ managedBy: req.user._id }).populate('players', 'username email position ageRange stats height weight wingspan jerseyNumber classYear profileImageUrl profilePic'),
     ]);
 
     const staff = staffRaw.map((s) => normalizeUserResponse(s));
@@ -1384,8 +1359,7 @@ const getAdminOverview = asyncHandler(async (req, res) => {
 // @route   GET /api/auth/dashboard/coach
 // @access  Private (Coach-family + Admin)
 const getCoachDashboard = asyncHandler(async (req, res) => {
-    const allowed = ['coach', 'assistant_coach', 'head_coach', 'admin'];
-    if (!allowed.includes(req.user.role)) {
+    if (req.user.role !== 'admin' && !STAFF_ROLES.includes(req.user.role)) {
         res.status(403);
         throw new Error('Not authorized to access coach dashboard');
     }
@@ -1398,6 +1372,7 @@ const getCoachDashboard = asyncHandler(async (req, res) => {
     const teamQuery = req.user.role === 'admin'
         ? { managedBy: req.user._id }
         : {
+            managedBy: academyScopeId(req.user),
             $or: [
                 { coachStaffId: req.user._id },
                 { assistantCoachStaffId: req.user._id },
@@ -1407,7 +1382,7 @@ const getCoachDashboard = asyncHandler(async (req, res) => {
         };
 
     const teams = await Team.find(teamQuery)
-        .populate('players', 'username email position ageRange stats profileImageUrl profilePic')
+        .populate('players', 'username email position ageRange stats height weight wingspan jerseyNumber classYear profileImageUrl profilePic')
         .populate('coachStaffId', 'username email role profilePic profileImageUrl')
         .populate('assistantCoachStaffId', 'username email role profilePic profileImageUrl');
 
@@ -1418,10 +1393,23 @@ const getCoachDashboard = asyncHandler(async (req, res) => {
         staff = await Coach.find({ managedBy: req.user.managedBy }).select('-password');
     }
 
+    // Same academy scope used by the battles API so coaches see the games they schedule.
+    const academyId = academyScopeId(req.user);
+    const upcomingBattles = academyId
+        ? await Battle.find({
+              managedBy: academyId,
+              status: 'pending',
+              dateTime: { $gt: new Date() },
+          })
+              .sort({ dateTime: 1, createdAt: -1 })
+              .limit(5)
+        : [];
+
     res.status(200).json({
         profile: normalizeUserResponse(coachDoc || req.user),
         teams,
         staff: staff.map((s) => normalizeUserResponse(s)),
+        upcomingBattles,
     });
 });
 
@@ -1460,7 +1448,7 @@ const getPlayerDashboard = asyncHandler(async (req, res) => {
 // @route   GET /api/auth/player/:id
 // @access  Private (Staff)
 const getPlayerById = asyncHandler(async (req, res) => {
-    if (!canManagePlayerAction(req.user, 'updatePlayer') && !['admin', 'head_coach', 'coach', 'assistant_coach'].includes(req.user.role)) {
+    if (!hasStaffPermission(req.user, 'readPlayer')) {
         res.status(403);
         throw new Error('Access denied');
     }
@@ -1469,7 +1457,7 @@ const getPlayerById = asyncHandler(async (req, res) => {
         res.status(404);
         throw new Error('Player not found');
     }
-    const team = await Team.findOne({ players: player._id, managedBy: player.managedBy }).select('name ageGroup');
+    const team = await Team.findOne({ players: player._id, managedBy: academyScopeId(req.user) }).select('name ageGroup');
     res.status(200).json({
         _id: player._id,
         id: player._id,
@@ -1502,25 +1490,22 @@ const deleteMyAccount = asyncHandler(async (req, res) => {
         res.status(400);
         throw new Error('Confirmation phrase required');
     }
-    const userId = req.user._id;
-    const role = req.user.role;
-    if (role === 'admin' || role === 'head_coach') {
-        await Admin.findByIdAndDelete(userId);
-    } else if (['coach', 'assistant_coach'].includes(role)) {
-        await Coach.findByIdAndDelete(userId);
+    const { role } = req.user;
+    let removedIds = [req.user._id];
+    if (role === 'admin') {
+        removedIds = await deleteAcademy(req.user);
     } else if (role === 'player') {
-        await Player.findByIdAndDelete(userId);
-        await Team.updateMany({ players: userId }, { $pull: { players: userId } });
+        await deletePlayers([req.user]);
     } else {
-        res.status(400);
-        throw new Error('Unsupported account type');
+        await deleteStaffMember(req.user);
     }
+    removedIds.forEach((id) => disconnectUser(req.io, id));
     res.status(200).json({ ok: true, message: 'Account deleted' });
 });
 
 module.exports = {
-    registerCoach,
-    registerPlayer,
+    forgotAdminPassword,
+    resetAdminPassword,
     loginCoach,
     loginPlayer,
     getMe,

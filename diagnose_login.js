@@ -6,7 +6,7 @@ async function diagnoseLogin() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 email: 'admin@hoopstar.com',
-                password: 'admin123'
+                password: process.env.TEST_PASSWORD
             })
         });
 

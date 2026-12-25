@@ -13,7 +13,7 @@ const battleSchema = mongoose.Schema(
         },
         createdByRole: {
             type: String,
-            enum: ['admin', 'head_coach', 'coach', 'assistant_coach'],
+            enum: ['admin', 'head_coach', 'coach', 'assistant_coach', 'custom'],
             required: true,
         },
         location: {

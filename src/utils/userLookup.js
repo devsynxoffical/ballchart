@@ -1,6 +1,7 @@
 const Admin = require('../models/Admin');
 const Coach = require('../models/Coach');
 const Player = require('../models/Player');
+const { STAFF_ROLES } = require('./academy');
 
 async function findUserById(id) {
     if (!id) return null;
@@ -13,15 +14,16 @@ async function findUserById(id) {
     return null;
 }
 
+/** `academyId` is resolved once per request when the token is checked. */
 function academyScopeId(user) {
     if (!user) return null;
     if (user.role === 'admin') return user._id;
-    return user.managedBy || user._id;
+    return user.academyId || user.managedBy || user._id;
 }
 
 function isStaff(user) {
     if (!user) return false;
-    return user.role === 'admin' || ['coach', 'head_coach', 'assistant_coach'].includes(user.role);
+    return user.role === 'admin' || STAFF_ROLES.includes(user.role);
 }
 
 function participantDto(user) {

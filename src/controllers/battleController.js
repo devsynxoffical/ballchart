@@ -3,6 +3,8 @@ const Battle = require('../models/Battle');
 const Admin = require('../models/Admin');
 const Coach = require('../models/Coach');
 const Player = require('../models/Player');
+const { academyScopeId: scopeOf } = require('../utils/userLookup');
+const { emitToAcademy } = require('../utils/events');
 
 const createAllowedRoles = ['admin', 'head_coach', 'coach', 'assistant_coach', 'custom'];
 
@@ -22,32 +24,7 @@ const hasStaffFlag = (user, key) => {
 
 const toIdString = (value) => (value ? value.toString() : '');
 
-const getAcademyScopeId = (user) => {
-    if (!user) return null;
-    if (user.role === 'admin') return user._id;
-    if (['coach', 'assistant_coach', 'head_coach'].includes(user.role)) {
-        return user.managedBy || null;
-    }
-    if (user.role === 'player') {
-        return user.managedBy || null;
-    }
-    return null;
-};
-
-const resolveAcademyScopeId = async (user) => {
-    const scopeId = getAcademyScopeId(user);
-    if (!scopeId) return null;
-
-    if (user.role !== 'player') return scopeId;
-
-    const admin = await Admin.findById(scopeId).select('_id');
-    if (admin) return admin._id;
-
-    const coach = await Coach.findById(scopeId).select('managedBy');
-    if (coach?.managedBy) return coach.managedBy;
-
-    return scopeId;
-};
+const resolveAcademyScopeId = async (user) => scopeOf(user);
 
 const resolveUsersByIds = async (ids) => {
     const uniqueIds = [...new Set((ids || []).map((id) => id.toString()))];
@@ -151,7 +128,7 @@ const createBattle = asyncHandler(async (req, res) => {
         metadata: metadata && typeof metadata === 'object' ? metadata : {},
     });
 
-    req.io.emit('BATTLE_CREATED', { academyId: academyScopeId, battleId: battle._id });
+    emitToAcademy(req.io, academyScopeId, 'BATTLE_CREATED', { academyId: academyScopeId, battleId: battle._id });
 
     const usersMap = await resolveUsersByIds([battle.host, ...(battle.participants || [])]);
     res.status(201).json(serializeBattle(battle, usersMap, toIdString(req.user._id)));
@@ -212,7 +189,7 @@ const joinBattle = asyncHandler(async (req, res) => {
     battle.participants.push(req.user.id);
     await battle.save();
 
-    req.io.emit('BATTLE_JOINED', { battleId: battle._id, userId: req.user.id });
+    emitToAcademy(req.io, academyScopeId, 'BATTLE_JOINED', { battleId: battle._id, userId: req.user.id });
 
     const usersMap = await resolveUsersByIds([battle.host, ...(battle.participants || [])]);
     res.status(200).json(serializeBattle(battle, usersMap, toIdString(req.user._id)));
@@ -234,6 +211,11 @@ const appendBattleEvent = asyncHandler(async (req, res) => {
         throw new Error('Not authorized');
     }
 
+    if (!hasStaffFlag(req.user, 'manageBattle') && !hasStaffFlag(req.user, 'createBattle')) {
+        res.status(403);
+        throw new Error('You do not have permission to manage games');
+    }
+
     const { type, payload } = req.body;
     if (!type) {
         res.status(400);
@@ -252,7 +234,7 @@ const appendBattleEvent = asyncHandler(async (req, res) => {
     battle.metadata = meta;
     await battle.save();
 
-    req.io.emit('BATTLE_EVENT', { battleId: battle._id, type, academyId: academyScopeId });
+    emitToAcademy(req.io, academyScopeId, 'BATTLE_EVENT', { battleId: battle._id, type, academyId: academyScopeId });
 
     const usersMap = await resolveUsersByIds([battle.host, ...(battle.participants || [])]);
     res.status(200).json(serializeBattle(battle, usersMap, toIdString(req.user._id)));
@@ -311,7 +293,7 @@ const updateBattle = asyncHandler(async (req, res) => {
     }
 
     await battle.save();
-    req.io.emit('BATTLE_UPDATED', { academyId: academyScopeId, battleId: battle._id });
+    emitToAcademy(req.io, academyScopeId, 'BATTLE_UPDATED', { academyId: academyScopeId, battleId: battle._id });
 
     const usersMap = await resolveUsersByIds([battle.host, ...(battle.participants || [])]);
     res.status(200).json(serializeBattle(battle, usersMap, toIdString(req.user._id)));
@@ -377,12 +359,26 @@ const getBattleLocations = asyncHandler(async (req, res) => {
     res.status(200).json(locs);
 });
 
-const leaveBattle = asyncHandler(async (req, res) => {
+/** Loads a game of the caller's own academy, or fails the request. */
+const findAcademyBattle = async (req, res) => {
     const battle = await Battle.findById(req.params.id);
-    if (!battle) {
+    if (!battle || toIdString(battle.managedBy) !== toIdString(scopeOf(req.user))) {
         res.status(404);
         throw new Error('Battle not found');
     }
+    return battle;
+};
+
+const findManagedBattle = async (req, res) => {
+    if (!hasStaffFlag(req.user, 'manageBattle') && !hasStaffFlag(req.user, 'createBattle')) {
+        res.status(403);
+        throw new Error('You do not have permission to manage games');
+    }
+    return findAcademyBattle(req, res);
+};
+
+const leaveBattle = asyncHandler(async (req, res) => {
+    const battle = await findAcademyBattle(req, res);
     battle.participants = (battle.participants || []).filter((p) => toIdString(p) !== toIdString(req.user._id));
     await battle.save();
     const usersMap = await resolveUsersByIds([battle.host, ...(battle.participants || [])]);
@@ -390,11 +386,7 @@ const leaveBattle = asyncHandler(async (req, res) => {
 });
 
 const startBattle = asyncHandler(async (req, res) => {
-    const battle = await Battle.findById(req.params.id);
-    if (!battle) {
-        res.status(404);
-        throw new Error('Battle not found');
-    }
+    const battle = await findManagedBattle(req, res);
     battle.status = 'ongoing';
     await battle.save();
     const usersMap = await resolveUsersByIds([battle.host, ...(battle.participants || [])]);
@@ -402,11 +394,7 @@ const startBattle = asyncHandler(async (req, res) => {
 });
 
 const finishBattle = asyncHandler(async (req, res) => {
-    const battle = await Battle.findById(req.params.id);
-    if (!battle) {
-        res.status(404);
-        throw new Error('Battle not found');
-    }
+    const battle = await findManagedBattle(req, res);
     battle.status = 'finished';
     if (req.body?.result) battle.result = String(req.body.result);
     await battle.save();
@@ -415,11 +403,7 @@ const finishBattle = asyncHandler(async (req, res) => {
 });
 
 const cancelBattle = asyncHandler(async (req, res) => {
-    const battle = await Battle.findById(req.params.id);
-    if (!battle) {
-        res.status(404);
-        throw new Error('Battle not found');
-    }
+    const battle = await findManagedBattle(req, res);
     battle.status = 'cancelled';
     await battle.save();
     const usersMap = await resolveUsersByIds([battle.host, ...(battle.participants || [])]);
@@ -427,25 +411,13 @@ const cancelBattle = asyncHandler(async (req, res) => {
 });
 
 const deleteBattle = asyncHandler(async (req, res) => {
-    const battle = await Battle.findById(req.params.id);
-    if (!battle) {
-        res.status(404);
-        throw new Error('Battle not found');
-    }
-    if (!createAllowedRoles.includes(req.user.role)) {
-        res.status(403);
-        throw new Error('Only academy staff can delete battles');
-    }
+    const battle = await findManagedBattle(req, res);
     await battle.deleteOne();
     res.status(200).json({ ok: true });
 });
 
 const incrementViewCount = asyncHandler(async (req, res) => {
-    const battle = await Battle.findById(req.params.id);
-    if (!battle) {
-        res.status(404);
-        throw new Error('Battle not found');
-    }
+    const battle = await findAcademyBattle(req, res);
     battle.viewCount = (battle.viewCount || 0) + 1;
     await battle.save();
     const usersMap = await resolveUsersByIds([battle.host, ...(battle.participants || [])]);

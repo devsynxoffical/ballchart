@@ -15,6 +15,15 @@ const coachSchema = mongoose.Schema(
             type: String,
             required: [true, 'Please add a password'],
         },
+        // Raised when the password changes, which ends older sign-ins.
+        tokenVersion: {
+            type: Number,
+            default: 0,
+        },
+        mustChangePassword: {
+            type: Boolean,
+            default: false,
+        },
         role: {
             type: String,
             default: 'coach',

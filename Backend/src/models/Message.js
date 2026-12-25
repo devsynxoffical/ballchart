@@ -14,8 +14,11 @@ const messageSchema = mongoose.Schema(
         replyToMessageId: { type: mongoose.Schema.Types.ObjectId },
         replyBody: { type: String },
         replySenderId: { type: mongoose.Schema.Types.ObjectId },
+        removedAt: { type: Date },
     },
     { timestamps: true }
 );
+
+messageSchema.index({ conversationId: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Message', messageSchema);

@@ -2,6 +2,7 @@ const asyncHandler = require('express-async-handler');
 const Strategy = require('../models/Strategy');
 const Admin = require('../models/Admin');
 const Coach = require('../models/Coach');
+const { academyScopeId } = require('../utils/userLookup');
 
 const createAllowedRoles = ['admin', 'head_coach', 'coach', 'assistant_coach', 'custom'];
 
@@ -23,29 +24,7 @@ const hasStaffFlag = (user, key) => {
 
 const toIdString = (value) => (value ? value.toString() : '');
 
-const getAcademyScopeId = (user) => {
-    if (!user) return null;
-    if (user.role === 'admin') return user._id;
-    if (['coach', 'assistant_coach', 'head_coach', 'player'].includes(user.role)) {
-        return user.managedBy || null;
-    }
-    return null;
-};
-
-const resolveAcademyScopeId = async (user) => {
-    const scopeId = getAcademyScopeId(user);
-    if (!scopeId) return null;
-
-    if (user.role !== 'player') return scopeId;
-
-    const admin = await Admin.findById(scopeId).select('_id');
-    if (admin) return admin._id;
-
-    const coach = await Coach.findById(scopeId).select('managedBy');
-    if (coach?.managedBy) return coach.managedBy;
-
-    return scopeId;
-};
+const resolveAcademyScopeId = async (user) => academyScopeId(user);
 
 const resolveCreator = async (createdBy, role) => {
     if (role === 'admin') {

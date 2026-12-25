@@ -15,8 +15,14 @@ const playerSchema = mongoose.Schema(
             type: String,
             required: [true, 'Please add a password'],
         },
-        tempPassword: {
-            type: String, // Store plain text password for admin view
+        // Raised when the password changes, which ends older sign-ins.
+        tokenVersion: {
+            type: Number,
+            default: 0,
+        },
+        mustChangePassword: {
+            type: Boolean,
+            default: false,
         },
         role: {
             type: String,
@@ -99,5 +105,13 @@ const playerSchema = mongoose.Schema(
         timestamps: true,
     }
 );
+
+// Older records still hold a field that must never be sent anywhere.
+const withoutLegacyFields = (_doc, ret) => {
+    delete ret.tempPassword;
+    return ret;
+};
+playerSchema.set('toJSON', { transform: withoutLegacyFields });
+playerSchema.set('toObject', { transform: withoutLegacyFields });
 
 module.exports = mongoose.model('Player', playerSchema);

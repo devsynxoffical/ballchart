@@ -1,3 +1,5 @@
+if (!process.env.SEED_PASSWORD) throw new Error('Set SEED_PASSWORD first');
+
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 const bcrypt = require('bcryptjs');
@@ -20,7 +22,7 @@ const seedData = async () => {
     await connectDB();
 
     const salt = await bcrypt.genSalt(10);
-    const password = await bcrypt.hash('password123', salt);
+    const password = await bcrypt.hash(process.env.SEED_PASSWORD, salt);
 
     const users = [
         {

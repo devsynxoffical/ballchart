@@ -84,29 +84,6 @@ const callGemini = async (command) => {
     return response.data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
 };
 
-const callOpenAI = async (command) => {
-    const response = await axios.post(
-        'https://api.openai.com/v1/chat/completions',
-        {
-            model: process.env.OPENAI_COMMAND_MODEL || 'gpt-4o-mini',
-            temperature: 0,
-            response_format: { type: 'json_object' },
-            messages: [
-                { role: 'system', content: SYSTEM_PROMPT },
-                { role: 'user', content: command },
-            ],
-        },
-        {
-            timeout: 30000,
-            headers: {
-                Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-                'Content-Type': 'application/json',
-            },
-        }
-    );
-    return response.data?.choices?.[0]?.message?.content || '{}';
-};
-
 // @desc Convert natural coaching language into BallChart animation steps
 // @route POST /api/tactical/parse-command
 // @access Private
@@ -124,8 +101,6 @@ const parseCommand = asyncHandler(async (req, res) => {
     let rawJson;
     if (process.env.GEMINI_API_KEY) {
         rawJson = await callGemini(command);
-    } else if (process.env.OPENAI_API_KEY) {
-        rawJson = await callOpenAI(command);
     } else {
         res.status(503);
         throw new Error('AI command parser is not configured');

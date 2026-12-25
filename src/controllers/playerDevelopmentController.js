@@ -166,7 +166,9 @@ const savePeriodReport = asyncHandler(async (req, res) => {
         throw new Error('Staff only');
     }
     const playerId = req.params.playerId;
-    const { year, month, ageCategory, evaluationPeriod, areas, summary, goals, nextEvaluationDate } = req.body;
+    const { ageCategory, evaluationPeriod, areas, summary, goals, nextEvaluationDate } = req.body;
+    const year = parseInt(req.body.year, 10);
+    const month = parseInt(req.body.month, 10);
     await assertPlayerAccess(req, res, playerId);
     const scope = academyScopeId(req.user);
     const report = await PeriodReport.findOneAndUpdate(
@@ -190,7 +192,9 @@ const savePeriodReport = asyncHandler(async (req, res) => {
 
 const patchPlayerGoals = asyncHandler(async (req, res) => {
     const playerId = req.params.playerId;
-    const { year, month, playerGoals } = req.body;
+    const { playerGoals } = req.body;
+    const year = parseInt(req.body.year, 10);
+    const month = parseInt(req.body.month, 10);
     if (`${req.user._id}` !== `${playerId}`) {
         res.status(403);
         throw new Error('Players can only edit their own goals');
@@ -204,7 +208,7 @@ const patchPlayerGoals = asyncHandler(async (req, res) => {
             month,
             managedBy: scope,
             playerGoals: playerGoals || [],
-            areas: mergeAreas([]),
+            $setOnInsert: { areas: mergeAreas([]) },
         },
         { upsert: true, new: true, setDefaultsOnInsert: true }
     );

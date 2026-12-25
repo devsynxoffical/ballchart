@@ -2,11 +2,15 @@ const asyncHandler = require('express-async-handler');
 const Conversation = require('../models/Conversation');
 const Message = require('../models/Message');
 const Notification = require('../models/Notification');
+const Block = require('../models/Block');
 const Coach = require('../models/Coach');
 const Player = require('../models/Player');
 const Team = require('../models/Team');
 const { findUserById, academyScopeId, participantDto } = require('../utils/userLookup');
 const { onlineUserIds } = require('../utils/presence');
+const { resolveAcademyId, sameId } = require('../utils/academy');
+const { emitToUsers } = require('../utils/events');
+const { maskWords } = require('../utils/wordFilter');
 
 function userInConversation(conversation, userId) {
     return conversation.participants.some((p) => `${p.userId}` === `${userId}`);
@@ -72,7 +76,7 @@ async function conversationSummary(conversation, userId) {
     };
 }
 
-async function emitMessageNew(io, conversation, messageDoc) {
+async function emitMessageNew(io, conversation, messageDoc, skipIds = new Set()) {
     if (!io) return;
     const conversationId = `${conversation._id || conversation}`;
     const payload = {
@@ -85,18 +89,12 @@ async function emitMessageNew(io, conversation, messageDoc) {
             ? messageDoc.createdAt.toISOString()
             : messageDoc.createdAt,
     };
-    io.to(`conversation:${conversationId}`).emit('MESSAGE_NEW', payload);
-    io.to(`conversation:${conversationId}`).emit('message:new', payload);
-    const participants = conversation.participants || [];
-    for (const p of participants) {
-        const uid = `${p.userId || p}`;
-        if (!uid || uid === 'undefined') continue;
-        io.to(`user:${uid}`).emit('MESSAGE_NEW', payload);
-        io.to(`user:${uid}`).emit('message:new', payload);
-    }
-    // Fallback for clients that have not joined rooms yet.
-    io.emit('MESSAGE_NEW', payload);
-    io.emit('message:new', payload);
+    // Every connection joins its own user room when it opens.
+    const userIds = (conversation.participants || [])
+        .map((p) => `${p.userId}`)
+        .filter((id) => !skipIds.has(id));
+    emitToUsers(io, userIds, 'MESSAGE_NEW', payload);
+    emitToUsers(io, userIds, 'message:new', payload);
 }
 
 async function createNotification(io, { userId, title, message, type, managedBy, relatedUserId }) {
@@ -109,11 +107,50 @@ async function createNotification(io, { userId, title, message, type, managedBy,
         relatedUserId,
         isRead: false,
     });
-    if (io) {
-        io.emit('NOTIFICATION_NEW', { userId: `${userId}`, notificationId: `${n._id}` });
-        io.emit('NOTIFICATION_CREATED', { userId: `${userId}`, notificationId: `${n._id}` });
-    }
+    const payload = { userId: `${userId}`, notificationId: `${n._id}` };
+    emitToUsers(io, [userId], 'NOTIFICATION_NEW', payload);
+    emitToUsers(io, [userId], 'NOTIFICATION_CREATED', payload);
 }
+
+/**
+ * The conversation if this account may use it now: current team members for a
+ * team chat, two people of the same academy for a direct chat.
+ */
+async function findUsableConversation(user, conversationId) {
+    const conversation = await Conversation.findById(conversationId);
+    if (!conversation || !userInConversation(conversation, user._id)) return null;
+    if (conversation.kind === 'team') {
+        const team = await Team.findById(conversation.teamId);
+        if (!team || !sameId(team.managedBy, academyScopeId(user))) return null;
+        return user.role === 'admin' || userOnTeam(team, user._id) ? conversation : null;
+    }
+    const otherRef = otherParticipant(conversation, user._id);
+    const other = otherRef && (await findUserById(otherRef.userId));
+    if (!other || !sameId(await resolveAcademyId(other), academyScopeId(user))) return null;
+    return conversation;
+}
+
+const blockedBy = async (userId) =>
+    new Set((await Block.find({ blockerId: userId }).distinct('blockedId')).map(String));
+
+const messageDto = (m) => ({
+    _id: m._id,
+    id: m._id,
+    conversationId: `${m.conversationId}`,
+    senderId: `${m.senderId}`,
+    body: m.body,
+    type: m.type,
+    voiceUrl: m.voiceUrl,
+    voiceDurationMs: m.voiceDurationMs,
+    fileUrl: m.fileUrl,
+    fileName: m.fileName,
+    mimeType: m.mimeType,
+    replyToMessageId: m.replyToMessageId ? `${m.replyToMessageId}` : undefined,
+    replyBody: m.replyBody,
+    replySenderId: m.replySenderId ? `${m.replySenderId}` : undefined,
+    removed: !!m.removedAt,
+    createdAt: m.createdAt,
+});
 
 async function buildParticipantsFromIds(ids) {
     const participants = [];
@@ -215,10 +252,13 @@ const listConversations = asyncHandler(async (req, res) => {
         // Listing must still succeed if sync fails.
     }
 
-    const conversations = await Conversation.find({
-        managedBy: scope,
+    // Older chats of players added by a coach were filed under the coach.
+    const found = await Conversation.find({
+        managedBy: { $in: [scope, req.user.managedBy, req.user._id].filter(Boolean) },
         'participants.userId': req.user._id,
     }).sort({ lastMessageAt: -1, updatedAt: -1 });
+    const usable = await Promise.all(found.map((c) => findUsableConversation(req.user, c._id)));
+    const conversations = usable.filter(Boolean);
     const summaries = await Promise.all(conversations.map((c) => conversationSummary(c, req.user._id)));
     res.json(summaries);
 });
@@ -255,15 +295,14 @@ const createOrGetConversation = asyncHandler(async (req, res) => {
         res.status(400);
         throw new Error('participantId or teamId is required');
     }
-    const other = await findUserById(participantId);
-    if (!other) {
+    const other = await findUserById(`${participantId}`);
+    if (!other || !sameId(await resolveAcademyId(other), academyScopeId(req.user))) {
         res.status(404);
         throw new Error('Participant not found');
     }
     const scope = academyScopeId(req.user);
     let conversation = await Conversation.findOne({
         kind: 'direct',
-        managedBy: scope,
         'participants.userId': { $all: [req.user._id, other._id] },
         participants: { $size: 2 },
     });
@@ -285,14 +324,25 @@ const createOrGetConversation = asyncHandler(async (req, res) => {
 });
 
 const getMessages = asyncHandler(async (req, res) => {
-    const conversation = await Conversation.findById(req.params.id);
-    if (!conversation || !userInConversation(conversation, req.user._id)) {
+    const conversation = await findUsableConversation(req.user, req.params.id);
+    if (!conversation) {
         res.status(404);
         throw new Error('Conversation not found');
     }
-    const messages = await Message.find({ conversationId: conversation._id })
-        .sort({ createdAt: 1 })
-        .limit(100);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 100, 1), 100);
+    const blocked = await blockedBy(req.user._id);
+    const filter = { conversationId: conversation._id };
+    if (blocked.size && conversation.kind === 'team') filter.senderId = { $nin: [...blocked] };
+    const before = `${req.query.before || ''}`;
+    if (/^[a-f0-9]{24}$/i.test(before)) {
+        filter._id = { $lt: before };
+    } else if (before && !Number.isNaN(Date.parse(before))) {
+        filter.createdAt = { $lt: new Date(before) };
+    }
+    // Newest page first, handed over oldest to newest.
+    const newest = await Message.find(filter).sort({ _id: -1 }).limit(limit + 1);
+    const hasMore = newest.length > limit;
+    const messages = newest.slice(0, limit).reverse();
 
     const participants = [];
     for (const p of conversation.participants || []) {
@@ -303,22 +353,9 @@ const getMessages = asyncHandler(async (req, res) => {
     const otherRef = otherParticipant(conversation, req.user._id);
     const otherRead = conversation.readBy.find((r) => otherRef && `${r.userId}` === `${otherRef.userId}`);
     res.json({
-        messages: messages.map((m) => ({
-            _id: m._id,
-            id: m._id,
-            senderId: `${m.senderId}`,
-            body: m.body,
-            type: m.type,
-            voiceUrl: m.voiceUrl,
-            voiceDurationMs: m.voiceDurationMs,
-            fileUrl: m.fileUrl,
-            fileName: m.fileName,
-            mimeType: m.mimeType,
-            replyToMessageId: m.replyToMessageId ? `${m.replyToMessageId}` : undefined,
-            replyBody: m.replyBody,
-            replySenderId: m.replySenderId ? `${m.replySenderId}` : undefined,
-            createdAt: m.createdAt,
-        })),
+        messages: messages.map(messageDto),
+        hasMore,
+        blockedByMe: conversation.kind !== 'team' && !!otherRef && blocked.has(`${otherRef.userId}`),
         peerLastReadAt: otherRead?.lastReadAt || null,
         participants,
         kind: conversation.kind,
@@ -328,13 +365,12 @@ const getMessages = asyncHandler(async (req, res) => {
 });
 
 const sendMessage = asyncHandler(async (req, res) => {
-    const conversation = await Conversation.findById(req.params.id);
-    if (!conversation || !userInConversation(conversation, req.user._id)) {
+    const conversation = await findUsableConversation(req.user, req.params.id);
+    if (!conversation) {
         res.status(404);
         throw new Error('Conversation not found');
     }
     const {
-        body = '',
         type = 'text',
         voiceUrl,
         voiceDurationMs,
@@ -342,12 +378,31 @@ const sendMessage = asyncHandler(async (req, res) => {
         fileName,
         mimeType,
         replyToMessageId,
-    } = req.body;
+    } = req.body || {};
+    const body = maskWords(`${req.body?.body || ''}`.slice(0, 4000));
+    if (!['text', 'voice', 'file'].includes(type) || (type === 'text' && !body.trim())) {
+        res.status(400);
+        throw new Error('Write a message first');
+    }
+
+    const recipients = (conversation.participants || [])
+        .map((p) => `${p.userId}`)
+        .filter((id) => id !== `${req.user._id}`);
+    const skipIds = new Set(
+        (await Block.find({ blockerId: { $in: recipients }, blockedId: req.user._id }).distinct('blockerId')).map(String)
+    );
+    if (conversation.kind !== 'team') {
+        const mine = await blockedBy(req.user._id);
+        if (skipIds.size || recipients.some((id) => mine.has(id))) {
+            res.status(403);
+            throw new Error('You cannot send messages in this chat');
+        }
+    }
 
     let replyBody;
     let replySenderId;
     if (replyToMessageId) {
-        const replied = await Message.findById(replyToMessageId);
+        const replied = await Message.findOne({ _id: `${replyToMessageId}`, conversationId: conversation._id });
         if (replied) {
             replyBody = replied.body;
             replySenderId = replied.senderId;
@@ -357,7 +412,7 @@ const sendMessage = asyncHandler(async (req, res) => {
     const preview = type === 'voice'
         ? '🎤 Voice message'
         : type === 'file'
-            ? (fileName ? `📄 ${fileName}` : '📄 PDF report')
+            ? (fileName ? `📄 ${maskWords(fileName)}` : '📄 PDF report')
             : body;
 
     const message = await Message.create({
@@ -379,37 +434,16 @@ const sendMessage = asyncHandler(async (req, res) => {
     conversation.lastMessageAt = message.createdAt;
     await conversation.save();
 
-    const payload = {
-        _id: message._id,
-        id: message._id,
-        conversationId: `${conversation._id}`,
-        senderId: `${message.senderId}`,
-        body: message.body,
-        type: message.type,
-        voiceUrl: message.voiceUrl,
-        voiceDurationMs: message.voiceDurationMs,
-        fileUrl: message.fileUrl,
-        fileName: message.fileName,
-        mimeType: message.mimeType,
-        replyToMessageId: message.replyToMessageId ? `${message.replyToMessageId}` : undefined,
-        replyBody: message.replyBody,
-        replySenderId: message.replySenderId ? `${message.replySenderId}` : undefined,
-        createdAt: message.createdAt,
-    };
+    const payload = messageDto(message);
 
-    await emitMessageNew(req.io, conversation, payload);
-
-    // Notify every other member for team chats (not just one peer).
-    const recipients = (conversation.participants || [])
-        .map((p) => p.userId)
-        .filter((id) => `${id}` !== `${req.user._id}`);
+    await emitMessageNew(req.io, conversation, payload, skipIds);
 
     const title = conversation.kind === 'team'
         ? (conversation.teamName ? conversation.teamName : 'Team message')
         : 'New message';
 
     await Promise.all(
-        recipients.map((userId) =>
+        recipients.filter((id) => !skipIds.has(id)).map((userId) =>
             createNotification(req.io, {
                 userId,
                 title,
@@ -425,8 +459,8 @@ const sendMessage = asyncHandler(async (req, res) => {
 });
 
 const markRead = asyncHandler(async (req, res) => {
-    const conversation = await Conversation.findById(req.params.id);
-    if (!conversation || !userInConversation(conversation, req.user._id)) {
+    const conversation = await findUsableConversation(req.user, req.params.id);
+    if (!conversation) {
         res.status(404);
         throw new Error('Conversation not found');
     }
@@ -447,20 +481,18 @@ const markRead = asyncHandler(async (req, res) => {
         { isRead: true }
     );
 
-    if (req.io) {
-        const otherRef = otherParticipant(conversation, req.user._id);
-        req.io.emit('CONVERSATION_READ', {
-            conversationId: `${conversation._id}`,
-            readerUserId: `${req.user._id}`,
-            lastReadAt: new Date().toISOString(),
-            peerUserId: otherRef ? `${otherRef.userId}` : null,
-        });
-    }
+    const otherRef = otherParticipant(conversation, req.user._id);
+    emitToUsers(req.io, conversation.participants.map((p) => p.userId), 'CONVERSATION_READ', {
+        conversationId: `${conversation._id}`,
+        readerUserId: `${req.user._id}`,
+        lastReadAt: new Date().toISOString(),
+        peerUserId: otherRef ? `${otherRef.userId}` : null,
+    });
     res.json({ ok: true });
 });
 
 const getPresence = asyncHandler(async (req, res) => {
-    res.json({ onlineUserIds: onlineUserIds() });
+    res.json({ onlineUserIds: onlineUserIds(academyScopeId(req.user)) });
 });
 
 module.exports = {
@@ -471,4 +503,6 @@ module.exports = {
     sendMessage,
     markRead,
     getPresence,
+    findUsableConversation,
+    createNotification,
 };

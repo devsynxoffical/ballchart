@@ -5,7 +5,7 @@ async function testLogin() {
         console.log('Testing login with uppercase email: Admin@hoopstar.com');
         const response = await axios.post('http://localhost:5000/api/auth/admin/login', {
             email: 'Admin@hoopstar.com', // Uppercase
-            password: 'admin123'
+            password: process.env.TEST_PASSWORD
         });
 
         if (response.data.token) {

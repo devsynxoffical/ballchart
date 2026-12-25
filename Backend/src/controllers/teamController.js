@@ -2,136 +2,122 @@ const asyncHandler = require('express-async-handler');
 const Team = require('../models/Team');
 const Coach = require('../models/Coach');
 const Player = require('../models/Player');
-const User = require('../models/User');
+const { academyScopeId } = require('../utils/userLookup');
+const { STAFF_ROLES, resolveAcademyId, sameId } = require('../utils/academy');
+const { emitToAcademy } = require('../utils/events');
+
+const isOwner = (user) => ['admin', 'head_coach'].includes(user.role);
+const may = (user, permission) =>
+    isOwner(user) || (STAFF_ROLES.includes(user.role) && user.permissions?.[permission] === true);
+
+const requireRight = (req, res, allowed) => {
+    if (!allowed) {
+        res.status(403);
+        throw new Error('You do not have permission to manage teams');
+    }
+};
+
+const findAcademyTeam = async (req, res) => {
+    const team = await Team.findOne({ _id: req.params.id, managedBy: academyScopeId(req.user) });
+    if (!team) {
+        res.status(404);
+        throw new Error('Team not found');
+    }
+    return team;
+};
 
 // @desc    Create a new team
 // @route   POST /api/teams
-// @access  Private (Head Coach)
+// @access  Private (academy admin, staff with createTeam)
 const createTeam = asyncHandler(async (req, res) => {
-    const { name, description } = req.body;
-
+    requireRight(req, res, may(req.user, 'createTeam'));
+    const name = `${req.body?.name || ''}`.trim();
     if (!name) {
         res.status(400);
         throw new Error('Please add a team name');
     }
 
-    const teamExists = await Team.findOne({ name });
-    if (teamExists) {
-        res.status(400);
-        throw new Error('Team already exists');
-    }
-
+    const academyId = academyScopeId(req.user);
     const team = await Team.create({
         name,
-        description,
-        headCoach: req.user._id,
+        description: req.body.description,
+        headCoach: academyId,
+        managedBy: academyId,
     });
 
-    req.io.emit('TEAM_CREATED', { academyId: req.user._id, teamId: team._id });
-
+    emitToAcademy(req.io, academyId, 'TEAM_CREATED', { academyId, teamId: team._id });
     res.status(201).json(team);
 });
 
 // @desc    Assign staff to team
 // @route   POST /api/teams/:id/staff
-// @access  Private (Head Coach)
+// @access  Private (academy admin)
 const assignStaffToTeam = asyncHandler(async (req, res) => {
-    const { staffId } = req.body;
-    const team = await Team.findById(req.params.id);
-
-    if (!team) {
-        res.status(404);
-        throw new Error('Team not found');
-    }
-
-    // Check if staff member exists and is a coach/asst_coach
-    const staff = await Coach.findById(staffId);
+    requireRight(req, res, isOwner(req.user));
+    const team = await findAcademyTeam(req, res);
+    const staff = await Coach.findOne({ _id: `${req.body?.staffId}`, managedBy: academyScopeId(req.user) });
     if (!staff) {
         res.status(404);
         throw new Error('Staff member not found');
     }
-
-    if (team.coachingStaff.includes(staffId)) {
+    if (team.coachingStaff.some((id) => sameId(id, staff._id))) {
         res.status(400);
         throw new Error('Staff already assigned to this team');
     }
 
-    team.coachingStaff.push(staffId);
+    team.coachingStaff.push(staff._id);
     await team.save();
+    await Coach.updateOne(
+        { _id: staff._id },
+        { $addToSet: { assignedTeams: `${team._id}`, assignedTeamIds: `${team._id}` } }
+    );
 
-    // Also update staff's assignedTeams
-    if (!staff.assignedTeams.includes(team.name)) {
-        staff.assignedTeams.push(team.name);
-        await staff.save();
-    }
-
-    req.io.emit('STAFF_ASSIGNED_TO_TEAM', { teamId: team._id, staffId });
-
+    emitToAcademy(req.io, team.managedBy, 'STAFF_ASSIGNED_TO_TEAM', { teamId: team._id, staffId: staff._id });
     res.status(200).json(team);
 });
 
 // @desc    Add player to team
 // @route   POST /api/teams/:id/players
-// @access  Private (Coach/Asst Coach/Head Coach)
+// @access  Private (academy admin, staff with updatePlayer)
 const addPlayerToTeam = asyncHandler(async (req, res) => {
-    const { playerId } = req.body;
-    const team = await Team.findById(req.params.id);
-
-    if (!team) {
-        res.status(404);
-        throw new Error('Team not found');
-    }
-
-    const player = await Player.findById(playerId);
-    if (!player) {
+    requireRight(req, res, may(req.user, 'updatePlayer'));
+    const team = await findAcademyTeam(req, res);
+    const player = await Player.findById(`${req.body?.playerId}`);
+    if (!player || !sameId(await resolveAcademyId(player), academyScopeId(req.user))) {
         res.status(404);
         throw new Error('Player not found');
     }
-
-    if (team.players.includes(playerId)) {
+    if (team.players.some((id) => sameId(id, player._id))) {
         res.status(400);
         throw new Error('Player already in team');
     }
 
-    team.players.push(playerId);
+    team.players.push(player._id);
     await team.save();
 
-    req.io.emit('PLAYER_ADDED_TO_TEAM', { teamId: team._id, playerId });
-
+    emitToAcademy(req.io, team.managedBy, 'PLAYER_ADDED_TO_TEAM', { teamId: team._id, playerId: player._id });
     res.status(200).json(team);
 });
 
 // @desc    Remove player from team
 // @route   DELETE /api/teams/:id/players/:playerId
-// @access  Private (Coach/Head Coach)
+// @access  Private (academy admin, staff with updatePlayer except assistants)
 const removePlayerFromTeam = asyncHandler(async (req, res) => {
-    const team = await Team.findById(req.params.id);
-
-    if (!team) {
-        res.status(404);
-        throw new Error('Team not found');
-    }
-
-    // Role check: Assistant Coach cannot remove players
-    if (req.user.role === 'assistant_coach') {
-        res.status(403);
-        throw new Error('Assistant coaches cannot remove players');
-    }
-
-    team.players = team.players.filter(
-        (id) => id.toString() !== req.params.playerId
-    );
-
+    requireRight(req, res, may(req.user, 'updatePlayer') && req.user.role !== 'assistant_coach');
+    const team = await findAcademyTeam(req, res);
+    team.players = team.players.filter((id) => !sameId(id, req.params.playerId));
     await team.save();
 
-    req.io.emit('PLAYER_REMOVED_FROM_TEAM', { teamId: team._id, playerId: req.params.playerId });
-
+    emitToAcademy(req.io, team.managedBy, 'PLAYER_REMOVED_FROM_TEAM', {
+        teamId: team._id,
+        playerId: req.params.playerId,
+    });
     res.status(200).json(team);
 });
 
 // @desc    Get all teams managed by head coach
 // @route   GET /api/teams/managed
-// @access  Private (Head Coach)
+// @access  Private (academy admin)
 const getManagedTeams = asyncHandler(async (req, res) => {
     const teams = await Team.find({ headCoach: req.user._id })
         .populate('coachingStaff', 'username email role')
