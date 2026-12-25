@@ -128,12 +128,7 @@ class _BattleScreenState extends State<BattleScreen> {
                 const SizedBox(height: 24),
                 ElevatedButton(
                   onPressed: () => _loadDataWithRetry(),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryColor,
-                    foregroundColor: AppColors.onPrimary,
-                  ),
-                  child: const Text('Retry'),
-                ),
+                  child: const Text('Retry'),),
               ],
             ),
           ),

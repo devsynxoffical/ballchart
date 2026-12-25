@@ -24,7 +24,6 @@ class _StaffTabState extends State<StaffTab> {
 
   // BallChart Design Tokens
   static Color get primaryColor => AppColors.primary;
-  static Color get bgColor => AppColors.bg;
   static Color get cardColor => AppColors.surface;
 
   @override
@@ -64,7 +63,7 @@ class _StaffTabState extends State<StaffTab> {
     switch (role) {
       case 'head_coach': return primaryColor;
       case 'assistant_coach': return const Color(0xFF8B5CF6);
-      case 'coach': return AppColors.info;
+      case 'coach': return AppColors.primary;
       default: return AppColors.textMuted;
     }
   }
@@ -97,13 +96,7 @@ class _StaffTabState extends State<StaffTab> {
               const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: _loadStaff,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: primaryColor,
-                  foregroundColor: AppColors.onPrimary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                child: const Text('Retry', style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0)),
-              ),
+                child: const Text('Retry'),),
             ],
           ),
         ),
@@ -119,8 +112,8 @@ class _StaffTabState extends State<StaffTab> {
           Text(
             'Staff directory',
             style: TextStyle(
-              color: primaryColor,
-              fontSize: 12,
+              color: AppColors.textPrimary,
+              fontSize: 16,
               fontWeight: FontWeight.w700,
               letterSpacing: 0,
             ),
@@ -149,7 +142,7 @@ class _StaffTabState extends State<StaffTab> {
                   child: _buildActionButton(
                     icon: Icons.sports_basketball_rounded,
                     label: 'Add player',
-                    color: AppColors.info,
+                    color: AppColors.primary,
                     onTap: () => _showCreatePlayerDialog(context),
                   ),
                 ),
@@ -312,7 +305,7 @@ class _StaffTabState extends State<StaffTab> {
                           color: primaryColor.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: Text('Owner', style: TextStyle(color: primaryColor, fontSize: 11, fontWeight: FontWeight.w600)),
+                        child: Text('Owner', style: TextStyle(color: primaryColor, fontSize: 12, fontWeight: FontWeight.w600)),
                       ),
                     ],
                   ],
@@ -322,7 +315,7 @@ class _StaffTabState extends State<StaffTab> {
                   children: [
                     Text(
                       role.displayCase,
-                      style: TextStyle(color: roleColor, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0),
+                      style: TextStyle(color: roleColor, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0),
                     ),
                     if (email.isNotEmpty && !isYou) ...[
                       const SizedBox(width: 8),

@@ -1,3 +1,5 @@
+import 'package:ballchart/core/widgets/user_avatar.dart';
+import 'package:ballchart/core/widgets/app_ui.dart';
 import 'package:ballchart/core/widgets/inbox_header_icons.dart';
 import 'dart:convert';
 import 'package:ballchart/core/utils/text_format.dart';
@@ -35,15 +37,9 @@ class _AcademyTheme {
   static Color get bgColor => AppColors.bg;
   static Color get surfaceContainer => AppColors.surface;
   static Color get surfaceHigh => AppColors.surfaceAlt;
-  static Color get surfaceHighest => AppColors.surfaceRaised;
-  static Color get outlineColor => AppColors.textMuted;
   static Color get primaryContainer => AppColors.primary;
   static Color get surfaceDim => AppColors.bg;
   static Color get outline => AppColors.textMuted;
-  static Color get tertiaryContainer => AppColors.info;
-  static Color get tertiary => AppColors.info;
-  static Color get secondaryFixedDim => AppColors.primary;
-  static Color get error => AppColors.danger;
 
   static const String headlineFont = 'Space Grotesk';
   static const String bodyFont = 'Inter';
@@ -254,16 +250,16 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                 _buildSliverAppBar(teamColor),
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: kPagePadding),
                     child: Column(
                       children: [
                         const SizedBox(height: 16),
                         _buildTeamIdentity(teamColor, team, provider),
-                        const SizedBox(height: 32),
+                        const SizedBox(height: 20),
                         _buildStatsMetrics(team.players),
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 24),
                         _buildActiveRoster(team.players, team.id),
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 24),
                         _buildCommandStaff(
                           coachName,
                           asstName,
@@ -275,9 +271,9 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                           teamColor,
                           canAssignLeads,
                         ),
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 24),
                         _buildBattleLog(teamColor, provider.academy.battles, team.players),
-                        const SizedBox(height: 120),
+                        const SizedBox(height: 96),
                       ],
                     ),
                   ),
@@ -295,7 +291,8 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
           return FloatingActionButton(
             heroTag: 'team_detail_add_player_fab',
             onPressed: () => _showAddPlayerDialog(context, team.id),
-            backgroundColor: Color(team.colorValue),
+            backgroundColor: AppColors.primary,
+            tooltip: 'Add player',
             child: Icon(Icons.person_add_rounded, color: AppColors.onPrimary),
           );
         },
@@ -306,40 +303,11 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
   Widget _buildSliverAppBar(Color teamColor) {
     return SliverAppBar(
       pinned: true,
-      backgroundColor: _AcademyTheme.surfaceDim,
-      elevation: 0,
-      centerTitle: true,
-      leading: IconButton(
-        icon: Icon(Icons.arrow_back_ios_new_rounded, color: teamColor, size: 20),
-        onPressed: () => Navigator.pop(context),
-      ),
-      title: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 28,
-            height: 28,
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(color: _AcademyTheme.surfaceContainer, shape: BoxShape.circle),
-            child: Icon(Icons.shield_rounded, color: teamColor, size: 16),
-          ),
-          const SizedBox(width: 12),
-          Consumer<AcademyProvider>(
-            builder: (context, provider, _) => Text(
-              provider.academy.name.displayCase,
-              style: TextStyle(
-                color: teamColor,
-                fontFamily: _AcademyTheme.headlineFont,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-                letterSpacing: 0,
-              ),
-            ),
-          ),
-        ],
-      ),
+      backgroundColor: AppColors.bg,
+      title: const Text('Team'),
       actions: [
         NotificationBellButton(iconColor: AppColors.textPrimary),
+        const SizedBox(width: 8),
       ],
     );
   }
@@ -371,45 +339,89 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
   Widget _buildTeamIdentity(Color teamColor, Team team, AcademyProvider provider) {
     final ageGroup = team.ageGroup;
     final logoPath = team.logoPath;
+    final name = widget.teamName.trim();
+    final initial = Container(
+      width: 72,
+      height: 72,
+      color: teamColor,
+      alignment: Alignment.center,
+      child: Text(
+        name.isEmpty ? 'T' : name[0].toUpperCase(),
+        style: TextStyle(color: AppColors.onPrimary, fontSize: 32, fontWeight: FontWeight.w700),
+      ),
+    );
     Widget logo;
     if (logoPath != null && logoPath.startsWith('data:')) {
-      logo = Image.memory(base64Decode(logoPath.split(',').last), fit: BoxFit.contain, width: 80, height: 80);
+      logo = Image.memory(base64Decode(logoPath.split(',').last), fit: BoxFit.cover, width: 72, height: 72);
     } else if (logoPath != null && logoPath.isNotEmpty) {
       final url = ApiService.resolveMediaUrl(logoPath);
       logo = url.isEmpty
-          ? Icon(Icons.sports_basketball_rounded, color: teamColor, size: 80)
+          ? initial
           : Image.network(
               url,
-              fit: BoxFit.contain,
-              width: 80,
-              height: 80,
-              errorBuilder: (_, __, ___) => Icon(Icons.sports_basketball_rounded, color: teamColor, size: 80),
+              fit: BoxFit.cover,
+              width: 72,
+              height: 72,
+              errorBuilder: (_, __, ___) => initial,
             );
     } else {
-      logo = Icon(Icons.sports_basketball_rounded, color: teamColor, size: 80);
+      logo = initial;
     }
 
-    return Column(
+    return Row(
       children: [
-        InkWell(
-          onTap: () => _pickAndUpdateTeamLogo(team, provider),
-          customBorder: const CircleBorder(),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: _AcademyTheme.surfaceContainer,
-              shape: BoxShape.circle,
-              boxShadow: [BoxShadow(color: teamColor.withOpacity(0.1), blurRadius: 40)],
+        Semantics(
+          button: true,
+          label: 'Change team photo',
+          child: InkWell(
+            onTap: () => _pickAndUpdateTeamLogo(team, provider),
+            borderRadius: BorderRadius.circular(18),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                ClipRRect(borderRadius: BorderRadius.circular(18), child: logo),
+                Positioned(
+                  right: -6,
+                  bottom: -6,
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceRaised,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.bg, width: 2),
+                    ),
+                    child: Icon(Icons.photo_camera_rounded, color: AppColors.textSecondary, size: 14),
+                  ),
+                ),
+              ],
             ),
-            child: logo,
           ),
         ),
-        const SizedBox(height: 6),
-        Text('Tap logo to change team photo', style: TextStyle(color: teamColor.withOpacity(0.65), fontSize: 11)),
-        const SizedBox(height: 24),
-        Text(widget.teamName.displayCase, style: TextStyle(color: AppColors.textPrimary, fontSize: 32, fontWeight: FontWeight.w700, fontFamily: _AcademyTheme.headlineFont, height: 1)),
-        const SizedBox(height: 8),
-        Text(_formatDivisionLabel(ageGroup), style: TextStyle(color: teamColor.withOpacity(0.8), fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
+        const SizedBox(width: 18),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.6,
+                  height: 1.15,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                _formatDivisionLabel(ageGroup),
+                style: TextStyle(color: AppColors.textMuted, fontSize: 14),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -428,163 +440,80 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
     final winRate = totalMatches > 0 ? (totalWins / totalMatches * 100).toStringAsFixed(0) : '0';
     final avgPoints = totalMatches > 0 ? (totalPoints / totalMatches).toStringAsFixed(1) : '0.0';
 
-    return Row(
-      children: [
-        _metricTile('Win rate', '$winRate%', _AcademyTheme.primaryContainer),
-        const SizedBox(width: 12),
-        _metricTile('Avg points', avgPoints, _AcademyTheme.tertiaryContainer),
-        const SizedBox(width: 12),
-        _metricTile('Squad', '${players.length}', _AcademyTheme.secondaryFixedDim),
-      ],
-    );
-  }
-
-  Widget _metricTile(String label, String value, Color accent) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
-        decoration: BoxDecoration(color: _AcademyTheme.surfaceHigh.withOpacity(0.6), borderRadius: BorderRadius.circular(16)),
-        child: Column(
-          children: [
-            Text(label, style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
-            const SizedBox(height: 4),
-            Text(value, style: TextStyle(color: accent, fontSize: 28, fontWeight: FontWeight.w600, fontFamily: _AcademyTheme.headlineFont)),
-          ],
-        ),
-      ),
-    );
+    return StatStrip([
+      ('$winRate%', 'Win rate'),
+      (avgPoints, 'Points a game'),
+      ('${players.length}', players.length == 1 ? 'Player' : 'Players'),
+    ]);
   }
 
   Widget _buildActiveRoster(List<Player> players, String teamId) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('Active roster', style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w600, fontFamily: _AcademyTheme.headlineFont)),
-            Text('${players.length} PLAYERS', style: TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
-          ],
-        ),
-        const SizedBox(height: 20),
-        SizedBox(
-          height: 240,
-          child: ListView.separated(
-            padding: const EdgeInsets.only(bottom: 20),
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            itemCount: players.length + 1,
-            separatorBuilder: (_, __) => const SizedBox(width: 16),
-            itemBuilder: (context, index) {
-              if (index == players.length) return _buildAddPlayerPlaceholder(teamId);
-              return _buildPlayerScrollCard(players[index]);
-            },
-          ),
-        ),
+        SectionHeader('Players', action: 'Add player', onAction: () => _showAddPlayerDialog(context, teamId)),
+        const SizedBox(height: 4),
+        if (players.isEmpty)
+          EmptyCard(
+            icon: Icons.person_add_rounded,
+            title: 'No players yet',
+            message: 'Add your first player to start tracking stats and training.',
+            action: 'Add player',
+            onAction: () => _showAddPlayerDialog(context, teamId),
+          )
+        else
+          for (final player in players) ...[_buildPlayerRow(player), const SizedBox(height: 10)],
       ],
     );
   }
 
-  Widget _buildPlayerScrollCard(Player player) {
-    final winRate = player.matchesPlayed > 0 ? (player.wins / player.matchesPlayed * 100) : 0;
-    final bool isElite = winRate > 70;
-
-    return GestureDetector(
-      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => PlayerDetailScreen(player: player))),
-      child: Container(
-        width: 170,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: _AcademyTheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(16),
-          border: Border(bottom: BorderSide(color: isElite ? _AcademyTheme.primaryContainer : Colors.transparent, width: 2)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(player.position, style: TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 11, fontWeight: FontWeight.w700, fontFamily: _AcademyTheme.headlineFont)),
-                Row(
-                  children: [
-                    Container(width: 6, height: 6, decoration: BoxDecoration(color: isElite ? _AcademyTheme.primaryContainer : _AcademyTheme.outline, shape: BoxShape.circle)),
-                    const SizedBox(width: 4),
-                    Text(isElite ? 'Elite' : 'Gold', style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w600)),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: Container(
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: _AcademyTheme.surfaceHighest),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: player.profileImageUrl != null && player.profileImageUrl!.isNotEmpty
-                      ? Image.network(
-                          player.profileImageUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Center(child: Icon(Icons.person, color: AppColors.fg(0.08), size: 60));
-                          },
-                          loadingBuilder: (context, child, loadingProgress) {
-                            if (loadingProgress == null) return child;
-                            return Center(
-                              child: CircularProgressIndicator(color: _AcademyTheme.primaryContainer, strokeWidth: 2),
-                            );
-                          },
-                        )
-                      : Center(child: Icon(Icons.person, color: AppColors.fg(0.08), size: 60)),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(player.name.displayCase, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: AppColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('${winRate.toStringAsFixed(0)}%', style: TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 18, fontWeight: FontWeight.w600, fontFamily: _AcademyTheme.headlineFont)),
-                Row(
-                  children: [
-                    _statMini('PTS', '${player.points}'),
-                    const SizedBox(width: 8),
-                    _statMini('GS', '${player.matchesPlayed}'),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
+  Widget _buildPlayerRow(Player player) {
+    final winRate = player.matchesPlayed > 0 ? player.wins / player.matchesPlayed * 100 : 0.0;
+    return AppCard(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => PlayerDetailScreen(player: player)),
       ),
-    );
-  }
-
-  Widget _statMini(String label, String val) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Text(label, style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w700)),
-        Text(val, style: TextStyle(color: AppColors.textPrimary, fontSize: 11, fontWeight: FontWeight.w600)),
-      ],
-    );
-  }
-
-  Widget _buildAddPlayerPlaceholder(String? teamId) {
-    return GestureDetector(
-      onTap: () => _showAddPlayerDialog(context, teamId),
-      child: Container(
-        width: 170,
-        decoration: BoxDecoration(color: _AcademyTheme.surfaceContainer.withOpacity(0.5), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.textPrimary.withOpacity(0.05), width: 1, style: BorderStyle.solid)),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: _AcademyTheme.primaryContainer.withOpacity(0.1), shape: BoxShape.circle), child: Icon(Icons.person_add_rounded, color: _AcademyTheme.primaryContainer, size: 24)),
-            const SizedBox(height: 16),
-            Text('Onboard player', style: TextStyle(color: AppColors.textPrimary, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
-          ],
-        ),
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          UserAvatar(name: player.name, imageUrl: player.profileImageUrl, size: 46),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  player.name.displayCase,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  '${player.position}, ${player.matchesPlayed} games',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '${player.points} pts',
+                style: TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w700),
+              ),
+              Text(
+                '${winRate.toStringAsFixed(0)}% wins',
+                style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -603,31 +532,17 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        const SectionHeader('Coaches'),
+        const SizedBox(height: 4),
+        SettingsGroup(
           children: [
-            Text('Coaching staff', style: TextStyle(color: teamColor, fontSize: 18, fontWeight: FontWeight.w600, fontFamily: _AcademyTheme.headlineFont)),
-            if (canAssignLeads)
-              IconButton(
-                onPressed: () => _showAssignStaffDialog(context, teamId, false, currentCoachId, currentAsstId),
-                icon: Icon(Icons.settings_suggest_rounded, color: teamColor, size: 20),
-                tooltip: 'Assign Staff',
-              )
-            else
-              const SizedBox(width: 48),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            _staffTile(
+            _staffRow(
               head,
               'Head coach',
               headPicUrl,
               canAssignLeads ? () => _showAssignStaffDialog(context, teamId, false, currentCoachId, currentAsstId) : null,
             ),
-            const SizedBox(width: 12),
-            _staffTile(
+            _staffRow(
               asst,
               'Assistant coach',
               asstPicUrl,
@@ -639,69 +554,29 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
     );
   }
 
-  Widget _staffPhotoAvatar(String? imageUrl) {
-    const double r = 28;
-    if (imageUrl != null && imageUrl.isNotEmpty) {
-      return ClipOval(
-        child: Image.network(
-          imageUrl,
-          width: r * 2,
-          height: r * 2,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => _staffPhotoPlaceholder(),
-          loadingBuilder: (context, child, progress) {
-            if (progress == null) return child;
-            return SizedBox(
-              width: r * 2,
-              height: r * 2,
-              child: Center(
-                child: SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: _AcademyTheme.primaryContainer),
+  Widget _staffRow(String name, String role, String? imageUrl, VoidCallback? onAssign) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+      child: Row(
+        children: [
+          UserAvatar(name: name, imageUrl: imageUrl, size: 40),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name.displayCase,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
                 ),
-              ),
-            );
-          },
-        ),
-      );
-    }
-    return _staffPhotoPlaceholder();
-  }
-
-  Widget _staffPhotoPlaceholder() {
-    return CircleAvatar(
-      radius: 28,
-      backgroundColor: _AcademyTheme.surfaceHighest,
-      child: Icon(Icons.person, color: AppColors.fg(0.22), size: 28),
-    );
-  }
-
-  Widget _staffTile(String name, String role, String? imageUrl, VoidCallback? onAssign) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: _AcademyTheme.surfaceContainer, borderRadius: BorderRadius.circular(16)),
-        child: Column(
-          children: [
-            _staffPhotoAvatar(imageUrl),
-            const SizedBox(height: 12),
-            Text(role, style: TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
-            const SizedBox(height: 4),
-            Text(name.displayCase, style: TextStyle(color: AppColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
-            if (onAssign != null) ...[
-              const SizedBox(height: 12),
-              GestureDetector(
-                onTap: onAssign,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(border: Border.all(color: _AcademyTheme.primaryContainer.withOpacity(0.3)), borderRadius: BorderRadius.circular(16)),
-                  child: Text('Assign', style: TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
-                ),
-              ),
-            ],
-          ],
-        ),
+                Text(role, style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+              ],
+            ),
+          ),
+          if (onAssign != null) TextButton(onPressed: onAssign, child: const Text('Assign')),
+        ],
       ),
     );
   }
@@ -713,62 +588,44 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
     }).toList();
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('Game log', style: TextStyle(color: teamColor, fontSize: 18, fontWeight: FontWeight.w600, fontFamily: _AcademyTheme.headlineFont)),
-            Text('Recent squads', style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
-          ],
-        ),
-        const SizedBox(height: 16),
+        const SectionHeader('Games'),
+        const SizedBox(height: 4),
         if (teamBattles.isEmpty)
-          Center(child: Text('No recent games', style: TextStyle(color: _AcademyTheme.outline, fontSize: 12)))
+          const EmptyCard(
+            icon: Icons.sports_basketball_rounded,
+            title: 'No games yet',
+            message: 'Games with players from this team show here.',
+          )
         else
-          ...teamBattles.take(3).map((battle) {
-            final isWin = battle.result?.contains('WIN') ?? false;
-            return _logTile(battle.location, battle.status.toUpperCase(), battle.result ?? 'PND', '', isWin, teamColor);
-          }),
+          for (final battle in teamBattles.take(3)) ...[_gameRow(battle), const SizedBox(height: 10)],
       ],
     );
   }
 
-  Widget _logTile(String opponent, String date, String scoreA, String scoreB, bool isWin, Color teamColor) {
-    return Opacity(
-      opacity: isWin ? 1.0 : 0.7,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: _AcademyTheme.surfaceContainer, borderRadius: BorderRadius.circular(16)),
-        child: Row(
+  Widget _gameRow(Battle battle) {
+    final result = (battle.result ?? '').trim();
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      child: Row(
         children: [
-          Container(width: 44, height: 44, decoration: BoxDecoration(color: _AcademyTheme.surfaceDim, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.textPrimary.withOpacity(0.05))), child: Center(child: Text('TA', style: TextStyle(color: AppColors.fg(0.10), fontWeight: FontWeight.w600)))),
-          const SizedBox(width: 16),
+          const IconTile(Icons.sports_basketball_rounded),
+          const SizedBox(width: 14),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(opponent, style: TextStyle(color: AppColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
-                Text(date, style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w600)),
-              ],
+            child: Text(
+              battle.location,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Row(
-                children: [
-                  Text(scoreA, style: TextStyle(color: isWin ? teamColor : AppColors.fg(0.22), fontSize: 18, fontWeight: FontWeight.w600, fontFamily: _AcademyTheme.headlineFont)),
-                  Text(' - ', style: TextStyle(color: AppColors.fg(0.22))),
-                  Text(scoreB, style: TextStyle(color: isWin ? AppColors.fg(0.22) : _AcademyTheme.error, fontSize: 18, fontWeight: FontWeight.w600, fontFamily: _AcademyTheme.headlineFont)),
-                ],
-              ),
-              Text(isWin ? 'Victory' : 'Defeat', style: TextStyle(color: isWin ? teamColor : _AcademyTheme.error, fontSize: 11, fontWeight: FontWeight.w700)),
-            ],
+          const SizedBox(width: 10),
+          StatusPill(
+            result.isNotEmpty ? result : (battle.status == 'pending' ? 'Scheduled' : battle.status.displayCase),
+            color: result.isNotEmpty ? null : AppColors.textMuted,
           ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -807,7 +664,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
             children: [
               Text(isAssistant ? 'Choose assistant coach' : 'Choose head coach', style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700, fontFamily: _AcademyTheme.headlineFont)),
               const SizedBox(height: 16),
-              Text('Staff already on this team are hidden. Admin only.', style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
+              Text('Coaches already on this team are not listed.', style: TextStyle(color: _AcademyTheme.outline, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0)),
               const SizedBox(height: 24),
               Flexible(
                 child: eligible.isEmpty
@@ -844,7 +701,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                       },
                       leading: CircleAvatar(backgroundColor: _AcademyTheme.surfaceContainer, child: Icon(Icons.face, color: _AcademyTheme.primaryContainer, size: 20)),
                       title: Text(staff.name.displayCase, style: TextStyle(color: AppColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w600)),
-                      subtitle: Text(staff.role.displayCase, style: TextStyle(color: _AcademyTheme.outline, fontSize: 11)),
+                      subtitle: Text(staff.role.displayCase, style: TextStyle(color: _AcademyTheme.outline, fontSize: 12)),
                       trailing: Icon(Icons.add_circle_outline_rounded, color: _AcademyTheme.primaryContainer),
                       tileColor: _AcademyTheme.surfaceContainer,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -876,10 +733,3 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
   }
 }
 
-class Position8 extends StatelessWidget {
-  final double? left, top, right, bottom;
-  final Widget child;
-  const Position8({super.key, this.left, this.top, this.right, this.bottom, required this.child});
-  @override
-  Widget build(BuildContext context) => Positioned(left: left, top: top, right: right, bottom: bottom, child: child);
-}

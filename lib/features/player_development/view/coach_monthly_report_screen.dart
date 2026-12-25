@@ -1,3 +1,4 @@
+import 'package:ballchart/core/widgets/app_ui.dart';
 import 'dart:io';
 import 'package:ballchart/core/constants/colors.dart';
 
@@ -159,7 +160,7 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
       await _messagingRepo.sendPdfMessage(
         convo.id,
         pdfFile: file,
-        title: '$playerName — ${_monthName(_reportMonth)} $_reportYear',
+        title: '$playerName: ${_monthName(_reportMonth)} $_reportYear',
       );
       if (!mounted) return;
       context.read<InboxViewModel>().refresh();
@@ -198,12 +199,7 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
 
   InputDecoration _inputDecoration(String hint) {
     return InputDecoration(
-      labelText: hint,
-      labelStyle: TextStyle(color: CoachTrainingAssignmentScreen.outlineColor.withValues(alpha: 0.9)),
-      filled: true,
-      fillColor: CoachTrainingAssignmentScreen.surfaceHigh,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-    );
+      labelText: hint,);
   }
 
   @override
@@ -213,13 +209,7 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
       appBar: AppBar(
         backgroundColor: CoachTrainingAssignmentScreen.bgColor,
         title: Text(
-          'Monthly PDF report',
-          style: TextStyle(
-            color: CoachTrainingAssignmentScreen.primaryColor,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0,
-            fontSize: 14,
-          ),
+          'Monthly report',
         ),
       ),
       body: _loading
@@ -228,29 +218,22 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
               builder: (context, academy, _) {
                 final players = _players(academy);
                 return ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(kPagePadding, 12, kPagePadding, 32),
                   children: [
                     Text(
-                      'Summarize all completed sessions in the selected calendar month. The PDF uses the ${RelentlessProgram.subtitle} layout (${RelentlessProgram.coreAreaCount} core development areas).',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.35),
+                      'One PDF with the training a player finished in a month, plus your ratings and comments.',
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 15, height: 1.45),
                     ),
                     if (players.isEmpty) ...[
                       const SizedBox(height: 16),
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: CoachTrainingAssignmentScreen.surfaceHigh,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
-                        ),
-                        child: Text(
-                          'No players found. Add players to a team first, then return here.',
-                          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
-                        ),
+                      const EmptyCard(
+                        icon: Icons.groups_rounded,
+                        title: 'No players yet',
+                        message: 'Add players to a team first, then come back here.',
                       ),
                     ],
                     const SizedBox(height: 20),
-                    DropdownButtonFormField<String>(
+                    DropdownButtonFormField<String>(isExpanded: true,
                       value: _selectedPlayerId != null && players.any((e) => e.key == _selectedPlayerId)
                           ? _selectedPlayerId
                           : null,
@@ -267,7 +250,7 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
                     Row(
                       children: [
                         Expanded(
-                          child: DropdownButtonFormField<int>(
+                          child: DropdownButtonFormField<int>(isExpanded: true,
                             value: _reportMonth,
                             dropdownColor: CoachTrainingAssignmentScreen.surfaceHigh,
                             decoration: _inputDecoration('Month'),
@@ -275,7 +258,7 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
                               12,
                               (i) => DropdownMenuItem(
                                 value: i + 1,
-                                child: Text('${i + 1}', style: TextStyle(color: AppColors.textPrimary)),
+                                child: Text(const ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][i], style: TextStyle(color: AppColors.textPrimary)),
                               ),
                             ),
                             onChanged: (v) => setState(() => _reportMonth = v ?? 1),
@@ -283,7 +266,7 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: DropdownButtonFormField<int>(
+                          child: DropdownButtonFormField<int>(isExpanded: true,
                             value: _reportYear,
                             dropdownColor: CoachTrainingAssignmentScreen.surfaceHigh,
                             decoration: _inputDecoration('Year'),
@@ -333,16 +316,11 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
                               }
                             },
                       icon: const Icon(Icons.edit_note_rounded),
-                      label: const Text('Edit performance report (ratings & insights)'),
+                      label: const Text('Add ratings and comments'),
                     ),
                     const SizedBox(height: 12),
                     FilledButton.icon(
                       key: _sendButtonKey,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: CoachTrainingAssignmentScreen.primaryColor,
-                        foregroundColor: AppColors.onPrimary,
-                        minimumSize: const Size(double.infinity, 48),
-                      ),
                       onPressed: _sendBusy ? null : () => _publishToPlayerChat(players),
                       icon: _sendBusy
                           ? SizedBox(
@@ -353,10 +331,9 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
                           : const Icon(Icons.chat_rounded),
                       label: Text(
                         _sendBusy
-                            ? 'Sending to BallChart…'
-                            : 'Send report in BallChart messages',
-                      ),
-                    ),
+                            ? 'Sending'
+                            : 'Send to the player',
+                      ),),
                     const SizedBox(height: 10),
                     OutlinedButton.icon(
                       key: _shareButtonKey,
@@ -379,13 +356,12 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
                             )
                           : const Icon(Icons.ios_share_rounded),
                       label: Text(
-                        _pdfBusy ? 'Generating…' : 'Share PDF outside the app',
+                        _pdfBusy ? 'Making the PDF' : 'Share PDF',
                       ),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Use BallChart messages to send the report to the player inside the app. '
-                      'Outside share is only for email / WhatsApp / Files.',
+                      'Send puts the PDF in your BallChart chat with the player.',
                       style: TextStyle(
                         color: CoachTrainingAssignmentScreen.outlineColor.withValues(alpha: 0.85),
                         fontSize: 12,

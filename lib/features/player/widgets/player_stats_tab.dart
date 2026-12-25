@@ -178,21 +178,8 @@ class PlayerStatsTabState extends State<PlayerStatsTab> {
                             height: 56,
                             child: ElevatedButton(
                               onPressed: () => _loadDataWithRetry(),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: primaryColor,
-                                foregroundColor: AppColors.onPrimary,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                elevation: 0,
-                              ),
                               child: const Text(
-                                'Retry',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ),
+                                'Retry'),),
                           ),
                         ],
                       ),

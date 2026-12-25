@@ -160,15 +160,10 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
 
   static Color get primaryContainer => AppColors.primary;
   static Color get background => AppColors.bg;
-  static Color get surfaceDim => AppColors.bg;
   static Color get surfaceHigh => AppColors.surfaceAlt;
   static Color get surfaceContainer => AppColors.surface;
   static Color get surfaceHighest => AppColors.surfaceRaised;
   static Color get outline => AppColors.textMuted;
-  static Color get tertiaryContainer => AppColors.info;
-  static Color get tertiary => AppColors.info;
-  static Color get secondaryFixedDim => AppColors.primary;
-  static Color get error => AppColors.danger;
 
   static const String headlineFont = 'Space Grotesk';
   static const String bodyFont = 'Inter';
@@ -358,7 +353,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   label,
                   style: TextStyle(
                     color: outline.withValues(alpha: 0.95),
-                    fontSize: 11,
+                    fontSize: 12,
                     letterSpacing: 0,
                     fontWeight: FontWeight.w700,
                     fontFamily: bodyFont,
@@ -404,40 +399,11 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
   Widget _buildSliverAppBar(BuildContext context) {
     return SliverAppBar(
       pinned: true,
-      backgroundColor: surfaceDim,
-      elevation: 0,
-      centerTitle: true,
-      leading: IconButton(
-        icon: Icon(Icons.arrow_back_ios_new_rounded, color: primaryContainer, size: 20),
-        onPressed: () => Navigator.pop(context),
-      ),
-      title: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 28,
-            height: 28,
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(color: surfaceContainer, shape: BoxShape.circle),
-            child: Icon(Icons.shield_rounded, color: primaryContainer, size: 16),
-          ),
-          const SizedBox(width: 12),
-          Consumer<AcademyProvider>(
-            builder: (context, provider, _) => Text(
-              provider.academy.name.displayCase,
-              style: TextStyle(
-                color: primaryContainer,
-                fontFamily: headlineFont,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-                letterSpacing: 0,
-              ),
-            ),
-          ),
-        ],
-      ),
+      backgroundColor: AppColors.bg,
+      title: const Text('Player'),
       actions: [
         NotificationBellButton(iconColor: AppColors.textPrimary),
+        const SizedBox(width: 8),
       ],
     );
   }
@@ -507,12 +473,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   const SizedBox(height: 14),
                   ElevatedButton(
                     onPressed: () => _loadDataWithRetry(),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryContainer,
-                      foregroundColor: AppColors.onPrimary,
-                    ),
-                    child: const Text('Retry'),
-                  ),
+                    child: const Text('Retry'),),
                 ],
               ),
             ),
@@ -651,14 +612,6 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
           color: surfaceHigh,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.textPrimary.withValues(alpha: 0.06)),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              surfaceHigh,
-              surfaceContainer,
-            ],
-          ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -673,14 +626,6 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                     height: 92,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: primaryContainer.withValues(alpha: 0.55), width: 2.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: primaryContainer.withValues(alpha: 0.18),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
                     ),
                     child: ClipOval(
                       child: showPhoto
@@ -734,7 +679,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                                 style: TextStyle(
                                   color: AppColors.onPrimary,
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   letterSpacing: 0,
                                 ),
                               ),
@@ -752,7 +697,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                                 style: TextStyle(
                                   color: AppColors.textSecondary,
                                   fontWeight: FontWeight.w600,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   letterSpacing: 0,
                                 ),
                               ),
@@ -910,7 +855,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                     onTap: isOwnProfile
                         ? () => _showQuickFieldEditDialog(
                               context: context,
-                              title: 'Edit Height',
+                              title: 'Height',
                               fieldKey: 'height',
                               initialValue: height,
                             )
@@ -926,7 +871,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                     onTap: isOwnProfile
                         ? () => _showQuickFieldEditDialog(
                               context: context,
-                              title: 'Edit Weight',
+                              title: 'Weight',
                               fieldKey: 'weight',
                               initialValue: weight,
                             )
@@ -942,7 +887,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                     onTap: isOwnProfile
                         ? () => _showQuickFieldEditDialog(
                               context: context,
-                              title: 'Edit Wingspan',
+                              title: 'Wingspan',
                               fieldKey: 'wingspan',
                               initialValue: wingspan,
                             )
@@ -973,7 +918,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                 label.displayCase,
                 style: TextStyle(
                   color: outline.withValues(alpha: 0.95),
-                  fontSize: 11,
+                  fontSize: 12,
                   letterSpacing: 0,
                   fontWeight: FontWeight.w700,
                   fontFamily: bodyFont,
@@ -1014,19 +959,13 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
           controller: controller,
           style: TextStyle(color: AppColors.textPrimary),
           decoration: InputDecoration(
-            hintText: 'Enter value',
-            hintStyle: TextStyle(color: outline),
-            enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
-            focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
-          ),
+            hintText: 'Enter value',),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel', style: TextStyle(color: outline))),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: primaryContainer),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('Save', style: TextStyle(color: AppColors.onPrimary)),
-          ),
+            child: Text('Save'),),
         ],
       ),
     );
@@ -1041,7 +980,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
     if (mounted) {
       AppMessenger.show(
         context,
-        message: 'Updated successfully',
+        message: 'Saved',
         kind: AppMessageKind.success,
       );
     }
@@ -1100,16 +1039,16 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 20),
-        _sectionLabel('Season', trailing: 'Averages'),
+        _sectionLabel('Season', trailing: 'Per game'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(
             children: [
-              Expanded(child: _statTile('PPG', ppg.toStringAsFixed(1))),
+              Expanded(child: _statTile('Points', ppg.toStringAsFixed(1))),
               const SizedBox(width: 10),
-              Expanded(child: _statTile('APG', apg.toStringAsFixed(1))),
+              Expanded(child: _statTile('Assists', apg.toStringAsFixed(1))),
               const SizedBox(width: 10),
-              Expanded(child: _statTile('RPG', rpg.toStringAsFixed(1))),
+              Expanded(child: _statTile('Rebounds', rpg.toStringAsFixed(1))),
             ],
           ),
         ),
@@ -1132,7 +1071,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
             label,
             style: TextStyle(
               color: outline.withValues(alpha: 0.95),
-              fontSize: 11,
+              fontSize: 12,
               letterSpacing: 0,
               fontWeight: FontWeight.w700,
               fontFamily: bodyFont,
@@ -1264,7 +1203,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                             'Team',
                             style: TextStyle(
                               color: outline.withValues(alpha: 0.95),
-                              fontSize: 11,
+                              fontSize: 12,
                               letterSpacing: 0,
                               fontWeight: FontWeight.w700,
                             ),
@@ -1328,7 +1267,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   'Recent',
                   style: TextStyle(
                     color: outline.withValues(alpha: 0.95),
-                    fontSize: 11,
+                    fontSize: 12,
                     letterSpacing: 0,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1367,7 +1306,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
             label,
             style: TextStyle(
               color: outline.withValues(alpha: 0.95),
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               letterSpacing: 0,
             ),
@@ -1419,7 +1358,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   'vs $opponent',
                   style: TextStyle(color: AppColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w700),
                 ),
-                Text('$date', style: TextStyle(color: outline, fontSize: 11)),
+                Text('$date', style: TextStyle(color: outline, fontSize: 12)),
               ],
             ),
           ),
@@ -1432,7 +1371,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
             ),
           ),
           const SizedBox(width: 8),
-          Text('$points', style: TextStyle(color: outline, fontSize: 11)),
+          Text('$points', style: TextStyle(color: outline, fontSize: 12)),
         ],
       ),
     );
@@ -1501,7 +1440,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                             'Head coach',
                             style: TextStyle(
                               color: outline.withValues(alpha: 0.95),
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0,
                             ),
@@ -1543,11 +1482,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
               TextField(
                 controller: heightController,
                 decoration: InputDecoration(
-                  labelText: 'Height (cm)',
-                  labelStyle: TextStyle(color: outline),
-                  enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
-                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
-                ),
+                  labelText: 'Height (cm)',),
                 style: TextStyle(color: AppColors.textPrimary),
                 keyboardType: TextInputType.number,
               ),
@@ -1555,11 +1490,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
               TextField(
                 controller: weightController,
                 decoration: InputDecoration(
-                  labelText: 'Weight (kg)',
-                  labelStyle: TextStyle(color: outline),
-                  enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
-                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
-                ),
+                  labelText: 'Weight (kg)',),
                 style: TextStyle(color: AppColors.textPrimary),
                 keyboardType: TextInputType.number,
               ),
@@ -1567,11 +1498,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
               TextField(
                 controller: wingspanController,
                 decoration: InputDecoration(
-                  labelText: 'Wingspan (cm)',
-                  labelStyle: TextStyle(color: outline),
-                  enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
-                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
-                ),
+                  labelText: 'Wingspan (cm)',),
                 style: TextStyle(color: AppColors.textPrimary),
                 keyboardType: TextInputType.number,
               ),
@@ -1579,22 +1506,14 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
               TextField(
                 controller: positionController,
                 decoration: InputDecoration(
-                  labelText: 'Position',
-                  labelStyle: TextStyle(color: outline),
-                  enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
-                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
-                ),
+                  labelText: 'Position',),
                 style: TextStyle(color: AppColors.textPrimary),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: jerseyController,
                 decoration: InputDecoration(
-                  labelText: 'Jersey Number (00–99)',
-                  labelStyle: TextStyle(color: outline),
-                  enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
-                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
-                ),
+                  labelText: 'Jersey Number (00–99)',),
                 style: TextStyle(color: AppColors.textPrimary),
                 keyboardType: TextInputType.number,
                 maxLength: 2,
@@ -1604,11 +1523,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
               TextField(
                 controller: classYearController,
                 decoration: InputDecoration(
-                  labelText: 'Class Year',
-                  labelStyle: TextStyle(color: outline),
-                  enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
-                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
-                ),
+                  labelText: 'Class Year',),
                 style: TextStyle(color: AppColors.textPrimary),
               ),
               const SizedBox(height: 16),
@@ -1616,33 +1531,21 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                 controller: scoutingNotesController,
                 maxLines: 3,
                 decoration: InputDecoration(
-                  labelText: 'Scouting Notes',
-                  labelStyle: TextStyle(color: outline),
-                  enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
-                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
-                ),
+                  labelText: 'Scouting Notes',),
                 style: TextStyle(color: AppColors.textPrimary),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: profileImageController,
                 decoration: InputDecoration(
-                  labelText: 'Profile Image URL',
-                  labelStyle: TextStyle(color: outline),
-                  enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
-                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
-                ),
+                  labelText: 'Profile Image URL',),
                 style: TextStyle(color: AppColors.textPrimary),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: emailController,
                 decoration: InputDecoration(
-                  labelText: 'Login Email',
-                  labelStyle: TextStyle(color: outline),
-                  enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
-                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
-                ),
+                  labelText: 'Login Email',),
                 style: TextStyle(color: AppColors.textPrimary),
                 keyboardType: TextInputType.emailAddress,
               ),
@@ -1651,11 +1554,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                 controller: passwordController,
                 obscureText: true,
                 decoration: InputDecoration(
-                  labelText: 'New Password (optional)',
-                  labelStyle: TextStyle(color: outline),
-                  enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
-                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
-                ),
+                  labelText: 'New Password (optional)',),
                 style: TextStyle(color: AppColors.textPrimary),
               ),
             ],
@@ -1723,9 +1622,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                 }
               }
             },
-            style: ElevatedButton.styleFrom(backgroundColor: primaryContainer),
-            child: Text('Save', style: TextStyle(color: AppColors.onPrimary)),
-          ),
+            child: Text('Save', style: TextStyle(color: AppColors.onPrimary)),),
         ],
       ),
     );

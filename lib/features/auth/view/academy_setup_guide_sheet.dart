@@ -17,7 +17,7 @@ Future<void> showAcademySetupGuide(BuildContext context) {
       final steps = <({String title, String body, IconData icon})>[
         (
           title: 'Sign in',
-          body: 'Tap Go to Dashboard, sign in with the email and password you just registered.',
+          body: 'Sign in with the email and password you just registered.',
           icon: Icons.login_rounded,
         ),
         (
@@ -27,17 +27,17 @@ Future<void> showAcademySetupGuide(BuildContext context) {
         ),
         (
           title: 'Create your first team',
-          body: 'From the academy home, add a team (e.g. U14), upload a team photo, and set the division.',
+          body: 'From Overview, add a team, its age group and a logo.',
           icon: Icons.groups_rounded,
         ),
         (
-          title: 'Invite coaches & players',
+          title: 'Add coaches and players',
           body: 'Add coaching staff with access rights, then invite players to the roster.',
           icon: Icons.person_add_alt_1_rounded,
         ),
         (
-          title: 'Schedule a game & strategy',
-          body: 'Use Games to schedule sessions and Strategy to build plays for your team.',
+          title: 'Add a game and a play',
+          body: 'Schedule sessions in Games and build plays in Playbook.',
           icon: Icons.sports_basketball_rounded,
         ),
       ];
@@ -71,8 +71,8 @@ Future<void> showAcademySetupGuide(BuildContext context) {
                 Text(
                   'Academy setup guide',
                   style: TextStyle(
-                    color: primaryColor,
-                    fontSize: 12,
+                    color: AppColors.textPrimary,
+                    fontSize: 20,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0,
                   ),
@@ -135,17 +135,9 @@ Future<void> showAcademySetupGuide(BuildContext context) {
                   width: double.infinity,
                   height: 52,
                   child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: primaryColor,
-                      foregroundColor: bgColor,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
                     onPressed: () => Navigator.pop(context),
                     child: const Text(
-                      'Got it',
-                      style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0),
-                    ),
-                  ),
+                      'Got it'),),
                 ),
               ],
             ),

@@ -60,7 +60,7 @@ class TeamCard extends StatelessWidget {
                   members.displayCase,
                   style: TextStyle(
                     color: AppColors.textPrimary.withOpacity(0.4),
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0,
                   ),

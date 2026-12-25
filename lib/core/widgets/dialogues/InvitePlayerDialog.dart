@@ -171,28 +171,15 @@ class _InvitePlayerDialogState extends State<InvitePlayerDialog> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.share, color: AppColors.onPrimary),
                     SizedBox(width: 8),
                     Text(
-                      'Share via...',
-                      style: TextStyle(
-                        color: AppColors.onPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                      'Share via...'),
                   ],
-                ),
-              ),
+                ),),
             ),
           ],
         ),

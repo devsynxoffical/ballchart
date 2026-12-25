@@ -98,7 +98,7 @@ class LeaderboardItem extends StatelessWidget {
                         child: Text(
                           'You',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 12,
                             color: AppColors.textPrimary,
                           ),
                         ),
@@ -176,7 +176,7 @@ class _RoleChip extends StatelessWidget {
       child: Text(
         role,
         style: TextStyle(
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: FontWeight.w600,
           color: bgColor,
         ),

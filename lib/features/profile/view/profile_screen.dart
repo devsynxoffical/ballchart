@@ -1,3 +1,4 @@
+import 'dart:math' show Random;
 import 'dart:io';
 import 'package:ballchart/core/widgets/app_ui.dart';
 import 'package:ballchart/core/utils/text_format.dart';
@@ -41,13 +42,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _showEnrollPlayerDialog(BuildContext context, AcademyProvider provider) {
     final nameController = TextEditingController();
     final emailController = TextEditingController();
+    const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+    final random = Random.secure();
+    final passwordController = TextEditingController(
+      text: List.generate(8, (_) => alphabet[random.nextInt(alphabet.length)]).join(),
+    );
     String selectedTeamId = provider.academy.teams.isNotEmpty ? provider.academy.teams.first.id : '';
     
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: surfaceHigh,
-        title: Text('Enroll New Player', style: TextStyle(color: AppColors.textPrimary)),
+        title: Text('Add player', style: TextStyle(color: AppColors.textPrimary)),
+        scrollable: true,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -55,35 +62,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
               controller: nameController,
               style: TextStyle(color: AppColors.textPrimary),
               decoration: InputDecoration(
-                labelText: 'Player Name',
-                labelStyle: TextStyle(color: outlineColor),
-                filled: true,
-                fillColor: bgColor,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              ),
+                labelText: 'Name',),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: emailController,
               style: TextStyle(color: AppColors.textPrimary),
               decoration: InputDecoration(
-                labelText: 'Email',
-                labelStyle: TextStyle(color: outlineColor),
-                filled: true,
-                fillColor: bgColor,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                labelText: 'Email',),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: passwordController,
+              style: TextStyle(color: AppColors.textPrimary),
+              decoration: const InputDecoration(
+                labelText: 'First password',
+                helperText: 'Give this to the player. They can change it in Profile.',
+                helperMaxLines: 2,
               ),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               value: selectedTeamId.isNotEmpty ? selectedTeamId : null,
               decoration: InputDecoration(
-                labelText: 'Assign to Team',
-                labelStyle: TextStyle(color: outlineColor),
-                filled: true,
-                fillColor: bgColor,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              ),
+                labelText: 'Team',),
               dropdownColor: surfaceHigh,
               items: provider.academy.teams.map((team) {
                 return DropdownMenuItem<String>(
@@ -105,7 +107,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ElevatedButton(
             onPressed: () async {
               if (nameController.text.trim().isNotEmpty && 
-                  emailController.text.trim().isNotEmpty && 
+                  emailController.text.trim().isNotEmpty &&
+                  passwordController.text.trim().isNotEmpty &&
                   selectedTeamId.isNotEmpty) {
                 try {
                   await provider.addPlayerToBackend(
@@ -118,13 +121,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       position: 'Player',
                     ),
                     email: emailController.text.trim(),
-                    password: 'temp123', // You might want to generate a random password
+                    password: passwordController.text.trim(),
                   );
                   if (context.mounted) {
                     Navigator.pop(context);
                     AppMessenger.show(
                       context,
-                      message: '${nameController.text} enrolled successfully!',
+                      message: '${nameController.text} added',
                       kind: AppMessageKind.success,
                     );
                   }
@@ -132,16 +135,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   if (context.mounted) {
                     AppMessenger.show(
                       context,
-                      message: 'Failed to enroll player: $e',
+                      message: e.toString().replaceFirst('Exception: ', ''),
                       kind: AppMessageKind.error,
                     );
                   }
                 }
               }
             },
-            style: ElevatedButton.styleFrom(backgroundColor: primaryColor),
-            child: Text('Enroll', style: TextStyle(color: AppColors.onPrimary)),
-          ),
+            child: Text('Add player'),),
         ],
       ),
     );
@@ -324,7 +325,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           user.role.toString().displayCase,
           style: TextStyle(
             color: outlineColor,
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
             letterSpacing: 0,
           ),
@@ -349,7 +350,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: OutlinedButton.icon(
             onPressed: () => _showEnrollPlayerDialog(context, provider),
             icon: const Icon(Icons.person_add_alt_rounded, size: 19),
-            label: const Text('Enroll player'),
+            label: const Text('Add player'),
           ),
         ),
       ],
@@ -526,10 +527,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 12),
                 _buildEditField(infoController, 'Additional information'),
                 const SizedBox(height: 16),
-                Text('Assigned teams', style: TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
+                Text('Teams', style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: 0)),
                 const SizedBox(height: 8),
                 if (academyTeams.isEmpty)
-                  Text('No academy teams available yet.', style: TextStyle(color: outlineColor, fontSize: 12))
+                  Text('No teams yet.', style: TextStyle(color: outlineColor, fontSize: 12))
                 else
                   Wrap(
                     spacing: 8,
@@ -548,7 +549,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             selectedTeamIds.remove(id);
                           }
                         }),
-                        selectedColor: primaryColor.withOpacity(0.35),
+                        selectedColor: AppColors.primarySoft,
                         checkmarkColor: primaryColor,
                       );
                     }).toList(),
@@ -559,16 +560,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel', style: TextStyle(color: outlineColor))),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: primaryColor),
               onPressed: () async {
                 final repo = ProfileRepository();
-                await repo.completeProfile({
+                try {
+                  await repo.completeProfile({
                   'experienceLevel': expController.text.trim(),
                   'sports': sportsController.text.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList(),
                   'achievements': achievementsController.text.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList(),
                   'additionalInfo': infoController.text.trim(),
                   'assignedTeamIds': selectedTeamIds.toList(),
                 });
+                } catch (e) {
+                  if (context.mounted) {
+                    AppMessenger.show(
+                      context,
+                      message: e.toString().replaceAll('Exception: ', ''),
+                      kind: AppMessageKind.error,
+                    );
+                  }
+                  return;
+                }
                 if (context.mounted) {
                   Navigator.pop(ctx);
                   await context.read<ProfileViewmodel>().loadProfile(forceRefresh: true);
@@ -582,8 +593,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   }
                 }
               },
-              child: Text('Save', style: TextStyle(color: AppColors.onPrimary)),
-            ),
+              child: Text('Save'),),
           ],
         ),
       ),
@@ -595,12 +605,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       controller: controller,
       style: TextStyle(color: AppColors.textPrimary),
       decoration: InputDecoration(
-        labelText: label,
-        labelStyle: TextStyle(color: outlineColor),
-        filled: true,
-        fillColor: bgColor,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-      ),
+        labelText: label,),
     );
   }
 
@@ -746,7 +751,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           backgroundColor: surfaceHigh,
-          title: Text('Edit Profile', style: TextStyle(color: AppColors.textPrimary)),
+          title: Text('Edit profile', style: TextStyle(color: AppColors.textPrimary)),
           content: SingleChildScrollView(
             child: Column(
               children: [
@@ -756,14 +761,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 12),
                 _buildEditField(experienceController, 'Experience level'),
                 const SizedBox(height: 12),
-                _buildEditField(profileImageController, 'Profile image URL'),
+                _buildEditField(profileImageController, 'Photo link'),
                 const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: () => pickAndUploadImage(setDialogState),
                     icon: Icon(Icons.upload_file, color: primaryColor),
-                    label: Text('Upload New Picture', style: TextStyle(color: primaryColor)),
+                    label: Text('Upload a photo', style: TextStyle(color: primaryColor)),
                   ),
                 ),
               ],
@@ -772,7 +777,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel', style: TextStyle(color: outlineColor))),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: primaryColor),
               onPressed: () async {
                 final email = emailController.text.trim().toLowerCase();
                 if (nameController.text.trim().isEmpty || email.isEmpty) {
@@ -845,8 +849,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   AppMessenger.show(
                     context,
                     message: emailChanged
-                        ? 'Profile updated! Next login use: $email'
-                        : 'Profile updated successfully!',
+                        ? 'Profile updated. Sign in with $email next time.'
+                        : 'Profile updated',
                     kind: AppMessageKind.success,
                   );
                 } catch (e) {
@@ -859,8 +863,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   }
                 }
               },
-              child: Text('Save', style: TextStyle(color: AppColors.onPrimary)),
-            ),
+              child: Text('Save'),),
           ],
         ),
       ),
@@ -934,7 +937,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               if (!context.mounted) return;
               AppMessenger.show(
                 context,
-                message: 'Password updated successfully! Use it on your next login.',
+                message: 'Password changed. Use it next time you sign in.',
                 kind: AppMessageKind.success,
               );
             } catch (e) {
@@ -958,21 +961,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
+                Text(label, style: TextStyle(color: outlineColor, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0)),
                 const SizedBox(height: 8),
                 TextField(
                   controller: controller,
                   obscureText: obscure,
                   style: TextStyle(color: AppColors.textPrimary),
                   decoration: InputDecoration(
-                    filled: true,
-                    fillColor: bgColor,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                     suffixIcon: IconButton(
                       icon: Icon(obscure ? Icons.visibility_off : Icons.visibility, color: outlineColor, size: 18),
                       onPressed: onToggle,
-                    ),
-                  ),
+                    ),),
                 ),
               ],
             );
@@ -980,7 +979,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
           return AlertDialog(
             backgroundColor: surfaceHigh,
-            title: Text('Change Password', style: TextStyle(color: AppColors.textPrimary)),
+            title: Text('Change password', style: TextStyle(color: AppColors.textPrimary)),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1014,12 +1013,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Text('Cancel', style: TextStyle(color: outlineColor)),
               ),
               ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: primaryColor),
                 onPressed: saving ? null : submit,
                 child: saving
                     ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary))
-                    : Text('Update', style: TextStyle(color: AppColors.onPrimary, fontWeight: FontWeight.w600)),
-              ),
+                    : Text('Update'),),
             ],
           );
         },

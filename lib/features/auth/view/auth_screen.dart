@@ -78,94 +78,50 @@ class _AuthScreenState extends State<AuthScreen> {
                         side: BorderSide(color: AppColors.border),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Text(
-                      'Create Academy Workspace',
-                      style: TextStyle(
-                        color: AppColors.inkPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.4,
-                      ),
-                    ),
                   ],
                 ),
 
                 const SizedBox(height: 20),
 
-                // Carbon Header Summary
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: AppColors.carbon,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'BallChart pro for academies',
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Launch your coaching hub in under a minute.',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          height: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Invite head coaches, build team rosters, and manage playbooks from one dashboard.',
-                        style: TextStyle(
-                          color: AppColors.textPrimary.withValues(alpha: 0.72),
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
+                Text(
+                  'Create your academy',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 32,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.8,
+                    height: 1.1,
                   ),
                 ),
+                const SizedBox(height: 8),
+                Text(
+                  'You become the admin. Add coaches, teams and players afterwards.',
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 15, height: 1.45),
+                ),
+                const SizedBox(height: 28),
 
-                const SizedBox(height: 20),
-
-                // White Elevated Registration Card
-                Container(
+                SizedBox(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.border),
-                  ),
                   child: Column(
                     children: [
                       _buildTextField(
                         controller: _fullNameController,
-                        label: 'Director / Admin Name',
-                        hintText: 'e.g. Coach Jordan',
+                        label: 'Your name',
+                        hintText: 'Jordan Blake',
                         icon: Icons.person_outline_rounded,
                       ),
                       const SizedBox(height: 16),
                       _buildTextField(
                         controller: _academyNameController,
-                        label: 'Academy or Club Name',
-                        hintText: 'e.g. Metro Elite Basketball',
+                        label: 'Academy or club name',
+                        hintText: 'Riverside Academy',
                         icon: Icons.sports_basketball_outlined,
                       ),
                       const SizedBox(height: 16),
                       _buildTextField(
                         controller: _emailController,
-                        label: 'Work Email',
-                        hintText: 'director@academy.com',
+                        label: 'Email',
+                        hintText: 'name@email.com',
                         icon: Icons.mail_outline_rounded,
                         keyboardType: TextInputType.emailAddress,
                       ),
@@ -183,8 +139,8 @@ class _AuthScreenState extends State<AuthScreen> {
                       const SizedBox(height: 16),
                       _buildTextField(
                         controller: _confirmPasswordController,
-                        label: 'Confirm Password',
-                        hintText: 'Re-enter password',
+                        label: 'Confirm password',
+                        hintText: 'Type it again',
                         icon: Icons.verified_user_outlined,
                         isPassword: true,
                         isVisible: _isConfirmPasswordVisible,
@@ -230,7 +186,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                         return;
                                       }
                                       if (!RegExp(
-                                              r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                                              r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$')
                                           .hasMatch(email)) {
                                         _showError(
                                             'Please enter a valid email address');
@@ -264,30 +220,17 @@ class _AuthScreenState extends State<AuthScreen> {
                                         academyName: academyName,
                                       );
                                     },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primary,
-                                foregroundColor: AppColors.onPrimary,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
                               child: authViewModel.isLoading
                                   ? SizedBox(
                                       width: 22,
                                       height: 22,
                                       child: CircularProgressIndicator(
-                                        color: AppColors.textPrimary,
+                                        color: AppColors.onPrimary,
                                         strokeWidth: 2.5,
                                       ),
                                     )
                                   : const Text(
-                                      'Create Academy Workspace',
-                                      style: TextStyle(
-                                        fontSize: 15.5,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                            ),
+                                      'Create academy'),),
                           );
                         },
                       ),
@@ -313,7 +256,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             color: AppColors.inkSecondary, fontSize: 14),
                         children: [
                           TextSpan(
-                            text: 'Sign In',
+                            text: 'Sign in',
                             style: TextStyle(
                               color: AppColors.primary,
                               fontWeight: FontWeight.w700,
@@ -372,7 +315,6 @@ class _AuthScreenState extends State<AuthScreen> {
           ),
           decoration: InputDecoration(
             hintText: hintText,
-            hintStyle: TextStyle(color: AppColors.inkMuted),
             prefixIcon: Icon(icon, color: AppColors.inkMuted, size: 20),
             suffixIcon: isPassword
                 ? IconButton(
@@ -385,8 +327,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                     onPressed: onVisibilityToggle,
                   )
-                : null,
-          ),
+                : null,),
         ),
       ],
     );

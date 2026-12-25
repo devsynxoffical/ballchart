@@ -116,54 +116,27 @@ class _EditAcademyDialogState extends State<EditAcademyDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Academy profile',
-                style: TextStyle(
-                  color: _AcademyTheme.primaryContainer,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0,
-                ),
+                'Edit academy',
+                style: TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
               ),
-              const SizedBox(height: 8),
-              Text(
-                'Update Information',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 20),
             _buildLogoPicker(),
-            const SizedBox(height: 32),
-            _buildField('Official name', _nameController),
-              const SizedBox(height: 24),
+            const SizedBox(height: 20),
+            _buildField('Academy name', _nameController),
+              const SizedBox(height: 16),
               _buildField('Director name', _ownerController),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
               _buildField('Contact email', _emailController),
-              const SizedBox(height: 48),
+              const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
                 height: 56,
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _updateAcademy,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _AcademyTheme.primaryContainer,
-                    foregroundColor: AppColors.onPrimary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
                   child: _isLoading
                       ? CircularProgressIndicator(color: AppColors.onPrimary)
                       : const Text(
-                          'Save changes',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0,
-                          ),
-                        ),
-                ),
+                          'Save changes'),),
               ),
               const SizedBox(height: 12),
               TextButton(
@@ -171,7 +144,7 @@ class _EditAcademyDialogState extends State<EditAcademyDialog> {
                 child: Center(
                   child: Text(
                     'Cancel',
-                    style: TextStyle(color: _AcademyTheme.outline, fontSize: 11),
+                    style: TextStyle(color: _AcademyTheme.outline, fontSize: 12),
                   ),
                 ),
               ),
@@ -235,23 +208,16 @@ class _EditAcademyDialogState extends State<EditAcademyDialog> {
         Text(
           label,
           style: TextStyle(
-            color: _AcademyTheme.outline,
-            fontSize: 11,
+            color: AppColors.textSecondary,
+            fontSize: 14,
             fontWeight: FontWeight.w600,
-            letterSpacing: 0,
           ),
         ),
+        const SizedBox(height: 8),
         TextField(
           controller: controller,
-          style: TextStyle(color: AppColors.textPrimary, fontSize: 18),
-          decoration: InputDecoration(
-            enabledBorder: UnderlineInputBorder(
-              borderSide: BorderSide(color: AppColors.fg(0.22)),
-            ),
-            focusedBorder: UnderlineInputBorder(
-              borderSide: BorderSide(color: _AcademyTheme.primaryContainer),
-            ),
-          ),
+          style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
+          decoration: InputDecoration(),
         ),
       ],
     );

@@ -18,25 +18,26 @@ class SelectableChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? AppColors.yellow.withOpacity(0.15) : AppColors.fg(0.08),
+          color: selected ? AppColors.primarySoft : AppColors.surface,
           borderRadius: BorderRadius.circular(14),
           border: selected
-              ? Border.all(color: AppColors.yellow)
-              : Border.all(color: Colors.transparent),
+              ? Border.all(color: AppColors.primary)
+              : Border.all(color: AppColors.border),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 18, color: selected ? AppColors.yellow : AppColors.textSecondary),
+            Icon(icon, size: 18, color: selected ? AppColors.primary : AppColors.textSecondary),
             const SizedBox(width: 8),
             Text(
               label,
               style: TextStyle(
-                color: selected ? AppColors.yellow : AppColors.textSecondary,
+                color: selected ? AppColors.primary : AppColors.textSecondary,
               ),
             ),
           ],

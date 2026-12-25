@@ -146,17 +146,17 @@ class _BattleHubContent extends StatelessWidget {
           runSpacing: 8,
           children: [
             Chip(
-              label: Text(battle.statusDisplayLabel, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+              label: Text(battle.statusDisplayLabel, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
               backgroundColor: primaryColor.withValues(alpha: 0.15),
               side: BorderSide(color: primaryColor.withValues(alpha: 0.4)),
             ),
             Chip(
-              label: Text('${battle.participantCount}/${battle.maxParticipants} rostered', style: const TextStyle(fontSize: 11)),
+              label: Text('${battle.participantCount}/${battle.maxParticipants} rostered', style: const TextStyle(fontSize: 12)),
               backgroundColor: AppColors.fg(0.10),
             ),
             if (battle.isJoined)
               Chip(
-                label: Text('You are in', style: TextStyle(fontSize: 11, color: AppColors.success)),
+                label: Text('You are in', style: TextStyle(fontSize: 12, color: AppColors.success)),
                 backgroundColor: AppColors.success.withValues(alpha: 0.13),
               ),
           ],
@@ -166,7 +166,7 @@ class _BattleHubContent extends StatelessWidget {
           Text(battle.description!, style: TextStyle(color: outlineColor.withValues(alpha: 0.95), fontSize: 13, height: 1.4)),
         ],
         const SizedBox(height: 20),
-        Text('Roster', style: TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
+        Text('Roster', style: TextStyle(color: outlineColor, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0)),
         const SizedBox(height: 8),
         ...battle.participants.map(
           (p) => Padding(
@@ -185,12 +185,12 @@ class _BattleHubContent extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(p.name, style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
-                      Text(p.role.displayCase, style: TextStyle(color: outlineColor.withValues(alpha: 0.8), fontSize: 11)),
+                      Text(p.role.displayCase, style: TextStyle(color: outlineColor.withValues(alpha: 0.8), fontSize: 12)),
                     ],
                   ),
                 ),
                 if (p.id == battle.hostId)
-                  Text('Host', style: TextStyle(color: primaryColor.withValues(alpha: 0.9), fontSize: 11, fontWeight: FontWeight.w600)),
+                  Text('Host', style: TextStyle(color: primaryColor.withValues(alpha: 0.9), fontSize: 12, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
@@ -278,11 +278,11 @@ class _BattleHubContent extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: TextStyle(color: primaryColor, fontSize: 11, fontWeight: FontWeight.w600)),
+                Text(title, style: TextStyle(color: primaryColor, fontSize: 12, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
                 Text(body, style: TextStyle(color: AppColors.textPrimary, fontSize: 14)),
                 const SizedBox(height: 2),
-                Text(time, style: TextStyle(color: outlineColor.withValues(alpha: 0.8), fontSize: 11)),
+                Text(time, style: TextStyle(color: outlineColor.withValues(alpha: 0.8), fontSize: 12)),
               ],
             ),
           ),

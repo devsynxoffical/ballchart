@@ -80,22 +80,8 @@ class CustomDialog extends StatelessWidget {
                     Navigator.of(context).pop();
                     if (onOk != null) onOk!();
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
                   child: Text(
-                    'OK',
-                    style: TextStyle(
-                      color: AppColors.onPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
+                    'OK'),),
               ),
             ],
           ),

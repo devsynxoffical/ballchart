@@ -27,7 +27,7 @@ class UserAvatar extends StatelessWidget {
   final Color? borderColor;
   final double borderWidth;
   final Color? backgroundColorOverride;
-  Color get backgroundColor => backgroundColorOverride ?? AppColors.surfaceRaised;
+  Color get backgroundColor => backgroundColorOverride ?? AppColors.primarySoft;
   final Color? accentColorOverride;
   Color get accentColor => accentColorOverride ?? AppColors.primary;
   /// When true, empty/error shows a person icon instead of a letter.

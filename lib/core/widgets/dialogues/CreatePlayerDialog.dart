@@ -18,12 +18,10 @@ class CreatePlayerDialog extends StatefulWidget {
 }
 
 class _AcademyTheme {
-  static Color get primary => AppColors.primary;
   static Color get primaryContainer => AppColors.primary;
   static Color get surfaceDim => AppColors.bg;
   static Color get surfaceContainer => AppColors.surface;
   static Color get surfaceHigh => AppColors.surfaceAlt;
-  static Color get surfaceHighest => AppColors.surfaceRaised;
   static Color get outline => AppColors.textMuted;
   static Color get tertiaryContainer => AppColors.info;
   static Color get error => AppColors.danger;
@@ -119,7 +117,7 @@ class _CreatePlayerDialogState extends State<CreatePlayerDialog> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = e.toString().toUpperCase().replaceAll('EXCEPTION: ', '');
+        _errorMessage = e.toString().replaceAll('Exception: ', '');
       });
     }
   }
@@ -131,40 +129,39 @@ class _CreatePlayerDialogState extends State<CreatePlayerDialog> {
       appBar: AppBar(
         backgroundColor: _AcademyTheme.surfaceDim,
         elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_rounded, color: _AcademyTheme.primaryContainer),
-          onPressed: () => Navigator.pop(context),
-        ),
-        centerTitle: true,
-        title: Text('Add player', style: TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0)),
+        leading: const CloseButton(),
+        title: Text('Add player'),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(
           children: [
-            const SizedBox(height: 32),
+            const SizedBox(height: 18),
             _buildPhotoSection(),
-            const SizedBox(height: 48),
-            _buildInput('Full name', 'e.g. Marcus Thompson', _nameController),
-            const SizedBox(height: 32),
-            _buildInput('Login email', 'e.g. thompson.m@eliteacademy.pro', _emailController, keyboardType: TextInputType.emailAddress),
-            const SizedBox(height: 32),
+            const SizedBox(height: 28),
+            _buildInput('Full name', 'Marcus Thompson', _nameController),
+            const SizedBox(height: 18),
+            _buildInput('Login email', 'name@email.com', _emailController, keyboardType: TextInputType.emailAddress),
+            const SizedBox(height: 18),
             _buildPasswordInput(),
-            const SizedBox(height: 32),
+            const SizedBox(height: 18),
             Row(
               children: [
                 Expanded(child: _buildJerseyInput()),
-                const SizedBox(width: 24),
+                const SizedBox(width: 14),
                 Expanded(child: _buildPositionDropdown()),
               ],
             ),
-            const SizedBox(height: 40),
-            _buildDirectiveCard(),
+            const SizedBox(height: 20),
+            Text(
+              'The player signs in with this email and password. You can copy both after saving.',
+              style: TextStyle(color: AppColors.textMuted, fontSize: 14, height: 1.45),
+            ),
             if (_errorMessage != null) ...[
               const SizedBox(height: 24),
-              Text(_errorMessage!, style: TextStyle(color: _AcademyTheme.error, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
+              Text(_errorMessage!, style: TextStyle(color: _AcademyTheme.error, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0)),
             ],
-            const SizedBox(height: 120),
+            const SizedBox(height: 24),
           ],
         ),
       ),
@@ -180,8 +177,8 @@ class _CreatePlayerDialogState extends State<CreatePlayerDialog> {
           Stack(
             children: [
               Container(
-                width: 120,
-                height: 120,
+                width: 96,
+                height: 96,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(color: _AcademyTheme.outline.withOpacity(0.2), style: BorderStyle.none),
@@ -211,7 +208,7 @@ class _CreatePlayerDialogState extends State<CreatePlayerDialog> {
             ],
           ),
           const SizedBox(height: 16),
-          Text('Upload player profile image', style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
+          Text('Add photo', style: TextStyle(color: _AcademyTheme.outline, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0)),
         ],
       ),
     );
@@ -221,7 +218,8 @@ class _CreatePlayerDialogState extends State<CreatePlayerDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Jersey number', style: TextStyle(color: _AcademyTheme.primary, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
+        Text('Jersey number', style: TextStyle(color: AppColors.textSecondary, fontSize: 14, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
         TextField(
           controller: _numberController,
           keyboardType: TextInputType.number,
@@ -229,14 +227,9 @@ class _CreatePlayerDialogState extends State<CreatePlayerDialog> {
             FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(2),
           ],
-          style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w600),
+          style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
           decoration: InputDecoration(
-            hintText: '07',
-            hintStyle: TextStyle(color: AppColors.textPrimary.withOpacity(0.1)),
-            enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: _AcademyTheme.surfaceHighest, width: 2)),
-            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: _AcademyTheme.primaryContainer, width: 2)),
-            contentPadding: const EdgeInsets.symmetric(vertical: 12),
-          ),
+            hintText: '07',),
         ),
       ],
     );
@@ -246,18 +239,14 @@ class _CreatePlayerDialogState extends State<CreatePlayerDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(color: _AcademyTheme.primary, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
+        Text(label, style: TextStyle(color: AppColors.textSecondary, fontSize: 14, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
         TextField(
           controller: controller,
           keyboardType: keyboardType,
-          style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w600),
+          style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
           decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: TextStyle(color: AppColors.textPrimary.withOpacity(0.1)),
-            enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: _AcademyTheme.surfaceHighest, width: 2)),
-            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: _AcademyTheme.primaryContainer, width: 2)),
-            contentPadding: const EdgeInsets.symmetric(vertical: 12),
-          ),
+            hintText: hint,),
         ),
       ],
     );
@@ -267,22 +256,18 @@ class _CreatePlayerDialogState extends State<CreatePlayerDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Secured password', style: TextStyle(color: _AcademyTheme.primary, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
+        Text('Password', style: TextStyle(color: AppColors.textSecondary, fontSize: 14, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
         TextField(
           controller: _passwordController,
           obscureText: !_isPasswordVisible,
-          style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w600),
+          style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
           decoration: InputDecoration(
             hintText: '••••••••••••',
-            hintStyle: TextStyle(color: AppColors.textPrimary.withOpacity(0.1)),
-            enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: _AcademyTheme.surfaceHighest, width: 2)),
-            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: _AcademyTheme.primaryContainer, width: 2)),
-            contentPadding: const EdgeInsets.symmetric(vertical: 12),
             suffixIcon: IconButton(
               icon: Icon(_isPasswordVisible ? Icons.visibility_off_rounded : Icons.visibility_rounded, color: _AcademyTheme.outline, size: 20),
               onPressed: () => setState(() => _isPasswordVisible = !_isPasswordVisible),
-            ),
-          ),
+            ),),
         ),
       ],
     );
@@ -292,16 +277,14 @@ class _CreatePlayerDialogState extends State<CreatePlayerDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Position', style: TextStyle(color: _AcademyTheme.primary, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
+        Text('Position', style: TextStyle(color: AppColors.textSecondary, fontSize: 14, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           value: _selectedPosition,
           dropdownColor: _AcademyTheme.surfaceContainer,
-          style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w600),
-          decoration: InputDecoration(
-            enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: _AcademyTheme.surfaceHighest, width: 2)),
-            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: _AcademyTheme.primaryContainer, width: 2)),
-            contentPadding: EdgeInsets.symmetric(vertical: 10),
-          ),
+          style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
+          decoration: InputDecoration(),
           items: _positions.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
           onChanged: (v) => setState(() => _selectedPosition = v!),
         ),
@@ -309,62 +292,18 @@ class _CreatePlayerDialogState extends State<CreatePlayerDialog> {
     );
   }
 
-  Widget _buildDirectiveCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: _AcademyTheme.surfaceContainer, borderRadius: BorderRadius.circular(16)),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.info_outline_rounded, color: _AcademyTheme.tertiaryContainer, size: 20),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Academy directive', style: TextStyle(color: AppColors.textPrimary, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
-                SizedBox(height: 6),
-                Text(
-                  'Initializing a new player creates a unique tactical profile and grants immediate access to the performance dashboard and court analytics.',
-                  style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, height: 1.5),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildBottomAction() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Colors.transparent, _AcademyTheme.surfaceDim.withOpacity(0.8), _AcademyTheme.surfaceDim],
-        ),
-      ),
-      child: GestureDetector(
-        onTap: _createPlayer,
-        child: Container(
-          height: 64,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [AppColors.primary, AppColors.primary]),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [BoxShadow(color: _AcademyTheme.primaryContainer.withOpacity(0.2), blurRadius: 20)],
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+        child: SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: _isLoading ? null : _createPlayer,
+            child: _isLoading
+                ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Text('Add player'),
           ),
-          child: _isLoading 
-            ? Center(child: CircularProgressIndicator(color: AppColors.onPrimary))
-            : Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text('Initialize player', style: TextStyle(color: AppColors.onPrimary, fontWeight: FontWeight.w700, fontSize: 13, letterSpacing: 0)),
-                SizedBox(width: 12),
-                Icon(Icons.bolt_rounded, color: AppColors.onPrimary, size: 20),
-              ],
-            ),
         ),
       ),
     );
@@ -388,7 +327,7 @@ class _CreatePlayerDialogState extends State<CreatePlayerDialog> {
             children: [
               Icon(Icons.check_circle_rounded, color: _AcademyTheme.tertiaryContainer, size: 56),
               const SizedBox(height: 16),
-              Text('Player initialized', style: TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w700)),
+              Text('Player added', style: TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w700)),
               const SizedBox(height: 24),
               _credentialBox('Email', email),
               const SizedBox(height: 12),
@@ -403,16 +342,14 @@ class _CreatePlayerDialogState extends State<CreatePlayerDialog> {
                         AppMessenger.showSnackBar(context, const SnackBar(content: Text('Copied to clipboard')));
                       },
                       style: OutlinedButton.styleFrom(side: BorderSide(color: _AcademyTheme.outline.withOpacity(0.3))),
-                      child: Text('Copy', style: TextStyle(color: AppColors.textPrimary, fontSize: 11, fontWeight: FontWeight.w600)),
+                      child: Text('Copy', style: TextStyle(color: AppColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w600)),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () => Navigator.pop(ctx),
-                      style: ElevatedButton.styleFrom(backgroundColor: _AcademyTheme.primaryContainer, foregroundColor: AppColors.onPrimary),
-                      child: const Text('Done', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 11)),
-                    ),
+                      child: const Text('Done'),),
                   ),
                 ],
               ),
@@ -431,7 +368,7 @@ class _CreatePlayerDialogState extends State<CreatePlayerDialog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
+          Text(label, style: TextStyle(color: _AcademyTheme.outline, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0)),
           const SizedBox(height: 4),
           Text(value, style: TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 0)),
         ],

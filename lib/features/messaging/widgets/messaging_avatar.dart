@@ -42,7 +42,7 @@ class MessagingAvatar extends StatelessWidget {
               width: size * 0.28,
               height: size * 0.28,
               decoration: BoxDecoration(
-                color: const Color(0xFF25D366),
+                color: AppColors.success,
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.bg, width: 2),
               ),

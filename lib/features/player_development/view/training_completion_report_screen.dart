@@ -1,3 +1,4 @@
+import 'package:ballchart/core/widgets/app_ui.dart';
 import 'dart:io';
 import 'package:ballchart/core/constants/colors.dart';
 import 'dart:typed_data';
@@ -49,7 +50,7 @@ class _TrainingCompletionReportScreenState extends State<TrainingCompletionRepor
     await shareFiles(
       context,
       files: [XFile(file.path)],
-      text: 'Training completion — ${widget.assignment.focusArea}',
+      text: 'Training completion: ${widget.assignment.focusArea}',
       anchorKey: _shareButtonKey,
     );
   }
@@ -64,12 +65,6 @@ class _TrainingCompletionReportScreenState extends State<TrainingCompletionRepor
         elevation: 0,
         title: Text(
           'Completion report',
-          style: TextStyle(
-            color: PlayerDevelopmentTheme.primaryColor,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0,
-            fontSize: 14,
-          ),
         ),
       ),
       body: Column(
@@ -107,7 +102,7 @@ class _TrainingCompletionReportScreenState extends State<TrainingCompletionRepor
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Text(
-                        'Completed ${a.completedAt!.toLocal().toString().split('.').first}',
+                        'Completed ${formatGameTime(a.completedAt!)}',
                         style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                       ),
                     ),
@@ -162,6 +157,7 @@ class _TrainingCompletionReportScreenState extends State<TrainingCompletionRepor
                       }
                       return PdfPreview(
                         maxPageWidth: 520,
+                        scrollViewDecoration: BoxDecoration(color: AppColors.bg),
                         canChangeOrientation: false,
                         canChangePageFormat: false,
                         allowPrinting: true,
@@ -181,15 +177,9 @@ class _TrainingCompletionReportScreenState extends State<TrainingCompletionRepor
                   final ready = snap.hasData && snap.data != null && snap.data!.isNotEmpty;
                   return FilledButton.icon(
                     key: _shareButtonKey,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: PlayerDevelopmentTheme.primaryColor,
-                      foregroundColor: AppColors.onPrimary,
-                      minimumSize: const Size(double.infinity, 48),
-                    ),
                     onPressed: ready ? () => _share(snap.data!) : null,
                     icon: const Icon(Icons.share_rounded),
-                    label: const Text('Share PDF'),
-                  );
+                    label: const Text('Share PDF'),);
                 },
               ),
             ),

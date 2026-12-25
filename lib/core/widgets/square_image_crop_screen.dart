@@ -71,7 +71,6 @@ class _SquareImageCropScreenState extends State<SquareImageCropScreen> {
         foregroundColor: AppColors.textPrimary,
         title: const Text(
           'Calibrate photo',
-          style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0, fontSize: 15),
         ),
         actions: [
           TextButton(

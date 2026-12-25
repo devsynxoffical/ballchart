@@ -1,3 +1,4 @@
+import 'package:ballchart/core/widgets/app_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
@@ -17,7 +18,7 @@ class ConversationsListScreen extends StatefulWidget {
 
   static Color get primaryColor => AppColors.primary;
   static Color get bgColor => AppColors.bg;
-  static Color get surfaceHigh => AppColors.surfaceAlt;
+  static Color get surfaceHigh => AppColors.surface;
   static Color get outlineColor => AppColors.textMuted;
 
   @override
@@ -270,12 +271,6 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
         elevation: 0,
         title: Text(
           'Messages',
-          style: TextStyle(
-            color: ConversationsListScreen.primaryColor,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0,
-            fontSize: 14,
-          ),
         ),
         actions: [
           IconButton(
@@ -387,22 +382,22 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
           final subtitle = typingUid != null
               ? 'typing…'
               : (item.lastMessagePreview.isEmpty
-                  ? (isTeam ? 'Team group · players & coaches' : 'Tap to chat')
+                  ? (isTeam ? 'Team chat' : 'Tap to chat')
                   : item.lastMessagePreview);
           final trailingText = _listTime(item.lastMessageAt);
           return Material(
             color: ConversationsListScreen.surfaceHigh,
-            borderRadius: BorderRadius.circular(16),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: AppColors.border),
+            ),
+            clipBehavior: Clip.antiAlias,
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               leading: Hero(
                 tag: 'chat_avatar_${item.id}',
                 child: isTeam
-                    ? CircleAvatar(
-                        radius: 26,
-                        backgroundColor: ConversationsListScreen.surfaceHigh,
-                        child: Icon(Icons.groups_rounded, color: ConversationsListScreen.primaryColor, size: 28),
-                      )
+                    ? const IconTile(Icons.groups_rounded, size: 52)
                     : MessagingAvatar(
                         name: name,
                         imageUrl: item.other?.avatarUrl,
@@ -416,11 +411,11 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
               ),
               subtitle: Text(
                 subtitle,
-                maxLines: 2,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: typingUid != null
-                      ? const Color(0xFF25D366)
+                      ? AppColors.success
                       : ConversationsListScreen.outlineColor,
                   fontSize: 13,
                   fontStyle: typingUid != null ? FontStyle.italic : FontStyle.normal,
@@ -439,7 +434,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
                       ),
                       child: Text(
                         item.unreadCount > 99 ? '99+' : '${item.unreadCount}',
-                        style: TextStyle(color: AppColors.onPrimary, fontSize: 11, fontWeight: FontWeight.w700),
+                        style: TextStyle(color: AppColors.onPrimary, fontSize: 12, fontWeight: FontWeight.w700),
                       ),
                     ),
                   if (trailingText.isNotEmpty)
@@ -447,7 +442,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
                       trailingText,
                       style: TextStyle(
                         color: ConversationsListScreen.outlineColor.withValues(alpha: 0.85),
-                        fontSize: 11,
+                        fontSize: 12,
                       ),
                     ),
                 ],

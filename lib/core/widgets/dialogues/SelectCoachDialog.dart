@@ -80,14 +80,9 @@ class _SelectCoachDialogState extends State<SelectCoachDialog> {
             /// Header
             Row(
               children: [
-                 CircleAvatar(
-                  backgroundColor: AppColors.green,
-                  child: Icon(Icons.person_search, color: AppColors.textPrimary),
-                ),
-                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Select ${widget.role}',
+                    'Choose ${widget.role.toLowerCase()}',
                     style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 18,
@@ -107,7 +102,7 @@ class _SelectCoachDialogState extends State<SelectCoachDialog> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Available Staff',
+                  'Staff',
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
                 ),
                 TextButton.icon(
@@ -120,8 +115,8 @@ class _SelectCoachDialogState extends State<SelectCoachDialog> {
                       ),
                     );
                   },
-                  icon: Icon(Icons.add, size: 16, color: AppColors.green),
-                  label: Text('Add New', style: TextStyle(color: AppColors.green)),
+                  icon: Icon(Icons.add, size: 16, color: AppColors.primary),
+                  label: Text('Add staff', style: TextStyle(color: AppColors.primary)),
                 ),
               ],
             ),
@@ -149,10 +144,10 @@ class _SelectCoachDialogState extends State<SelectCoachDialog> {
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: isSelected ? AppColors.green.withOpacity(0.2) : AppColors.textPrimary.withOpacity(0.05),
+                        color: isSelected ? AppColors.primarySoft : AppColors.surface,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: isSelected ? AppColors.green : Colors.transparent,
+                          color: isSelected ? AppColors.primary : AppColors.border,
                         ),
                       ),
                       child: Row(
@@ -186,7 +181,7 @@ class _SelectCoachDialogState extends State<SelectCoachDialog> {
                             ),
                           ),
                           if (isSelected)
-                            Icon(Icons.check_circle, color: AppColors.green),
+                            Icon(Icons.check_circle, color: AppColors.primary),
                         ],
                       ),
                     ),
@@ -212,7 +207,7 @@ class _SelectCoachDialogState extends State<SelectCoachDialog> {
                 Expanded(
                   child: CustomButton(
                     text: 'Assign',
-                    backgroundColor: AppColors.green,
+                    backgroundColor: AppColors.primary,
                     textColor: AppColors.textPrimary,
                     onPressed: _selectedCoachEmail == null
                         ? null

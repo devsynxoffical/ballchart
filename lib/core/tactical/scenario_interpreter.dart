@@ -152,7 +152,7 @@ ScenarioSummary interpretScenario(String raw, ParsedCoachCommand parsed) {
       final to = (parsed.entities['to'] as num?)?.toInt() ?? (parsed.entities['target'] as num?)?.toInt() ?? 2;
       final action = parsed.entities['action']?.toString() ?? (parsed.entities['isHandoff'] == true ? 'handoff' : 'pass');
       
-      String headline = 'Half-court possession — $action';
+      String headline = 'Half-court possession: $action';
       List<String> bullets = [
         'Offense (bottom end) has the ball; defense (top end) is set in shell.',
         'Action: Player $from is executing a $action to Player $to.',
@@ -161,7 +161,7 @@ ScenarioSummary interpretScenario(String raw, ParsedCoachCommand parsed) {
       if (action == 'screen') {
         bullets.add('Screener (P$from) should hold the angle to force the defender over/under.');
       } else if (action == 'shoot') {
-        headline = 'Shot attempt — Player $from';
+        headline = 'Shot attempt: Player $from';
         bullets = ['Player $from is taking a high-percentage look at the basket.'];
       }
 
@@ -173,7 +173,7 @@ ScenarioSummary interpretScenario(String raw, ParsedCoachCommand parsed) {
     case CoachIntent.zoneSwitch:
       final z = parsed.entities['zone']?.toString() ?? '2-3';
       return ScenarioSummary(
-        headline: 'Defense — $z zone look',
+        headline: 'Defense: $z zone look',
         phase: 'defense_zone',
         bullets: [
           'Defense shifts to a $z alignment: top defenders take away high post entry.',
@@ -192,7 +192,7 @@ ScenarioSummary interpretScenario(String raw, ParsedCoachCommand parsed) {
       );
     case CoachIntent.markTurnover:
       return const ScenarioSummary(
-        headline: 'Live-ball turnover — scramble',
+        headline: 'Live-ball turnover: scramble',
         phase: 'transition',
         bullets: [
           'Possession just changed; ball is loose / reset at mid-court in the lab.',
@@ -214,7 +214,7 @@ ScenarioSummary interpretScenario(String raw, ParsedCoachCommand parsed) {
           headline: 'Shot attempt (inferred)',
           phase: 'half_court_offense',
           bullets: [
-            'Likely a scoring action — close out discipline and box-out priority.',
+            'Likely a scoring action. Close out discipline and box-out priority.',
             'If you meant a specific player shot, we’ll add “Player X shoots” to the parser next.',
           ],
         );

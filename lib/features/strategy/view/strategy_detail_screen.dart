@@ -1,3 +1,4 @@
+import 'package:ballchart/core/widgets/app_ui.dart';
 import 'dart:io';
 import 'package:ballchart/core/utils/text_format.dart';
 import 'package:ballchart/core/constants/colors.dart';
@@ -130,10 +131,10 @@ class StrategyDetailScreen extends StatelessWidget {
     final voiceClips = TacticalVoiceClip.listFromMetadata(meta);
     final voiceTranscript = (meta['voiceTranscript'] ?? '').toString().trim();
     final parsedSteps = _parsePlaySteps(meta);
-    final playSteps = parsedSteps.map((step) => step.kind.name.toUpperCase()).toList();
+    final playSteps = parsedSteps.map((step) => step.kind.name.displayCase).toList();
     final referenceUrl = (meta['referenceUrl'] ?? '').toString().trim();
     final created = strategy.createdAt.toLocal();
-    final createdLabel = '${created.year}-${created.month.toString().padLeft(2, '0')}-${created.day.toString().padLeft(2, '0')}';
+    final createdLabel = formatGameTime(created).split(',').first;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -142,8 +143,7 @@ class StrategyDetailScreen extends StatelessWidget {
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         title: Text(
-          'Strategy details',
-          style: TextStyle(color: primaryColor, fontWeight: FontWeight.w700, letterSpacing: 0, fontSize: 13),
+          'Play',
         ),
         actions: [
           IconButton(
@@ -156,82 +156,53 @@ class StrategyDetailScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
         children: [
           // Header Section
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: surfaceHigh,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: primaryColor.withOpacity(0.1)),
+          Text(
+            strategy.title,
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 28,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.6,
+              height: 1.15,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: primaryColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: primaryColor.withValues(alpha: 0.3)),
-                  ),
-                  child: Text(
-                    BasketballStrategy.categoryLabel(strategy.category).displayCase,
-                    style: TextStyle(color: primaryColor, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0),
-                  ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              StatusPill(BasketballStrategy.categoryLabel(strategy.category)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '${strategy.createdByName.displayCase}, $createdLabel',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 14),
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  strategy.title,
-                  style: TextStyle(color: AppColors.textPrimary, fontSize: 32, fontWeight: FontWeight.w700, height: 1.1),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    UserAvatar(
-                      name: strategy.createdByName,
-                      imageUrl: strategy.createdByAvatarUrl,
-                      size: 24,
-                      usePersonIconFallback: true,
-                      backgroundColor: outlineColor.withOpacity(0.2),
-                      accentColor: outlineColor,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      '${strategy.createdByName} (${strategy.createdByRole})',
-                      style: TextStyle(color: outlineColor, fontSize: 12, fontWeight: FontWeight.w500),
-                    ),
-                    const Spacer(),
-                    Text(
-                      createdLabel,
-                      style: TextStyle(color: outlineColor, fontSize: 11),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Text(
+            voiceTranscript.isNotEmpty ? voiceTranscript : strategy.sourceText,
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 16, height: 1.55),
           ),
           
           const SizedBox(height: 24),
 
           // Action Row
-          Row(
-            children: [
-              Expanded(
-                child: _actionButton(
-                  icon: Icons.grid_4x4_outlined,
-                  label: 'Tactical lab',
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => TacticalLabScreen(
-                        initialPlayerMode: true,
-                        initialSteps: parsedSteps.isNotEmpty ? parsedSteps : null,
-                        initialVoiceClips: voiceClips.map((c) => c.toJson()).toList(),
-                      ),
-                    ),
-                  ),
+          ElevatedButton.icon(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => TacticalLabScreen(
+                  initialPlayerMode: true,
+                  initialSteps: parsedSteps.isNotEmpty ? parsedSteps : null,
+                  initialVoiceClips: voiceClips.map((c) => c.toJson()).toList(),
                 ),
               ),
-            ],
+            ),
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: Text(parsedSteps.isNotEmpty ? 'Watch on the court' : 'Open tactical lab'),
           ),
 
           const SizedBox(height: 32),
@@ -248,28 +219,9 @@ class StrategyDetailScreen extends StatelessWidget {
             const SizedBox(height: 32),
           ],
 
-          // Breakdown Section
-          _sectionHeader('Strategy breakdown'),
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: surfaceHigh.withOpacity(0.5),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: outlineColor.withOpacity(0.1)),
-            ),
-            child: Text(
-              voiceTranscript.isNotEmpty ? voiceTranscript : strategy.sourceText,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 15, height: 1.6),
-            ),
-          ),
-
-          const SizedBox(height: 32),
-
           // Video Section
           if (hasVideo) ...[
-            _sectionHeader('Video playback'),
+            _sectionHeader('Video'),
             const SizedBox(height: 12),
             Container(
               width: double.infinity,
@@ -318,14 +270,14 @@ class StrategyDetailScreen extends StatelessWidget {
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: isSocial ? AppColors.danger : primaryColor,
-                      foregroundColor: isSocial ? AppColors.textPrimary : Colors.black,
+                      foregroundColor: AppColors.onPrimary,
                       minimumSize: const Size(double.infinity, 56),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: () => _playVideo(context, resolved),
                     icon: Icon(isSocial ? Icons.open_in_new : Icons.play_arrow_rounded),
                     label: Text(
-                      isSocial ? 'Play on youtube / social' : 'Watch in-app video',
+                      isSocial ? 'Open video' : 'Watch video',
                       style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0),
                     ),
                   ),
@@ -333,9 +285,9 @@ class StrategyDetailScreen extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        'This is a social media link. Opening in external app for better experience.',
+                        'This link opens in another app.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: outlineColor.withOpacity(0.7), fontSize: 11),
+                        style: TextStyle(color: outlineColor.withOpacity(0.7), fontSize: 12),
                       ),
                     ),
                 ],
@@ -346,16 +298,16 @@ class StrategyDetailScreen extends StatelessWidget {
 
           // Play Steps Section
           if (playSteps.isNotEmpty) ...[
-            _sectionHeader('Key plays and coaching cues'),
+            _sectionHeader('Steps'),
             const SizedBox(height: 12),
             ...List.generate(playSteps.length, (index) {
               return Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: surfaceHigh,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: outlineColor.withOpacity(0.05)),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -380,7 +332,7 @@ class StrategyDetailScreen extends StatelessWidget {
 
           // Tags Section
           if (strategy.tags.isNotEmpty) ...[
-            _sectionHeader('Strategy tags'),
+            _sectionHeader('Tags'),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -399,25 +351,25 @@ class StrategyDetailScreen extends StatelessWidget {
 
           // Reference Section
           if (referenceUrl.isNotEmpty) ...[
-            _sectionHeader('External reference'),
+            _sectionHeader('Reference'),
             const SizedBox(height: 12),
             InkWell(
               onTap: () => launchUrl(Uri.parse(referenceUrl)),
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.info.withOpacity(0.05),
+                  color: AppColors.primary.withOpacity(0.05),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.info.withOpacity(0.2)),
+                  border: Border.all(color: AppColors.primary.withOpacity(0.2)),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.link, color: AppColors.info),
+                    Icon(Icons.link, color: AppColors.primary),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         referenceUrl,
-                        style: TextStyle(color: AppColors.info, fontSize: 13, decoration: TextDecoration.underline),
+                        style: TextStyle(color: AppColors.primary, fontSize: 13, decoration: TextDecoration.underline),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -432,37 +384,7 @@ class StrategyDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _sectionHeader(String title) {
-    return Text(
-      title,
-      style: TextStyle(color: primaryColor, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0),
-    );
-  }
-
-  Widget _actionButton({required IconData icon, required String label, required VoidCallback onTap, Color? iconColor}) {
-    return Material(
-      color: surfaceHigh,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          decoration: BoxDecoration(
-            border: Border.all(color: outlineColor.withOpacity(0.1)),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            children: [
-              Icon(icon, color: iconColor ?? primaryColor),
-              const SizedBox(height: 8),
-              Text(label, style: TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _sectionHeader(String title) => SectionHeader(title);
 }
 
 class _VideoPlayerDialog extends StatefulWidget {

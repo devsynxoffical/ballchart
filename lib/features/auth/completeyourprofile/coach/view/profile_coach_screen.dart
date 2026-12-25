@@ -1,3 +1,4 @@
+import 'package:ballchart/core/widgets/app_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -29,61 +30,40 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreenCoach> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Header
-                  Center(
-                    child: Column(
-                      children: [
-                        Container(
-                          width: 56,
-                          height: 56,
-                          decoration: BoxDecoration(
-                            color: AppColors.yellow,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(Icons.edit, color: AppColors.textPrimary),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'Complete Your Profile',
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 26,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Help us personalize your BallChart experience',
-                          style: TextStyle(color: AppColors.textMuted),
-                        ),
-                      ],
+                  Text(
+                    'Set up your profile',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.8,
+                      height: 1.1,
                     ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'A few details about your coaching.',
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 15, height: 1.45),
                   ),
 
                   const SizedBox(height: 30),
 
                   // Experience Level
-                  Text('Experience Level *', style: TextStyle(color: AppColors.textPrimary)),
+                  SectionHeader('Experience'),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     value: vm.experienceLevel,
                     hint: Text(
                       'Select experience level',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
                     dropdownColor: AppColors.surface,
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: AppColors.surface,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
+                    decoration: InputDecoration(),
                     items: const [
-                      DropdownMenuItem(value: '1-3 Years', child: Text('1 - 3 Years')),
-                      DropdownMenuItem(value: '4-7 Years', child: Text('4 - 7 Years')),
-                      DropdownMenuItem(value: '8+ Years', child: Text('8+ Years')),
+                      DropdownMenuItem(value: '1-3 Years', child: Text('1 - 3 years')),
+                      DropdownMenuItem(value: '4-7 Years', child: Text('4 - 7 years')),
+                      DropdownMenuItem(value: '8+ Years', child: Text('8+ years')),
                     ],
                     onChanged: (value) => vm.experienceLevel = value,
                   ),
@@ -91,7 +71,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreenCoach> {
                   const SizedBox(height: 24),
 
                   // Sports
-                  Text('Sport Categories *', style: TextStyle(color: AppColors.textPrimary)),
+                  SectionHeader('Sports you coach'),
                   const SizedBox(height: 12),
                   Wrap(
                     spacing: 10,
@@ -108,7 +88,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreenCoach> {
                   const SizedBox(height: 24),
 
                   // Achievements
-                  Text('Common Achievements (Optional)', style: TextStyle(color: AppColors.textPrimary)),
+                  SectionHeader('Achievements (optional)'),
                   const SizedBox(height: 12),
                   _achievement('Certified Coach', vm),
                   _achievement('National Champion', vm),
@@ -119,22 +99,14 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreenCoach> {
                   const SizedBox(height: 20),
 
                   // Additional
-                  Text('Additional Achievements (Optional)', style: TextStyle(color: AppColors.textPrimary)),
+                  SectionHeader('Anything else? (optional)'),
                   const SizedBox(height: 8),
                   TextField(
                     controller: vm.coachAdditionalController,
                     maxLines: 4,
                     style: TextStyle(color: AppColors.textPrimary),
                     decoration: InputDecoration(
-                      hintText: 'E.g. Led Thunder Squad to State Championship...',
-                      hintStyle: TextStyle(color: AppColors.textHint),
-                      filled: true,
-                      fillColor: AppColors.surface,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
+                      hintText: 'Led the U16s to a state title',),
                   ),
 
                   const SizedBox(height: 30),
@@ -142,7 +114,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreenCoach> {
                   vm.isLoading
                       ? const Center(child: CircularProgressIndicator())
                       : CustomButton(
-                          text: 'Complete Profile',
+                          text: 'Save and continue',
                           onPressed: () => vm.completeCoachProfile(context),
                         ),
                 ],

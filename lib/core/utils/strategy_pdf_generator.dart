@@ -56,7 +56,7 @@ class StrategyPdfGenerator {
 
   static Future<Uint8List> generate(StrategyModel strategy) async {
     final pdf = pw.Document(
-      title: 'BallChart Strategy — ${_safe(strategy.title)}',
+      title: 'BallChart Strategy: ${_safe(strategy.title)}',
       author: 'BallChart',
       creator: 'BallChart',
       subject: 'Strategy playbook report',

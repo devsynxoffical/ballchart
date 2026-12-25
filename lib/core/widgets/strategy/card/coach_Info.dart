@@ -25,7 +25,7 @@ class CoachInfo extends StatelessWidget {
             size: 40,
             usePersonIconFallback: true,
             accentColor: Colors.black,
-            backgroundColor: AppColors.yellow,
+            backgroundColor: AppColors.primary,
           ),
           const SizedBox(width: 10),
           Expanded(

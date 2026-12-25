@@ -19,17 +19,17 @@ class ExperienceSelector extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.info.withOpacity(0.2) : AppColors.fg(0.08),
+            color: isSelected ? AppColors.primarySoft : AppColors.surface,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isSelected ? AppColors.info : Colors.transparent,
+              color: isSelected ? AppColors.primary : AppColors.border,
             ),
           ),
           child: Center(
             child: Text(
               label,
               style: TextStyle(
-                color: isSelected ? AppColors.info : AppColors.textSecondary,
+                color: isSelected ? AppColors.primary : AppColors.textSecondary,
                 fontWeight: FontWeight.w500,
               ),
             ),

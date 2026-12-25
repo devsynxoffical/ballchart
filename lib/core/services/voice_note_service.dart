@@ -206,7 +206,7 @@ class VoiceNoteService {
       }
       final bytes = await file.length();
       if (bytes < 512) {
-        throw Exception('Voice file is empty — record again');
+        throw Exception('Voice file is empty. Record again');
       }
     }
     if (_currentlyPlayingSource == path) {

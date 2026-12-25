@@ -1,3 +1,4 @@
+import 'package:ballchart/core/widgets/app_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
@@ -26,7 +27,6 @@ Future<void> showCreateBattleSheet(
 }) async {
   final editing = existing != null;
   final primaryColor = AppColors.primary;
-  final bgColor = AppColors.bg;
   final surfaceHigh = AppColors.surfaceAlt;
   final outlineColor = AppColors.textMuted;
 
@@ -109,34 +109,20 @@ Future<void> showCreateBattleSheet(
                       padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
                       children: [
                         Text(
-                          'Schedule game',
+                          editing ? 'Edit game' : 'New game',
                           style: TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Session name, format, and time — clearer for players and staff.',
-                          style: TextStyle(color: outlineColor.withOpacity(0.95), fontSize: 12, height: 1.35),
-                        ),
                         const SizedBox(height: 20),
                         TextField(
                           controller: titleCtrl,
                           style: TextStyle(color: AppColors.textPrimary),
                           decoration: InputDecoration(
-                            labelText: 'Session title (optional)',
-                            labelStyle: TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.w600),
-                            hintText: 'e.g. Varsity vs East scrimmage',
-                            hintStyle: TextStyle(color: outlineColor.withOpacity(0.45)),
-                            filled: true,
-                            fillColor: bgColor,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
+                            labelText: 'Game name (optional)',
+                            hintText: 'Varsity vs East',),
                         ),
                         const SizedBox(height: 14),
                         TextField(
@@ -144,21 +130,12 @@ Future<void> showCreateBattleSheet(
                           style: TextStyle(color: AppColors.textPrimary),
                           decoration: InputDecoration(
                             labelText: 'Location',
-                            labelStyle: TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.w600),
-                            hintText: 'Main gym, Court 2…',
-                            hintStyle: TextStyle(color: outlineColor.withOpacity(0.45)),
-                            filled: true,
-                            fillColor: bgColor,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
+                            hintText: 'Main gym, Court 2…',),
                         ),
                         const SizedBox(height: 18),
                         Text(
                           'Format',
-                          style: TextStyle(color: primaryColor, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0),
+                          style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: 0),
                         ),
                         const SizedBox(height: 10),
                         Wrap(
@@ -177,11 +154,12 @@ Future<void> showCreateBattleSheet(
                               ),
                               selected: sel,
                               selectedColor: primaryColor,
-                              backgroundColor: bgColor,
+                              backgroundColor: AppColors.surfaceAlt,
+                              side: BorderSide(color: AppColors.border),
                               labelStyle: TextStyle(
                                 color: sel ? AppColors.onPrimary : AppColors.textPrimary,
                                 fontWeight: FontWeight.w600,
-                                fontSize: 12,
+                                fontSize: 13,
                               ),
                               onSelected: (_) => setModalState(() => battleType = f['id'] as String),
                             );
@@ -190,7 +168,7 @@ Future<void> showCreateBattleSheet(
                         const SizedBox(height: 8),
                         Row(
                           children: [
-                            Text('Roster cap', style: TextStyle(color: outlineColor, fontSize: 12)),
+                            Text('Players', style: TextStyle(color: outlineColor, fontSize: 12)),
                             Expanded(
                               child: Slider(
                                 value: maxParticipants.toDouble(),
@@ -209,11 +187,10 @@ Future<void> showCreateBattleSheet(
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            '${sessionTime.year}-${sessionTime.month.toString().padLeft(2, '0')}-${sessionTime.day.toString().padLeft(2, '0')}  '
-                            '${sessionTime.hour.toString().padLeft(2, '0')}:${sessionTime.minute.toString().padLeft(2, '0')}',
+                            formatGameTime(sessionTime),
                             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
                           ),
-                          subtitle: Text('Tap to pick date & time', style: TextStyle(color: outlineColor.withOpacity(0.85))),
+                          subtitle: Text('Change date and time', style: TextStyle(color: outlineColor.withOpacity(0.85))),
                           trailing: Icon(Icons.calendar_month, color: primaryColor),
                           onTap: () async {
                             final now = DateTime.now();
@@ -241,24 +218,28 @@ Future<void> showCreateBattleSheet(
                           runSpacing: 8,
                           children: [
                             ActionChip(
-                              label: const Text('+1 h'),
+                              label: const Text('+1 hour'),
                               onPressed: () => bumpTime(const Duration(hours: 1)),
-                              backgroundColor: bgColor,
+                              backgroundColor: AppColors.surfaceAlt,
+                              side: BorderSide(color: AppColors.border),
                             ),
                             ActionChip(
-                              label: const Text('+3 h'),
+                              label: const Text('+3 hours'),
                               onPressed: () => bumpTime(const Duration(hours: 3)),
-                              backgroundColor: bgColor,
+                              backgroundColor: AppColors.surfaceAlt,
+                              side: BorderSide(color: AppColors.border),
                             ),
                             ActionChip(
-                              label: const Text('Tonight 7p'),
+                              label: const Text('Tonight 7 pm'),
                               onPressed: presetTonight,
-                              backgroundColor: bgColor,
+                              backgroundColor: AppColors.surfaceAlt,
+                              side: BorderSide(color: AppColors.border),
                             ),
                             ActionChip(
                               label: const Text('+1 day'),
                               onPressed: () => bumpTime(const Duration(days: 1)),
-                              backgroundColor: bgColor,
+                              backgroundColor: AppColors.surfaceAlt,
+                              side: BorderSide(color: AppColors.border),
                             ),
                           ],
                         ),
@@ -268,20 +249,11 @@ Future<void> showCreateBattleSheet(
                           maxLines: 3,
                           style: TextStyle(color: AppColors.textPrimary),
                           decoration: InputDecoration(
-                            labelText: 'Notes for staff',
-                            labelStyle: TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.w600),
-                            hintText: 'Opponent, focus, jerseys…',
-                            hintStyle: TextStyle(color: outlineColor.withOpacity(0.45)),
-                            filled: true,
-                            fillColor: bgColor,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
+                            labelText: 'Notes',
+                            hintText: 'Opponent, focus, jerseys…',),
                         ),
                         const SizedBox(height: 12),
-                        Text('Tags', style: TextStyle(color: primaryColor, fontSize: 11, fontWeight: FontWeight.w600)),
+                        Text('Tags', style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 8),
                         Wrap(
                           spacing: 8,
@@ -290,7 +262,7 @@ Future<void> showCreateBattleSheet(
                               label: Text(k),
                               selected: tagState[k]!,
                               onSelected: (v) => setModalState(() => tagState[k] = v),
-                              selectedColor: primaryColor.withOpacity(0.35),
+                              selectedColor: AppColors.primarySoft,
                               checkmarkColor: primaryColor,
                             );
                           }).toList(),
@@ -304,10 +276,6 @@ Future<void> showCreateBattleSheet(
                       width: double.infinity,
                       height: 54,
                       child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryColor,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        ),
                         onPressed: () async {
                           if (locationCtrl.text.trim().isEmpty) {
                             AppMessenger.showSnackBar(context, 
@@ -391,10 +359,9 @@ Future<void> showCreateBattleSheet(
                           }
                         },
                         child: Text(
-                          editing ? 'Save changes' : 'Schedule game',
+                          editing ? 'Save changes' : editing ? 'Edit game' : 'New game',
                           style: TextStyle(color: AppColors.onPrimary, fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 0),
-                        ),
-                      ),
+                        ),),
                     ),
                   ),
                 ],

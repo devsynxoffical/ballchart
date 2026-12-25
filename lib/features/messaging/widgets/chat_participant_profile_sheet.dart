@@ -74,11 +74,6 @@ Future<void> showChatParticipantProfileSheet(
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.onPrimary,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
                     onPressed: () {
                       Navigator.pop(ctx);
                       final p = Player(
@@ -95,8 +90,7 @@ Future<void> showChatParticipantProfileSheet(
                         ),
                       );
                     },
-                    child: const Text('View full profile'),
-                  ),
+                    child: const Text('View full profile'),),
                 ),
             ],
           ),

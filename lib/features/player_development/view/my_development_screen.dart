@@ -1,3 +1,4 @@
+import 'package:ballchart/core/widgets/app_ui.dart';
 import 'dart:io';
 import 'package:ballchart/core/utils/text_format.dart';
 import 'package:ballchart/core/constants/colors.dart';
@@ -90,7 +91,7 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
     } catch (e) {
       if (mounted) {
         AppMessenger.showSnackBar(context, 
-          SnackBar(content: Text('$e'), backgroundColor: AppColors.danger),
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', '')), backgroundColor: AppColors.danger),
         );
       }
     } finally {
@@ -187,33 +188,10 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
     for (final k in keys) {
       out.add(
         Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 6),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  k.displayCase,
-                  style: TextStyle(
-                    color: RelentlessProgram.isStandardArea(k) ? PlayerDevelopmentTheme.primaryColor : PlayerDevelopmentTheme.outlineColor,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0,
-                  ),
-                ),
-              ),
-              if (RelentlessProgram.isStandardArea(k))
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: PlayerDevelopmentTheme.primaryColor.withValues(alpha: 0.45)),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    'Report area',
-                    style: TextStyle(color: PlayerDevelopmentTheme.primaryColor, fontSize: 11, fontWeight: FontWeight.w700),
-                  ),
-                ),
-            ],
+          padding: const EdgeInsets.only(top: 10, bottom: 8),
+          child: Text(
+            k.displayCase,
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 14, fontWeight: FontWeight.w600),
           ),
         ),
       );
@@ -234,7 +212,7 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
     } catch (e) {
       if (mounted) {
         AppMessenger.showSnackBar(context, 
-          SnackBar(content: Text('$e'), backgroundColor: AppColors.danger),
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', '')), backgroundColor: AppColors.danger),
         );
       }
     }
@@ -249,12 +227,6 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
         elevation: 0,
         title: Text(
           'My training',
-          style: TextStyle(
-            color: PlayerDevelopmentTheme.primaryColor,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0,
-            fontSize: 14,
-          ),
         ),
         actions: [
           IconButton(
@@ -282,71 +254,29 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
                   color: PlayerDevelopmentTheme.primaryColor,
                   onRefresh: _load,
                   child: ListView(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.fromLTRB(kPagePadding, 12, kPagePadding, 32),
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: PlayerDevelopmentTheme.surfaceHigh,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: PlayerDevelopmentTheme.outlineColor.withValues(alpha: 0.3)),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(Icons.stars_rounded, color: PlayerDevelopmentTheme.primaryColor, size: 36),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Development points',
-                                    style: TextStyle(color: PlayerDevelopmentTheme.outlineColor.withValues(alpha: 0.9), fontSize: 12),
-                                  ),
-                                  Text(
-                                    '$_points',
-                                    style: TextStyle(
-                                      color: AppColors.textPrimary,
-                                      fontSize: 28,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: PlayerDevelopmentTheme.surfaceHigh,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: PlayerDevelopmentTheme.primaryColor.withValues(alpha: 0.28)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              RelentlessProgram.subtitle.displayCase,
-                              style: TextStyle(
-                                color: PlayerDevelopmentTheme.primaryColor,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0,
-                                fontSize: 11,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              RelentlessProgram.trainingIntro,
-                              style: TextStyle(color: PlayerDevelopmentTheme.outlineColor.withValues(alpha: 0.95), fontSize: 12, height: 1.35),
-                            ),
-                          ],
-                        ),
-                      ),
+                      StatStrip([
+                        ('$_points', 'Points earned'),
+                        ('${_items.where((e) => e.status != 'completed').length}', 'To do'),
+                        ('${_items.where((e) => e.status == 'completed').length}', 'Done'),
+                      ]),
+                      if (_completionHighlight != null) ...[
+                        const SizedBox(height: 16),
+                        _buildCompletionHighlightBanner(),
+                      ],
                       const SizedBox(height: 16),
+                      const SectionHeader('Assigned to you'),
+                      const SizedBox(height: 4),
+                      if (_items.isEmpty)
+                        const EmptyCard(
+                          icon: Icons.fitness_center_rounded,
+                          title: 'No training yet',
+                          message: 'Training your coach sets for you shows here.',
+                        )
+                      else
+                        ..._groupedAssignmentWidgets(),
+                      const SizedBox(height: 20),
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
@@ -358,36 +288,31 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Performance report · Your goals',
+                              'My goals',
                               style: TextStyle(
-                                color: PlayerDevelopmentTheme.primaryColor,
+                                color: AppColors.textPrimary,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0,
-                                fontSize: 11,
+                                fontSize: 16,
                               ),
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'Add personal goals for the selected month (shown in your PDF with coach goals).',
+                              'Set goals for the month. They appear in your PDF report.',
                               style: TextStyle(color: PlayerDevelopmentTheme.outlineColor.withValues(alpha: 0.9), fontSize: 12),
                             ),
                             const SizedBox(height: 12),
                             Row(
                               children: [
                                 Expanded(
-                                  child: DropdownButtonFormField<int>(
+                                  child: DropdownButtonFormField<int>(isExpanded: true,
                                     value: _reportMonth,
                                     dropdownColor: PlayerDevelopmentTheme.surfaceHigh,
                                     decoration: InputDecoration(
-                                      labelText: 'Month',
-                                      labelStyle: TextStyle(color: PlayerDevelopmentTheme.outlineColor.withValues(alpha: 0.9)),
-                                      filled: true,
-                                      fillColor: PlayerDevelopmentTheme.bgColor,
-                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                                    ),
+                                      labelText: 'Month',),
                                     items: List.generate(
                                       12,
-                                      (i) => DropdownMenuItem(value: i + 1, child: Text('${i + 1}', style: TextStyle(color: AppColors.textPrimary))),
+                                      (i) => DropdownMenuItem(value: i + 1, child: Text(const ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][i], style: TextStyle(color: AppColors.textPrimary))),
                                     ),
                                     onChanged: (v) async {
                                       if (v == null) return;
@@ -399,16 +324,11 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
-                                  child: DropdownButtonFormField<int>(
+                                  child: DropdownButtonFormField<int>(isExpanded: true,
                                     value: _reportYear,
                                     dropdownColor: PlayerDevelopmentTheme.surfaceHigh,
                                     decoration: InputDecoration(
-                                      labelText: 'Year',
-                                      labelStyle: TextStyle(color: PlayerDevelopmentTheme.outlineColor.withValues(alpha: 0.9)),
-                                      filled: true,
-                                      fillColor: PlayerDevelopmentTheme.bgColor,
-                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                                    ),
+                                      labelText: 'Year',),
                                     items: [
                                       for (var y = DateTime.now().year - 1; y <= DateTime.now().year + 1; y++)
                                         DropdownMenuItem(value: y, child: Text('$y', style: TextStyle(color: AppColors.textPrimary))),
@@ -430,12 +350,7 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
                               maxLines: 5,
                               style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
                               decoration: InputDecoration(
-                                hintText: 'One goal per line…',
-                                hintStyle: TextStyle(color: PlayerDevelopmentTheme.outlineColor.withValues(alpha: 0.5)),
-                                filled: true,
-                                fillColor: PlayerDevelopmentTheme.bgColor,
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                              ),
+                                hintText: 'One goal per line',),
                             ),
                             const SizedBox(height: 12),
                             Row(
@@ -443,18 +358,13 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
                                 Expanded(
                                   child: FilledButton(
                                     onPressed: _goalsBusy ? null : _savePersonalGoals,
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: PlayerDevelopmentTheme.primaryColor,
-                                      foregroundColor: AppColors.onPrimary,
-                                    ),
                                     child: _goalsBusy
                                         ? SizedBox(
                                             width: 20,
                                             height: 20,
                                             child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary),
                                           )
-                                        : const Text('Save my goals'),
-                                  ),
+                                        : const Text('Save my goals'),),
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
@@ -483,32 +393,6 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
                         const SizedBox(height: 16),
                         _buildCoachReportSection(_periodReport!),
                       ],
-                      if (_completionHighlight != null) ...[
-                        const SizedBox(height: 16),
-                        _buildCompletionHighlightBanner(),
-                      ],
-                      const SizedBox(height: 20),
-                      Text(
-                        'Training by development area',
-                        style: TextStyle(
-                          color: PlayerDevelopmentTheme.outlineColor,
-                          fontSize: 11,
-                          letterSpacing: 0,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      if (_items.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.all(32),
-                          child: Text(
-                            'No training assigned yet. Your coach will assign sessions under the same development areas as your performance report.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: PlayerDevelopmentTheme.outlineColor.withValues(alpha: 0.85)),
-                          ),
-                        )
-                      else
-                        ..._groupedAssignmentWidgets(),
                     ],
                   ),
                 ),
@@ -531,12 +415,12 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Performance report · Coach feedback',
+            'Coach feedback',
             style: TextStyle(
-              color: PlayerDevelopmentTheme.primaryColor,
+              color: AppColors.textPrimary,
               fontWeight: FontWeight.w700,
               letterSpacing: 0,
-              fontSize: 11,
+              fontSize: 16,
             ),
           ),
           const SizedBox(height: 8),
@@ -572,7 +456,7 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
             }),
             if (report.goals.isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text('Coach goals', style: TextStyle(color: PlayerDevelopmentTheme.primaryColor, fontWeight: FontWeight.w700, fontSize: 12)),
+              Text('Coach goals', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 16)),
               ...report.goals.map((g) => Text('• $g', style: TextStyle(color: PlayerDevelopmentTheme.outlineColor.withValues(alpha: 0.95), fontSize: 12))),
             ],
           ],
@@ -628,15 +512,9 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: PlayerDevelopmentTheme.primaryColor,
-                  foregroundColor: AppColors.onPrimary,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                ),
                 onPressed: () => _openCompletionReport(a),
                 icon: const Icon(Icons.picture_as_pdf_outlined, size: 20),
-                label: const Text('View completion PDF', style: TextStyle(fontWeight: FontWeight.w700)),
-              ),
+                label: const Text('View completion PDF'),),
             ),
           ],
         ),
@@ -668,7 +546,7 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
                       ),
                       child: Text(
                         'Core',
-                        style: TextStyle(color: PlayerDevelopmentTheme.primaryColor, fontSize: 11, fontWeight: FontWeight.w700),
+                        style: TextStyle(color: PlayerDevelopmentTheme.primaryColor, fontSize: 12, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),
@@ -680,7 +558,7 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
                   ),
                   child: Text(
                     a.sessionIntent.replaceAll('_', ' '),
-                    style: TextStyle(color: PlayerDevelopmentTheme.primaryColor, fontSize: 11, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: PlayerDevelopmentTheme.primaryColor, fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                 ),
                 const Spacer(),
@@ -697,7 +575,7 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
             const SizedBox(height: 10),
             Text(
               a.focusArea,
-              style: TextStyle(color: PlayerDevelopmentTheme.outlineColor.withValues(alpha: 0.95), fontSize: 11, fontWeight: FontWeight.w700),
+              style: TextStyle(color: PlayerDevelopmentTheme.outlineColor.withValues(alpha: 0.95), fontSize: 12, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
             Text(
@@ -723,13 +601,8 @@ class _MyDevelopmentScreenState extends State<MyDevelopmentScreen> {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: PlayerDevelopmentTheme.primaryColor,
-                    foregroundColor: AppColors.onPrimary,
-                  ),
                   onPressed: () => _complete(a),
-                  child: const Text('Mark complete'),
-                ),
+                  child: const Text('Mark complete'),),
               ),
             ] else if (a.status == 'completed') ...[
               const SizedBox(height: 12),

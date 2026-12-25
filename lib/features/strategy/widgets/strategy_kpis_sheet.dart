@@ -18,13 +18,13 @@ Future<void> showStrategyKpisSheet(BuildContext hostContext) async {
   if (result == 'saved') {
     AppMessenger.show(
       hostContext,
-      message: 'Strategy KPIs saved',
+      message: 'Targets saved',
       kind: AppMessageKind.success,
     );
   } else if (result == 'cleared') {
     AppMessenger.show(
       hostContext,
-      message: 'KPIs cleared — players will see dashes until you set new targets',
+      message: 'Targets cleared',
       kind: AppMessageKind.success,
     );
   }
@@ -64,7 +64,7 @@ class _StrategyKpisBodyState extends State<_StrategyKpisBody> {
       if (mounted) {
         setState(() => _loading = false);
         AppMessenger.showSnackBar(context, 
-          SnackBar(content: Text('$e'), backgroundColor: AppColors.danger),
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', '')), backgroundColor: AppColors.danger),
         );
       }
     }
@@ -83,7 +83,7 @@ class _StrategyKpisBodyState extends State<_StrategyKpisBody> {
     } catch (e) {
       if (mounted) {
         AppMessenger.showSnackBar(context, 
-          SnackBar(content: Text('$e'), backgroundColor: AppColors.danger),
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', '')), backgroundColor: AppColors.danger),
         );
       }
     } finally {
@@ -104,7 +104,7 @@ class _StrategyKpisBodyState extends State<_StrategyKpisBody> {
     } catch (e) {
       if (mounted) {
         AppMessenger.showSnackBar(context, 
-          SnackBar(content: Text('$e'), backgroundColor: AppColors.danger),
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', '')), backgroundColor: AppColors.danger),
         );
       }
     } finally {
@@ -139,21 +139,16 @@ class _StrategyKpisBodyState extends State<_StrategyKpisBody> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Strategy KPI targets',
-                  style: TextStyle(color: outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0),
+                  'Team targets',
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Text(
-                  'Shown to players on Strategy',
-                  style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Set squad targets (0–100%). Players see live values from your academy.',
-                  style: TextStyle(color: outline.withValues(alpha: 0.95), fontSize: 13, height: 1.35),
+                  'Players see these two numbers in their playbook.',
+                  style: TextStyle(color: outline, fontSize: 14, height: 1.4),
                 ),
                 const SizedBox(height: 24),
-                Text('Set recognition — ${_formation.round()}%', style: TextStyle(color: primary, fontWeight: FontWeight.w700)),
+                Text('Sets learned: ${_formation.round()}%', style: TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w600)),
                 Slider(
                   value: _formation,
                   min: 0,
@@ -164,7 +159,7 @@ class _StrategyKpisBodyState extends State<_StrategyKpisBody> {
                   onChanged: (v) => setState(() => _formation = v),
                 ),
                 const SizedBox(height: 8),
-                Text('Drill completion — ${_drill.round()}%', style: TextStyle(color: primary, fontWeight: FontWeight.w700)),
+                Text('Drills done: ${_drill.round()}%', style: TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w600)),
                 Slider(
                   value: _drill,
                   min: 0,
@@ -186,12 +181,10 @@ class _StrategyKpisBodyState extends State<_StrategyKpisBody> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: FilledButton(
-                        style: FilledButton.styleFrom(backgroundColor: primary, foregroundColor: AppColors.onPrimary),
                         onPressed: _saving ? null : _save,
                         child: _saving
                             ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary))
-                            : const Text('Save'),
-                      ),
+                            : const Text('Save'),),
                     ),
                   ],
                 ),

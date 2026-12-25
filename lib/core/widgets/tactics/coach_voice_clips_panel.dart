@@ -37,7 +37,7 @@ class CoachVoiceClipsPanel extends StatelessWidget {
           title,
           style: TextStyle(
             color: accentColor,
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: FontWeight.w700,
             letterSpacing: 0,
           ),
@@ -76,7 +76,7 @@ class CoachVoiceClipsPanel extends StatelessWidget {
                         'CLIP ${i + 1}',
                         style: TextStyle(
                           color: accentColor,
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0,
                         ),
@@ -86,7 +86,7 @@ class CoachVoiceClipsPanel extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         'Audio pending upload',
-                        style: TextStyle(color: outlineColor.withValues(alpha: 0.75), fontSize: 11),
+                        style: TextStyle(color: outlineColor.withValues(alpha: 0.75), fontSize: 12),
                       ),
                     ],
                   ],

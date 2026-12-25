@@ -36,7 +36,7 @@ class ProfileHeader extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
-                    colors: [AppColors.yellow, AppColors.primary],
+                    colors: [AppColors.primary, AppColors.primary],
                   ),
                 ),
                 child: CircleAvatar(
@@ -47,7 +47,7 @@ class ProfileHeader extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.yellow,
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
@@ -88,17 +88,17 @@ class ProfileHeader extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    AppColors.yellow.withOpacity(0.15),
+                    AppColors.primary.withOpacity(0.15),
                     AppColors.primary.withOpacity(0.05),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.yellow.withOpacity(0.3)),
+                border: Border.all(color: AppColors.primary.withOpacity(0.3)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.shield_rounded, color: AppColors.yellow, size: 20),
+                  Icon(Icons.shield_rounded, color: AppColors.primary, size: 20),
                   const SizedBox(width: 10),
                   Flexible(
                     child: Text(
@@ -106,7 +106,7 @@ class ProfileHeader extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.yellow,
+                        color: AppColors.primary,
                         letterSpacing: 0,
                       ),
                       overflow: TextOverflow.ellipsis,
@@ -126,7 +126,7 @@ class ProfileHeader extends StatelessWidget {
               _buildRoleBadge(user.role),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.yellow,
+                  backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.onPrimary,
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   shape: RoundedRectangleBorder(
@@ -136,10 +136,7 @@ class ProfileHeader extends StatelessWidget {
                 ),
                 onPressed: () {},
                 child: const Text(
-                  'Edit Profile',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                ),
-              ),
+                  'Edit Profile'),),
             ],
           ),
         ],
@@ -158,7 +155,7 @@ class ProfileHeader extends StatelessWidget {
         roleIcon = Icons.stars_rounded;
         break;
       case 'assistant_coach':
-        badgeColor = AppColors.info;
+        badgeColor = AppColors.primary;
         roleIcon = Icons.support_rounded;
         break;
       case 'coach':

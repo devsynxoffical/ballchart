@@ -64,7 +64,7 @@ String normalizeCoachSpeech(String input) {
     'one': '1',
     'won': '1',
     'two': '2',
-    'to': '2', // only when sandwiched — handled below; skip global 'to'
+    'to': '2', // only when sandwiched. Handled below; skip global 'to'
     'too': '2',
     'three': '3',
     'tree': '3',

@@ -78,47 +78,6 @@ class _SplashScreenState extends State<SplashScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
           child: Column(
             children: [
-              // Top Editorial Tag
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.sports_basketball_rounded,
-                            size: 14, color: AppColors.primary),
-                        SizedBox(width: 6),
-                        Text(
-                          'Coaching suite',
-                          style: TextStyle(
-                            color: AppColors.inkPrimary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Text(
-                    'v2.0',
-                    style: TextStyle(
-                      color: AppColors.inkMuted,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-
               const Spacer(),
 
               // Center Brand Emblem Card
@@ -131,12 +90,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppColors.border, width: 1.5),
                   boxShadow: [
-                    BoxShadow(
-                      color: AppColors.cardShadow,
-                      blurRadius: 30,
-                      offset: const Offset(0, 14),
-                    ),
-                  ],
+                                      ],
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
@@ -160,29 +114,11 @@ class _SplashScreenState extends State<SplashScreen> {
                       letterSpacing: -1.0,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      'Pro',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                  ),
                 ],
               ),
               const SizedBox(height: 8),
               Text(
-                'Basketball Playbooks, Timers & Academy Operations',
+                'Playbooks, practice and teams in one place',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.inkMuted,
@@ -211,7 +147,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 'Devsynx sports technology',
                 style: TextStyle(
                   color: AppColors.inkMuted,
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0,
                 ),

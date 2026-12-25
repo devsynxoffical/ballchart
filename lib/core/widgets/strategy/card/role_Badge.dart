@@ -19,7 +19,7 @@ class RoleBadge extends StatelessWidget {
       child: Text(
         role,
         style: TextStyle(
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: FontWeight.w600,
           color: AppColors.yellow,
         ),

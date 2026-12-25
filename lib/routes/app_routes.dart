@@ -2,10 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:ballchart/features/AppNavigator/app_navigator.dart';
 import 'package:ballchart/features/auth/completeyourprofile/coach/view/profile_coach_screen.dart';
-import 'package:ballchart/features/auth/forgotpassword/view/enter_OTP_screen.dart';
-import 'package:ballchart/features/auth/forgotpassword/view/enter_email_screen.dart';
-import 'package:ballchart/features/auth/forgotpassword/view/enter_new_password_screen.dart';
-import 'package:ballchart/features/auth/forgotpassword/view/password_reset_success_screen.dart';
+import 'package:ballchart/features/auth/forgotpassword/view/forgot_password_screen.dart';
 import 'package:ballchart/features/auth/view/auth_screen.dart';
 import 'package:ballchart/features/auth/view/registration_success_screen.dart';
 import 'package:ballchart/features/court_timer/view/court_timer_screen.dart';
@@ -38,15 +35,9 @@ class AppRoutes {
         }
         return MaterialPageRoute(builder: (_) => AppNavigator(role: role));
       case '/forgotpassword_enter_email':
-        return MaterialPageRoute(builder: (_) => EnterEmailScreen(role: role));
-      case '/forgotpass_enter_otp':
-        return MaterialPageRoute(builder: (_) => EnterOtpScreen(role: role));
-      case '/forgotpass_enter_new_pass':
-        return MaterialPageRoute(builder: (_) => EnterNewPasswordScreen(role: role));
+        return MaterialPageRoute(builder: (_) => const ForgotPasswordScreen());
       case '/registration_success':
         return MaterialPageRoute(builder: (_) => RegistrationSuccessScreen(role: role));
-      case '/password_reset_success':
-        return MaterialPageRoute(builder: (_) => PasswordResetSuccessScreen(role: role));
       case '/profilecomplete_coach':
         return MaterialPageRoute(builder: (_) => CompleteProfileScreenCoach());
       case '/profilecomplete_player':

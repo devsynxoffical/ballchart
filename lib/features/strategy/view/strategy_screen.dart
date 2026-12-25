@@ -170,12 +170,7 @@ class _StrategyScreenState extends State<StrategyScreen> {
                         const SizedBox(height: 24),
                         ElevatedButton(
                           onPressed: () => _loadDataWithRetry(),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: primaryColor,
-                            foregroundColor: AppColors.onPrimary,
-                          ),
-                          child: const Text('Retry'),
-                        ),
+                          child: const Text('Retry'),),
                       ],
                     ),
                   ),

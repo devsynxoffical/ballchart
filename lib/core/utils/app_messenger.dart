@@ -303,18 +303,8 @@ class _AppMessageDialog extends StatelessWidget {
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppMessenger._primary,
-                        foregroundColor: AppColors.onPrimary,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      ),
                       child: const Text(
-                        'OK',
-                        style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0),
-                      ),
-                    ),
+                        'OK'),),
                   ),
                 ],
               ),

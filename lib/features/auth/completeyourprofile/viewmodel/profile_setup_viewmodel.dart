@@ -43,7 +43,7 @@ class ProfileSetupViewmodel extends ChangeNotifier {
 
   Future<void> completeCoachProfile(BuildContext context) async {
     if (experienceLevel == null || sports.isEmpty) {
-      _showError(context, 'Please fill in all required fields (Experience Level and at least one sport).');
+      _showError(context, 'Choose your experience level and at least one sport.');
       return;
     }
 
@@ -77,7 +77,12 @@ class ProfileSetupViewmodel extends ChangeNotifier {
   // --- Player Profile Data ---
   String? position;
   String? ageRange;
-  String? playerExperienceLevel;
+  String? _playerExperienceLevel;
+  String? get playerExperienceLevel => _playerExperienceLevel;
+  set playerExperienceLevel(String? value) {
+    _playerExperienceLevel = value;
+    notifyListeners();
+  }
   List<String> goals = [];
   final TextEditingController playerAdditionalGoalsController = TextEditingController();
 
@@ -92,7 +97,7 @@ class ProfileSetupViewmodel extends ChangeNotifier {
 
   Future<void> completePlayerProfile(BuildContext context) async {
     if (position == null || ageRange == null || playerExperienceLevel == null) {
-      _showError(context, 'Please fill in all required fields (Position, Age Range, and Experience Level).');
+      _showError(context, 'Choose your position, age range and experience level.');
       return;
     }
 
@@ -124,7 +129,7 @@ class ProfileSetupViewmodel extends ChangeNotifier {
     }
   }
 
-  void _showError(BuildContext context, String message, {String title = 'Error'}) {
+  void _showError(BuildContext context, String message, {String title = 'Not finished yet'}) {
     showDialog(
       context: context,
       builder: (context) => CustomDialog(

@@ -39,7 +39,7 @@ class _TabChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isActive ? AppColors.yellow : AppColors.fg(0.08),
+          color: isActive ? AppColors.primary : AppColors.fg(0.08),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Text(

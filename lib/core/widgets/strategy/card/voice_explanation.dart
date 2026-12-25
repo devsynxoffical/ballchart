@@ -21,7 +21,7 @@ class VoiceExplanation extends StatelessWidget {
         child: Row(
           children: [
             CircleAvatar(
-              backgroundColor: AppColors.yellow,
+              backgroundColor: AppColors.primary,
               child: Icon(Icons.play_arrow, color: AppColors.onPrimary),
             ),
             const SizedBox(width: 12),

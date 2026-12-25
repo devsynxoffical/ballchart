@@ -93,7 +93,7 @@ class WhisperTranscriptionService {
       sink = null;
 
       if (total > 0 && tempFile.lengthSync() < total) {
-        throw Exception('Model download was interrupted — please try again.');
+        throw Exception('Model download was interrupted. Please try again.');
       }
       await tempFile.rename(destination.path);
     } catch (_) {
@@ -123,7 +123,7 @@ class WhisperTranscriptionService {
       throw Exception('Recording file is missing or empty');
     }
     if (!await isModelReady()) {
-      throw Exception('Voice model is missing — tap the mic again to download it');
+      throw Exception('Voice model is missing. Tap the mic again to download it');
     }
 
     final modelPath = await _controller.getPath(_model);

@@ -24,7 +24,6 @@ class _ManagementScreenState extends State<ManagementScreen> {
         elevation: 0,
         title: Text(
           'Organization Management',
-          style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
         ),
       ),
       body: SingleChildScrollView(

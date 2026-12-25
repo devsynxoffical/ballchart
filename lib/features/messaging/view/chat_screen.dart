@@ -47,7 +47,7 @@ class ChatScreen extends StatefulWidget {
 
   static Color get primaryColor => AppColors.primary;
   static Color get bgColor => AppColors.bg;
-  static Color get bubbleOther => AppColors.surfaceAlt;
+  static Color get bubbleOther => AppColors.surface;
   static Color get bubbleMine => AppColors.surfaceRaised;
   static Color get outlineColor => AppColors.textMuted;
 
@@ -361,8 +361,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
     if (raw.contains('404') || raw.toLowerCase().contains('not found')) {
       return voice
-          ? "Couldn't send voice message. Upload isn't available yet — please try again later."
-          : "Couldn't send message. The server isn't ready yet — please try again later.";
+          ? "Couldn't send voice message. Upload isn't available yet. Please try again later."
+          : "Couldn't send message. The server isn't ready yet. Please try again later.";
     }
     if (raw.toLowerCase().contains('permission')) {
       return raw;
@@ -889,7 +889,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                                 height: MediaQuery.of(context).size.height * 0.42,
                                 child: Center(
                                   child: Text(
-                                    'Say hello — start the conversation.',
+                                    'Say hello. Start the conversation.',
                                     style: TextStyle(color: ChatScreen.outlineColor.withValues(alpha: 0.9)),
                                   ),
                                 ),
@@ -995,7 +995,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                                               _displayNameForSender(m.senderId, myId),
                                               style: TextStyle(
                                                 color: ChatScreen.primaryColor.withValues(alpha: 0.95),
-                                                fontSize: 11,
+                                                fontSize: 12,
                                                 fontWeight: FontWeight.w700,
                                               ),
                                             ),
@@ -1030,7 +1030,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                     Icon(Icons.mic_rounded, color: AppColors.danger, size: 20),
                     const SizedBox(width: 8),
                     Text(
-                      'Recording ${_recordingElapsedSec}s — tap mic to send',
+                      'Recording ${_recordingElapsedSec}s. Tap mic to send',
                       style: TextStyle(color: AppColors.textPrimary.withValues(alpha: 0.85), fontSize: 13),
                     ),
                   ],
@@ -1386,7 +1386,7 @@ class _MessageBubble extends StatelessWidget {
                                   formattedTime,
                                   style: TextStyle(
                                     color: AppColors.textPrimary.withValues(alpha: 0.45),
-                                    fontSize: 11,
+                                    fontSize: 12,
                                   ),
                                 ),
                               if (showReceipt && mine) ...[
@@ -1463,7 +1463,7 @@ class _MessageBubble extends StatelessWidget {
                                   formattedTime,
                                   style: TextStyle(
                                     color: AppColors.textPrimary.withValues(alpha: 0.45),
-                                    fontSize: 11,
+                                    fontSize: 12,
                                   ),
                                 ),
                               ),
@@ -1505,7 +1505,7 @@ class _MessageBubble extends StatelessWidget {
                                   formattedTime,
                                   style: TextStyle(
                                     color: AppColors.textPrimary.withValues(alpha: 0.45),
-                                    fontSize: 11,
+                                    fontSize: 12,
                                   ),
                                 ),
                               ),

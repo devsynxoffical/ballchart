@@ -85,14 +85,14 @@ class ProfileInfoSection extends StatelessWidget {
           children: items.map((item) => Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: AppColors.yellow.withOpacity(0.1),
-              border: Border.all(color: AppColors.yellow.withOpacity(0.3)),
+              color: AppColors.primary.withOpacity(0.1),
+              border: Border.all(color: AppColors.primary.withOpacity(0.3)),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Text(
               item,
               style: TextStyle(
-                color: AppColors.yellow,
+                color: AppColors.primary,
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
               ),

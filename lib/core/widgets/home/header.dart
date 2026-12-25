@@ -29,13 +29,13 @@ class Header extends StatelessWidget {
   Color _getRoleBadgeColor(String role) {
     switch (role) {
       case 'admin':
-        return AppColors.yellow;
+        return AppColors.primary;
       case 'head_coach':
-        return AppColors.yellow;
+        return AppColors.primary;
       case 'assistant_coach':
         return const Color(0xFF8B5CF6);
       case 'coach':
-        return AppColors.info;
+        return AppColors.primary;
       case 'player':
         return AppColors.success;
       default:
@@ -112,8 +112,8 @@ class Header extends StatelessWidget {
               ],
             ),
           ),
-          MessagesIconButton(iconColor: AppColors.yellow, iconSize: 24),
-          NotificationBellButton(iconColor: AppColors.yellow, iconSize: 24),
+          MessagesIconButton(iconColor: AppColors.primary, iconSize: 24),
+          NotificationBellButton(iconColor: AppColors.primary, iconSize: 24),
           const SizedBox(width: 4),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -127,7 +127,7 @@ class Header extends StatelessWidget {
                 roleLabel,
                 style: TextStyle(
                   color: badgeColor,
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0,
                 ),

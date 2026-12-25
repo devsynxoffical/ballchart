@@ -48,12 +48,7 @@ Future<void> showDeleteAccountDialog(BuildContext context) async {
                     controller: phraseCtrl,
                     style: TextStyle(color: AppColors.textPrimary),
                     decoration: InputDecoration(
-                      hintText: kDeleteAccountConfirmPhrase,
-                      hintStyle: TextStyle(color: AppColors.textPrimary.withValues(alpha: 0.25)),
-                      filled: true,
-                      fillColor: AppColors.bg,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
+                      hintText: kDeleteAccountConfirmPhrase,),
                     onChanged: (_) => setLocal(() {}),
                   ),
                 ],

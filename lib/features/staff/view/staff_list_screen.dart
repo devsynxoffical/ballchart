@@ -203,7 +203,7 @@ class _StaffListScreenState extends State<StaffListScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.w600)),
+        Text(label, style: TextStyle(color: outlineColor, fontSize: 12, fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
         TextField(
           controller: controller,
@@ -211,11 +211,6 @@ class _StaffListScreenState extends State<StaffListScreen> {
           style: TextStyle(color: AppColors.textPrimary, fontSize: 14),
           decoration: InputDecoration(
             hintText: isPassword ? '••••••••' : 'Not set',
-            hintStyle: TextStyle(color: outlineColor.withOpacity(0.5)),
-            filled: true,
-            fillColor: bgColor,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
             suffixIcon: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -230,8 +225,7 @@ class _StaffListScreenState extends State<StaffListScreen> {
                   ),
                 IconButton(onPressed: () => onSubmitted(controller.text), icon: Icon(Icons.check, color: primaryColor, size: 20)),
               ],
-            ),
-          ),
+            ),),
           onSubmitted: onSubmitted,
         ),
       ],

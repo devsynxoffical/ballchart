@@ -339,15 +339,7 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
                         icon: Icon(_shotRunning
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded),
-                        label: Text(_shotRunning ? 'Pause' : 'Start clock'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.onPrimary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                      ),
+                        label: Text(_shotRunning ? 'Pause' : 'Start clock'),),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -620,15 +612,7 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
                         icon: Icon(_drillRunning
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded),
-                        label: Text(_drillRunning ? 'Pause drill' : 'Start drill'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.onPrimary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                      ),
+                        label: Text(_drillRunning ? 'Pause drill' : 'Start drill'),),
                     ),
                   ),
                   const SizedBox(width: 10),

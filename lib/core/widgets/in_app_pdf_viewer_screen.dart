@@ -47,7 +47,7 @@ class _InAppPdfViewerScreenState extends State<InAppPdfViewerScreen> {
       appBar: AppBar(
         backgroundColor: _bg,
         foregroundColor: AppColors.textPrimary,
-        title: Text(widget.title, style: const TextStyle(fontSize: 16)),
+        title: Text(widget.title),
       ),
       body: FutureBuilder<Uint8List>(
         future: _bytesFuture,
@@ -82,6 +82,7 @@ class _InAppPdfViewerScreenState extends State<InAppPdfViewerScreen> {
           }
           final bytes = snap.data!;
           return PdfPreview(
+              scrollViewDecoration: BoxDecoration(color: AppColors.bg),
             build: (_) async => bytes,
             allowPrinting: true,
             allowSharing: true,

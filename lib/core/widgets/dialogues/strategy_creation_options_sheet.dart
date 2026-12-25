@@ -41,7 +41,7 @@ Future<StrategyCreationEntry?> showStrategyCreationOptionsSheet(
               ),
               const SizedBox(height: 16),
               Text(
-                'New strategy',
+                'New play',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.textPrimary,
@@ -51,7 +51,7 @@ Future<StrategyCreationEntry?> showStrategyCreationOptionsSheet(
               ),
               const SizedBox(height: 6),
               Text(
-                'Pick how you want to build this entry',
+                'How do you want to start?',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: outlineColor.withOpacity(0.95), fontSize: 12),
               ),
@@ -98,7 +98,7 @@ Future<StrategyCreationEntry?> showStrategyCreationOptionsSheet(
                                         e.subtitle,
                                         style: TextStyle(
                                           color: outlineColor.withOpacity(0.9),
-                                          fontSize: 11,
+                                          fontSize: 12,
                                           height: 1.25,
                                         ),
                                       ),

@@ -25,7 +25,7 @@ class CustomButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor ?? AppColors.yellow,
+          backgroundColor: backgroundColor ?? AppColors.primary,
           disabledBackgroundColor: AppColors.textMuted, // Optional: Style for disabled state
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
@@ -33,14 +33,7 @@ class CustomButton extends StatelessWidget {
           elevation: 0,
         ),
         child: Text(
-          text,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: textColor ?? AppColors.onPrimary,
-          ),
-        ),
-      ),
+          text),),
     );
   }
 }

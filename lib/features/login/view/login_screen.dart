@@ -66,24 +66,6 @@ class _LoginScreenState extends State<LoginScreen> {
                             letterSpacing: -0.5,
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            'Pro',
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                        ),
                       ],
                     ),
                     TextButton(
@@ -106,81 +88,31 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: 24),
 
-                // Carbon Pro Hero Banner
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(22),
-                  decoration: BoxDecoration(
-                    color: AppColors.carbon,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.cardShadow,
-                        blurRadius: 24,
-                        offset: const Offset(0, 12),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Text(
-                          'Coach · Player · Admin access',
-                          style: TextStyle(
-                            color: AppColors.primary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        'Sign in to your\nCourt Workspace',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 28,
-                          fontWeight: FontWeight.w700,
-                          height: 1.15,
-                          letterSpacing: -0.7,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Access playbooks, practice timers, team rosters, and athlete analytics.',
-                        style: TextStyle(
-                          color: AppColors.textPrimary.withValues(alpha: 0.72),
-                          fontSize: 13.5,
-                          height: 1.45,
-                        ),
-                      ),
-                    ],
+                Text(
+                  'Welcome back',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 32,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.8,
+                    height: 1.1,
                   ),
                 ),
-
-                const SizedBox(height: 22),
+                const SizedBox(height: 8),
+                Text(
+                  'Sign in with the email and password your academy gave you.',
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 15, height: 1.45),
+                ),
+                const SizedBox(height: 28),
 
                 // Elevated White Form Card
-                Container(
+                SizedBox(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(22),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.border),
-                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Email Address',
+                        'Email',
                         style: TextStyle(
                           color: AppColors.inkPrimary,
                           fontSize: 13,
@@ -213,7 +145,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   context, widget.role);
                             },
                             child: Text(
-                              'Forgot Password?',
+                              'Forgot password?',
                               style: TextStyle(
                                 color: AppColors.primary,
                                 fontSize: 12.5,
@@ -258,30 +190,22 @@ class _LoginScreenState extends State<LoginScreen> {
                                     preferredRole: widget.role,
                                   );
                                 },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: AppColors.onPrimary,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
                           child: authViewModel.isLoading
                               ? SizedBox(
                                   width: 22,
                                   height: 22,
                                   child: CircularProgressIndicator(
-                                    color: AppColors.textPrimary,
+                                    color: AppColors.onPrimary,
                                     strokeWidth: 2.5,
                                   ),
                                 )
                               : const Text(
-                                  'Sign In',
+                                  'Sign in',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
                                   ),
-                                ),
-                        ),
+                                ),),
                       ),
                     ],
                   ),
@@ -305,7 +229,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         children: [
                           TextSpan(
-                            text: 'Create Workspace',
+                            text: 'Create one',
                             style: TextStyle(
                               color: AppColors.primary,
                               fontWeight: FontWeight.w700,
@@ -340,7 +264,6 @@ class _LoginScreenState extends State<LoginScreen> {
       style: TextStyle(color: AppColors.inkPrimary, fontSize: 15),
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: TextStyle(color: AppColors.inkMuted),
         prefixIcon: Icon(icon, color: AppColors.inkMuted, size: 20),
         suffixIcon: isPassword
             ? IconButton(
@@ -357,24 +280,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   });
                 },
               )
-            : null,
-        filled: true,
-        fillColor: AppColors.canvas,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: AppColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: AppColors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: AppColors.primary, width: 1.6),
-        ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
-      ),
+            : null,),
     );
   }
 }

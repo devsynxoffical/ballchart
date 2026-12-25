@@ -117,7 +117,7 @@ class _NotificationPanelState extends State<NotificationPanel> {
                             '$_unreadCount new',
                             style: TextStyle(
                               color: AppColors.primary,
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -263,7 +263,7 @@ class _NotificationPanelState extends State<NotificationPanel> {
               _formatTimestamp(notification.timestamp),
               style: TextStyle(
                 color: AppColors.textMuted.withValues(alpha: 0.7),
-                fontSize: 11,
+                fontSize: 12,
               ),
             ),
           ],
@@ -286,7 +286,7 @@ class _NotificationPanelState extends State<NotificationPanel> {
   Color _getNotificationColor(String type) {
     switch (type) {
       case 'player_joined':
-        return AppColors.info;
+        return AppColors.primary;
       case 'coach_added':
         return AppColors.success;
       case 'team_created':
@@ -296,7 +296,7 @@ class _NotificationPanelState extends State<NotificationPanel> {
       case 'strategy_added':
         return Colors.purple;
       case 'message_received':
-        return AppColors.info;
+        return AppColors.primary;
       default:
         return AppColors.textMuted;
     }
