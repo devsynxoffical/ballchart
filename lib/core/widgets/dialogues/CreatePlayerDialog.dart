@@ -100,18 +100,17 @@ class _CreatePlayerDialogState extends State<CreatePlayerDialog> {
       );
 
       if (!mounted) return;
+      await _showCredentialsDialog(context, name, email, password);
+      if (!mounted) return;
       Navigator.pop(context);
 
       widget.onPlayerCreated?.call({
         'name': name,
         'email': email,
-        'tempPassword': password,
         'number': _numberController.text.trim(),
         'position': _selectedPosition,
         'profileImageUrl': profileImageUrl ?? '',
       });
-
-      _showCredentialsDialog(context, name, email, password);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -153,7 +152,7 @@ class _CreatePlayerDialogState extends State<CreatePlayerDialog> {
             ),
             const SizedBox(height: 20),
             Text(
-              'The player signs in with this email and password. You can copy both after saving.',
+              'The player signs in with this email and password. You see the password once after saving, then the player chooses their own.',
               style: TextStyle(color: AppColors.textMuted, fontSize: 14, height: 1.45),
             ),
             if (_errorMessage != null) ...[
@@ -308,8 +307,8 @@ class _CreatePlayerDialogState extends State<CreatePlayerDialog> {
     );
   }
 
-  void _showCredentialsDialog(BuildContext context, String name, String email, String password) {
-    showDialog(
+  Future<void> _showCredentialsDialog(BuildContext context, String name, String email, String password) {
+    return showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => Dialog(
@@ -330,7 +329,12 @@ class _CreatePlayerDialogState extends State<CreatePlayerDialog> {
               const SizedBox(height: 24),
               _credentialBox('Email', email),
               const SizedBox(height: 12),
-              _credentialBox('Temporary password', password),
+              _credentialBox('First password', password),
+              const SizedBox(height: 12),
+              Text(
+                'This password is shown only now. The player picks a new one at the first sign-in.',
+                style: TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.4),
+              ),
               const SizedBox(height: 24),
               Row(
                 children: [

@@ -4,6 +4,7 @@ import 'package:ballchart/features/AppNavigator/app_navigator.dart';
 import 'package:ballchart/features/auth/completeyourprofile/coach/view/profile_coach_screen.dart';
 import 'package:ballchart/features/auth/forgotpassword/view/forgot_password_screen.dart';
 import 'package:ballchart/features/auth/view/auth_screen.dart';
+import 'package:ballchart/features/auth/view/new_password_screen.dart';
 import 'package:ballchart/features/auth/view/registration_success_screen.dart';
 import 'package:ballchart/features/court_timer/view/court_timer_screen.dart';
 import 'package:ballchart/features/login/view/login_screen.dart';
@@ -36,6 +37,8 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => AppNavigator(role: role));
       case '/forgotpassword_enter_email':
         return MaterialPageRoute(builder: (_) => const ForgotPasswordScreen());
+      case '/new_password':
+        return MaterialPageRoute(builder: (_) => const NewPasswordScreen());
       case '/registration_success':
         return MaterialPageRoute(builder: (_) => RegistrationSuccessScreen(role: role));
       case '/profilecomplete_coach':

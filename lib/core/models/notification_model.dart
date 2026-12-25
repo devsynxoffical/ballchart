@@ -73,20 +73,3 @@ class NotificationModel {
     );
   }
 }
-
-/// Legacy mock list for tests / offline demos only — app UI loads from API.
-class NotificationService {
-  static List<NotificationModel> getMockNotifications() {
-    return [
-      NotificationModel(
-        id: '1',
-        title: 'New Player Joined',
-        message: 'John Smith has joined the U-14 team',
-        timestamp: DateTime.now().subtract(const Duration(hours: 2)),
-        type: 'player_joined',
-        relatedUserId: 'player_1',
-        relatedTeamId: 'team_1',
-      ),
-    ];
-  }
-}

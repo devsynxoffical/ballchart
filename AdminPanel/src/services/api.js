@@ -18,4 +18,17 @@ api.interceptors.request.use(
     (error) => Promise.reject(error)
 );
 
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        // The sign-in ended, for example after a password change.
+        if (error.response?.status === 401 && localStorage.getItem('adminToken')) {
+            localStorage.removeItem('adminToken');
+            localStorage.removeItem('adminUser');
+            window.location.reload();
+        }
+        return Promise.reject(error);
+    }
+);
+
 export default api;

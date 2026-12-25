@@ -68,14 +68,9 @@ class AuthRepository {
     throw lastInvalidError ?? Exception('Invalid credentials');
   }
 
-  Future<UserModel> signup(String username, String email, String password, String role, {String? academyName}) async {
-    String endpoint = '/auth/coach/signup';
-    if (role == 'player') {
-      endpoint = '/auth/player/signup';
-    } else if (role == 'admin') {
-      endpoint = '/auth/admin/signup';
-    }
-    final response = await _apiService.post(endpoint, {
+  /// Creates an academy. Coaches and players get their account from it.
+  Future<UserModel> signup(String username, String email, String password, {String? academyName}) async {
+    final response = await _apiService.post('/auth/admin/signup', {
       'username': username,
       'email': email,
       'password': password,
@@ -87,6 +82,22 @@ class AuthRepository {
       await _apiService.saveToken(user.token!);
     }
     return user;
+  }
+
+  Future<void> requestAdminResetCode(String email) async {
+    await _apiService.post('/auth/admin/forgot-password', {'email': email});
+  }
+
+  Future<void> resetAdminPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    await _apiService.post('/auth/admin/reset-password', {
+      'email': email,
+      'code': code,
+      'newPassword': newPassword,
+    });
   }
 
   Future<void> logout() async {

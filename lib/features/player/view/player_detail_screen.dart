@@ -14,6 +14,7 @@ import 'package:ballchart/core/models/battle_model.dart';
 import 'package:ballchart/core/repositories/profile_repository.dart';
 import 'package:ballchart/core/services/api_service.dart';
 import 'package:ballchart/core/legal/app_legal_urls.dart';
+import 'package:ballchart/core/widgets/change_password_dialog.dart';
 import 'package:ballchart/core/widgets/delete_account_dialog.dart';
 import 'package:ballchart/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:ballchart/features/management/viewmodel/academy_provider.dart';
@@ -38,7 +39,6 @@ class PlayerDetailScreen extends StatefulWidget {
 }
 
 class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
-  bool _isPasswordVisible = false;
 
   /// Live row from GET /auth/player/:id when admin/coach opens this screen.
   Map<String, dynamic>? _staffPlayerJson;
@@ -237,6 +237,11 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
               const SizedBox(height: 24),
               SettingsGroup(children: [
                 SettingsRow(
+                  icon: Icons.lock_outline_rounded,
+                  title: 'Change password',
+                  onTap: () => showChangePasswordDialog(context),
+                ),
+                SettingsRow(
                   icon: Icons.logout_rounded,
                   title: 'Log out',
                   onTap: () => context.read<AuthViewmodel>().logout(context),
@@ -288,15 +293,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                 (widget.player.email.isNotEmpty ? widget.player.email : fallbackPlayer?.email) ?? '',
               );
 
-        final passwordValue = isOwnProfile
-            ? (ownPlayerData['tempPassword'] ?? ownPlayerData['password'] ?? widget.player.tempPassword)?.toString()
-            : _staffStr(
-                'tempPassword',
-                (widget.player.tempPassword?.isNotEmpty == true ? widget.player.tempPassword : fallbackPlayer?.tempPassword) ?? '',
-              );
-
         final safeEmail = (emailValue == null || emailValue.trim().isEmpty) ? 'Not available' : emailValue;
-        final safePassword = (passwordValue == null || passwordValue.trim().isEmpty) ? 'Not available' : passwordValue;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,13 +310,6 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                 child: Column(
                   children: [
                     _credentialTile('Login email', safeEmail, Icons.mail_outline_rounded),
-                    Divider(height: 1, color: AppColors.textPrimary.withValues(alpha: 0.06)),
-                    _credentialTile(
-                      'Password',
-                      safePassword,
-                      Icons.lock_outline_rounded,
-                      isPassword: true,
-                    ),
                     if (!isOwnProfile && provider.hasPermission('updatePlayer')) ...[
                       Divider(height: 1, color: AppColors.textPrimary.withValues(alpha: 0.06)),
                       SizedBox(
@@ -346,19 +336,18 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
       builder: (_) => _SetPasswordDialog(playerId: widget.player.id),
     );
     if (saved == null || !mounted) return;
-    setState(() {
-      widget.player.tempPassword = saved;
-      _staffPlayerJson = {...?_staffPlayerJson, 'tempPassword': saved};
-      _isPasswordVisible = true;
-    });
     AppMessenger.show(
       this.context,
-      message: 'New password saved. Share it with the player.',
+      title: 'New password saved',
+      message: '$saved\n\nGive it to the player. It is shown only now, and they choose their own at the next sign-in.',
       kind: AppMessageKind.success,
+      barrierDismissible: false,
+      actionLabel: 'Copy',
+      onAction: () => Clipboard.setData(ClipboardData(text: saved)),
     );
   }
 
-  Widget _credentialTile(String label, String value, IconData icon, {bool isPassword = false}) {
+  Widget _credentialTile(String label, String value, IconData icon) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
@@ -389,7 +378,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  isPassword && !_isPasswordVisible ? '••••••••' : value,
+                  value,
                   style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 14,
@@ -402,12 +391,6 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
               ],
             ),
           ),
-          if (isPassword)
-            IconButton(
-              visualDensity: VisualDensity.compact,
-              icon: Icon(_isPasswordVisible ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: outline, size: 18),
-              onPressed: () => setState(() => _isPasswordVisible = !_isPasswordVisible),
-            ),
           IconButton(
             visualDensity: VisualDensity.compact,
             icon: Icon(Icons.copy_rounded, color: outline, size: 18),
@@ -1498,7 +1481,6 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
     final scoutingNotesController = TextEditingController(text: playerData['scoutingNotes']?.toString() ?? widget.player.scoutingNotes);
     final profileImageController = TextEditingController(text: playerData['profileImageUrl']?.toString() ?? widget.player.profileImageUrl ?? '');
     final emailController = TextEditingController(text: playerData['email']?.toString() ?? widget.player.email);
-    final passwordController = TextEditingController();
 
     showDialog(
       context: context,
@@ -1579,14 +1561,6 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                 style: TextStyle(color: AppColors.textPrimary),
                 keyboardType: TextInputType.emailAddress,
               ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: passwordController,
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: 'New Password (optional)',),
-                style: TextStyle(color: AppColors.textPrimary),
-              ),
             ],
           ),
         ),
@@ -1616,7 +1590,6 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   'scoutingNotes': scoutingNotesController.text,
                   'profileImageUrl': profileImageController.text.trim().isEmpty ? null : profileImageController.text.trim(),
                   'email': emailController.text.trim(),
-                  if (passwordController.text.trim().isNotEmpty) 'password': passwordController.text.trim(),
                 };
                 await profileRepository.completeProfile(payload);
 
@@ -1712,7 +1685,7 @@ class _SetPasswordDialogState extends State<_SetPasswordDialog> {
         enableSuggestions: false,
         decoration: InputDecoration(
           labelText: 'New password',
-          helperText: 'The player signs in with this from now on.',
+          helperText: 'The player signs in with this once, then chooses their own.',
           helperMaxLines: 2,
           errorText: _error,
           errorMaxLines: 3,

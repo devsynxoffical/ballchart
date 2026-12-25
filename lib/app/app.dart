@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 import 'package:ballchart/app/theme.dart';
 import 'package:ballchart/app/theme_controller.dart';
 import 'package:ballchart/core/constants/colors.dart';
+import 'package:ballchart/core/services/api_service.dart';
+import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:ballchart/features/auth/viewmodel/auth_viewmodel.dart';
 import 'package:ballchart/features/splash/view/splash_screen.dart';
 
 import '../routes/app_routes.dart';
@@ -16,6 +19,30 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  bool _endingSession = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ApiService.onSessionEnded = _onSessionEnded;
+  }
+
+  Future<void> _onSessionEnded() async {
+    final context = _navigatorKey.currentContext;
+    if (_endingSession || context == null) return;
+    _endingSession = true;
+    await context.read<AuthViewmodel>().logout(context);
+    _endingSession = false;
+    final login = _navigatorKey.currentContext;
+    if (login == null || !login.mounted) return;
+    AppMessenger.show(
+      login,
+      title: 'Signed out',
+      message: 'Your password was changed or your access ended. Please sign in again.',
+    );
+  }
+
   ThemeController? _controller;
   bool? _lastDark;
 
@@ -70,6 +97,7 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp(
       title: 'BallChart Pro',
       debugShowCheckedModeBanner: false,
+      navigatorKey: _navigatorKey,
       theme: AppTheme.of(palette),
       themeAnimationDuration: Duration.zero,
       // Use `home` (not initialRoute '/splash') so Flutter does not also

@@ -5,14 +5,30 @@ import 'package:provider/provider.dart';
 
 import '../repositories/profile_repository.dart';
 import '../../features/auth/viewmodel/auth_viewmodel.dart';
+import '../../features/profile/viewmodel/profile_viewmodel.dart';
 
 const String kDeleteAccountConfirmPhrase = 'Delete my account';
+
+String _whatIsDeleted(String role) {
+  if (role == 'admin') {
+    return 'This deletes your whole academy for good: your account, every coach and player account, '
+        'all teams, games, plays, trainings, ratings, reports, chats, photos and files. '
+        'Nobody in your academy can sign in after this.';
+  }
+  if (role == 'player') {
+    return 'This deletes your account for good: your profile, photos, measurements, stats, ratings, '
+        'trainings, reports and every chat message you sent. One-to-one chats are removed for both sides.';
+  }
+  return 'This deletes your account for good: your profile, photo and every chat message you sent. '
+      'One-to-one chats are removed for both sides. Games, plays and player ratings you made stay with the academy.';
+}
 
 /// Google Play–style account deletion: user must type the confirmation phrase.
 Future<void> showDeleteAccountDialog(BuildContext context) async {
   final phraseCtrl = TextEditingController();
   final profileRepo = ProfileRepository();
   final hostContext = context;
+  final role = context.read<ProfileViewmodel>().user?.role ?? '';
 
   await showDialog<void>(
     context: hostContext,
@@ -30,7 +46,7 @@ Future<void> showDeleteAccountDialog(BuildContext context) async {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'This permanently deletes your BallChart account and related data you are allowed to remove from this app. For academy admins, teams and roster data under your academy may also be removed.',
+                    _whatIsDeleted(role),
                     style: TextStyle(color: AppColors.textSecondary, height: 1.4, fontSize: 13),
                   ),
                   const SizedBox(height: 16),

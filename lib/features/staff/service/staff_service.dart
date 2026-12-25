@@ -55,7 +55,7 @@ class StaffService {
         'email': email,
         'password': password,
         if (teamId != null && teamId.isNotEmpty) 'teamId': teamId,
-        'number': number,
+        if (number != null && number.isNotEmpty) 'jerseyNumber': number,
         'position': position,
         if (ageRange != null && ageRange.isNotEmpty) 'ageRange': ageRange,
         'height': height,

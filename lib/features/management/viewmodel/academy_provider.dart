@@ -47,8 +47,6 @@ class AcademyProvider extends ChangeNotifier {
   String get adminEmail => _currentUser?.email ?? _adminEmail;
   set adminEmail(String value) => _adminEmail = value;
   
-  String _adminPassword = '';
-  set adminPassword(String value) => _adminPassword = value;
 
   Academy academy = Academy(
     id: 'a1',
@@ -113,9 +111,7 @@ class AcademyProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      print('Loading admin overview with token: ${token.substring(0, 10)}...');
       final response = await _apiService.get('/auth/admin/overview');
-      print('Admin overview response received: ${response.runtimeType}');
       
       // Clear existing data and load from backend
       academy.teams.clear();
@@ -126,8 +122,6 @@ class AcademyProvider extends ChangeNotifier {
       final staffRaw = response['staff'] as List? ?? [];
       final teamsRaw = response['teams'] as List? ?? [];
       final battlesRaw = response['battles'] as List? ?? [];
-
-      print('Processing ${staffRaw.length} staff, ${teamsRaw.length} teams, ${battlesRaw.length} battles');
 
       final mappedStaff = staffRaw.map((e) => _mapStaff(e)).toList();
       final mappedTeams = teamsRaw.map((e) => _mapTeam(e)).toList();
@@ -150,11 +144,9 @@ class AcademyProvider extends ChangeNotifier {
       
       _isLoading = false;
       notifyListeners();
-      print('Admin overview loaded successfully');
     } catch (e) {
       _isLoading = false;
       String errorMessage = e.toString();
-      print('Error loading admin overview: $errorMessage');
       
       // Handle specific error cases
       if (errorMessage.contains('401') || errorMessage.contains('Unauthorized')) {
@@ -377,7 +369,7 @@ class AcademyProvider extends ChangeNotifier {
     }
   }
 
-  /// Live player row for admin/coach profile screens (biometrics, averages, temp password).
+  /// Live player row for admin/coach profile screens (biometrics, averages).
   Future<Map<String, dynamic>?> fetchPlayerForStaff(String playerId) async {
     if (playerId.isEmpty) return null;
     try {
@@ -417,11 +409,16 @@ class AcademyProvider extends ChangeNotifier {
     );
   }
 
+  static String _textOr(dynamic value, String fallback) {
+    final text = value?.toString().trim() ?? '';
+    return text.isEmpty ? fallback : text;
+  }
+
   Player _mapPlayer(Map<String, dynamic> data) {
     final ageText = (data['ageRange'] ?? '16').toString();
     final age = int.tryParse(RegExp(r'\d+').firstMatch(ageText)?.group(0) ?? '16') ?? 16;
     final stats = data['stats'] as Map<String, dynamic>? ?? {};
-    final averages = data['averages'] as Map<String, dynamic>? ?? {};
+    final averages = data['averages'] as Map<String, dynamic>? ?? stats;
     final rawPic = (data['profileImageUrl'] ?? data['profilePic'])?.toString().trim();
     String? profileImageUrl;
     if (rawPic != null && rawPic.isNotEmpty) {
@@ -433,18 +430,17 @@ class AcademyProvider extends ChangeNotifier {
       id: (data['_id'] ?? data['id'] ?? '').toString(),
       name: (data['username'] ?? data['name'] ?? '').toString(),
       email: (data['email'] ?? data['loginEmail'] ?? data['user']?['email'] ?? '').toString(),
-      tempPassword: data['tempPassword']?.toString() ?? data['password']?.toString(),
       position: (data['position'] ?? 'Guard').toString(),
       age: age,
       matchesPlayed: stats['matchesPlayed'] ?? 0,
       wins: stats['wins'] ?? 0,
       points: stats['points'] ?? 0,
-      height: (data['height'] ?? 'N/A').toString(),
-      weight: (data['weight'] ?? 'N/A').toString(),
-      wingspan: (data['wingspan'] ?? 'N/A').toString(),
-      jerseyNumber: (data['jerseyNumber'] ?? 'N/A').toString(),
+      height: _textOr(data['height'], 'N/A'),
+      weight: _textOr(data['weight'], 'N/A'),
+      wingspan: _textOr(data['wingspan'], 'N/A'),
+      jerseyNumber: _textOr(data['jerseyNumber'], 'N/A'),
       scoutingNotes: (data['scoutingNotes'] ?? '').toString(),
-      classYear: (data['classYear'] ?? 'N/A').toString(),
+      classYear: _textOr(data['classYear'], 'N/A'),
       isEliteProspect: data['isEliteProspect'] ?? false,
       ppg: (averages['ppg'] ?? 0.0).toDouble(),
       apg: (averages['apg'] ?? 0.0).toDouble(),
@@ -484,7 +480,7 @@ class AcademyProvider extends ChangeNotifier {
       id: (json['_id'] ?? json['id'] ?? 's1').toString(),
       name: (json['username'] ?? json['name'] ?? 'Unnamed Staff').toString(),
       email: (json['email'] ?? '').toString(),
-      password: (json['password'] ?? '').toString(),
+      password: '',
       role: (json['role'] ?? 'coach').toString(),
       customRoleName: json['customRoleName']?.toString(),
       profilePic: profilePic,
@@ -536,7 +532,7 @@ class AcademyProvider extends ChangeNotifier {
   }
 
   UserModel? get currentStaff {
-    if (_currentUser == null || !['coach', 'assistant_coach', 'head_coach'].contains(_currentUser!.role)) {
+    if (_currentUser == null || !['coach', 'assistant_coach', 'head_coach', 'custom'].contains(_currentUser!.role)) {
       return null;
     }
     return _currentUser;
@@ -778,7 +774,6 @@ class AcademyProvider extends ChangeNotifier {
         // responses from dropping createBattle/createStrategy and flipping toggles off.
         map['permissions'] = updatedStaff.permissions.toMap();
         merged = _mapStaff(map);
-        merged.password = updatedStaff.password;
         merged.permissions = updatedStaff.permissions;
       }
       
@@ -797,7 +792,6 @@ class AcademyProvider extends ChangeNotifier {
       
     } catch (e) {
       String errorMessage = e.toString();
-      print('Error updating staff: $errorMessage');
       
       // Handle specific error cases
       if (errorMessage.contains('401') || errorMessage.contains('Unauthorized')) {
@@ -864,7 +858,6 @@ class AcademyProvider extends ChangeNotifier {
     String? logoUrl,
     required String ownerName,
     required String ownerEmail,
-    String? newPassword,
     bool showSuccessMessage = true,
   }) async {
     try {
@@ -875,7 +868,6 @@ class AcademyProvider extends ChangeNotifier {
         'logoUrl': logoUrl,
         'ownerName': ownerName,
         'ownerEmail': ownerEmail,
-        if (newPassword != null && newPassword.isNotEmpty) 'newPassword': newPassword,
       });
 
       updateAcademyProfile(
@@ -883,7 +875,6 @@ class AcademyProvider extends ChangeNotifier {
         logoUrl: response['logoUrl']?.toString(),
         ownerName: (response['username'] ?? ownerName).toString(),
         ownerEmail: (response['email'] ?? ownerEmail).toString(),
-        newPassword: newPassword,
       );
       
       if (showSuccessMessage) {
@@ -1000,7 +991,6 @@ class AcademyProvider extends ChangeNotifier {
         id: (response['_id'] ?? nextId('p')).toString(),
         name: (response['username'] ?? player.name).toString(),
         email: (response['email'] ?? email).toString(),
-        tempPassword: (response['tempPassword'] ?? password).toString(),
         position: (response['position'] ?? player.position).toString(),
         age: player.age,
       ),
@@ -1043,7 +1033,7 @@ class AcademyProvider extends ChangeNotifier {
           id: (response['_id'] ?? nextId('s')).toString(),
           name: (response['username'] ?? staff.name).toString(),
           email: (response['email'] ?? staff.email).toString(),
-          password: staff.password,
+          password: '',
           role: (response['role'] ?? staff.role).toString(),
           customRoleName: response['customRoleName']?.toString() ?? staff.customRoleName,
           assignedTeamIds: (response['assignedTeamIds'] as List<dynamic>? ??
@@ -1086,13 +1076,11 @@ class AcademyProvider extends ChangeNotifier {
     String? logoUrl,
     required String ownerName,
     required String ownerEmail,
-    String? newPassword,
   }) {
     academy.name = academyName;
     academy.logoUrl = logoUrl;
     adminName = ownerName;
     adminEmail = ownerEmail;
-    if (newPassword != null && newPassword.isNotEmpty) adminPassword = newPassword;
     notifyListeners();
   }
 

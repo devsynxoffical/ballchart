@@ -176,11 +176,15 @@ class _StaffListScreenState extends State<StaffListScreen> {
             await provider.updateStaffInBackend(_selectedStaff!);
           }),
           const SizedBox(height: 12),
-          _detailField('Password', _selectedStaff!.password, (val) async {
-             if (val.isEmpty) return;
-             _selectedStaff!.password = val;
-             await provider.updateStaffInBackend(_selectedStaff!);
-             if (mounted) AppMessenger.showSnackBar(context, const SnackBar(content: Text('Password updated')));
+          _detailField('Set a new password', '', (val) async {
+             if (val.trim().isEmpty) return;
+             _selectedStaff!.password = val.trim();
+             try {
+               await provider.updateStaffInBackend(_selectedStaff!);
+             } finally {
+               _selectedStaff!.password = '';
+             }
+             if (mounted) AppMessenger.showSnackBar(context, const SnackBar(content: Text('Password updated. They choose their own at the next sign-in.')));
           }, isPassword: true),
           const SizedBox(height: 12),
           _detailField('Full name', _selectedStaff!.name, (val) async {

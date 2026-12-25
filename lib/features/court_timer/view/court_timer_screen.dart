@@ -2,7 +2,9 @@ import 'package:ballchart/core/widgets/app_ui.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:ballchart/core/constants/colors.dart';
+import 'package:ballchart/features/court_timer/court_clocks.dart';
 
 /// BallChart Pro — Court Clock, Shot-Clock & Practice Drill Interval Studio
 class CourtTimerScreen extends StatefulWidget {
@@ -16,10 +18,13 @@ class CourtTimerScreen extends StatefulWidget {
 class _CourtTimerScreenState extends State<CourtTimerScreen> {
   int _mode = 0; // 0 = Shot Clock & Scoreboard, 1 = Drill Interval Timer
 
-  // Shot clock state (tenths of a second for crisp display)
-  int _shotClockTenths = 240; // 24.0s
-  bool _shotRunning = false;
-  Timer? _shotTimer;
+  Timer? _ticker;
+  bool _awake = false;
+  String _shown = '';
+
+  final _shot = CountdownClock(const Duration(seconds: 24));
+  int get _shotClockTenths => (_shot.left.inMilliseconds / 100).ceil();
+  bool get _shotRunning => _shot.running;
 
   // Scrimmage scoreboard state
   int _homeScore = 0;
@@ -28,11 +33,12 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
 
   // Drill interval timer state
   int _selectedPresetIndex = 0;
-  bool _drillRunning = false;
-  bool _isRestPhase = false;
-  int _currentRound = 1;
-  int _drillSecondsLeft = 45;
-  Timer? _drillTimer;
+  late DrillClock _drill;
+  (int, bool) _drillPhase = (1, false);
+  bool get _drillRunning => _drill.running;
+  bool get _isRestPhase => _drill.resting;
+  int get _currentRound => _drill.round;
+  int get _drillSecondsLeft => (_drill.left.inMilliseconds / 1000).ceil();
 
   static const List<_DrillPreset> _presets = [
     _DrillPreset(
@@ -66,107 +72,101 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _drill = _newDrill(0);
+  }
+
+  @override
   void dispose() {
-    _shotTimer?.cancel();
-    _drillTimer?.cancel();
+    _ticker?.cancel();
+    if (_awake) WakelockPlus.disable().catchError((_) {});
     super.dispose();
   }
+
+  // ---- Ticking ----
+
+  /// Redraws while a clock runs and keeps the screen on for that time.
+  void _syncTicker() {
+    final active = _shot.running || _drill.running;
+    if (active) {
+      _ticker ??= Timer.periodic(const Duration(milliseconds: 50), (_) => _onTick());
+    } else {
+      _ticker?.cancel();
+      _ticker = null;
+    }
+    if (active == _awake) return;
+    _awake = active;
+    WakelockPlus.toggle(enable: active).catchError((_) {});
+  }
+
+  void _onTick() {
+    if (_shot.running && _shot.left == Duration.zero) {
+      _shot.pause();
+      HapticFeedback.heavyImpact();
+    }
+    if (_drill.running) {
+      final phase = (_drill.round, _drill.resting);
+      if (_drill.finished) {
+        _drill.pause();
+        HapticFeedback.heavyImpact();
+      } else if (phase != _drillPhase) {
+        HapticFeedback.mediumImpact();
+      }
+      _drillPhase = phase;
+    }
+    _syncTicker();
+    if (_shown != _face) setState(() => _shown = _face);
+  }
+
+  String get _face =>
+      '$_shotClockTenths $_shotRunning $_drillSecondsLeft $_isRestPhase $_currentRound $_drillRunning';
 
   // ---- Shot Clock Controls ----
   void _toggleShotClock() {
     HapticFeedback.lightImpact();
-    if (_shotRunning) {
-      _shotTimer?.cancel();
-      setState(() => _shotRunning = false);
-      return;
-    }
-    if (_shotClockTenths <= 0) {
-      _shotClockTenths = 240;
-    }
-    setState(() => _shotRunning = true);
-    _shotTimer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
-      if (!mounted) {
-        timer.cancel();
-        return;
-      }
-      if (_shotClockTenths <= 1) {
-        timer.cancel();
-        HapticFeedback.heavyImpact();
-        setState(() {
-          _shotClockTenths = 0;
-          _shotRunning = false;
-        });
+    setState(() {
+      if (_shot.running) {
+        _shot.pause();
       } else {
-        setState(() => _shotClockTenths--);
+        if (_shot.left == Duration.zero) _shot.reset(const Duration(seconds: 24));
+        _shot.start();
       }
     });
+    _syncTicker();
   }
 
   void _resetShotClock(int seconds) {
     HapticFeedback.selectionClick();
-    _shotTimer?.cancel();
-    setState(() {
-      _shotRunning = false;
-      _shotClockTenths = seconds * 10;
-    });
+    setState(() => _shot.reset(Duration(seconds: seconds)));
+    _syncTicker();
   }
 
   // ---- Drill Interval Controls ----
+  static DrillClock _newDrill(int idx) {
+    final preset = _presets[idx];
+    return DrillClock(
+      work: Duration(seconds: preset.workSeconds),
+      rest: Duration(seconds: preset.restSeconds),
+      rounds: preset.rounds,
+    );
+  }
+
   void _selectPreset(int idx) {
     HapticFeedback.selectionClick();
-    _drillTimer?.cancel();
-    final preset = _presets[idx];
     setState(() {
       _selectedPresetIndex = idx;
-      _drillRunning = false;
-      _isRestPhase = false;
-      _currentRound = 1;
-      _drillSecondsLeft = preset.workSeconds;
+      _drill = _newDrill(idx);
+      _drillPhase = (1, false);
     });
+    _syncTicker();
   }
 
   void _toggleDrillTimer() {
     HapticFeedback.lightImpact();
-    if (_drillRunning) {
-      _drillTimer?.cancel();
-      setState(() => _drillRunning = false);
-      return;
-    }
-    if (_drillSecondsLeft == 0) _selectPreset(_selectedPresetIndex);
-    setState(() => _drillRunning = true);
-    _drillTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!mounted) {
-        timer.cancel();
-        return;
-      }
-      final preset = _presets[_selectedPresetIndex];
-      if (_drillSecondsLeft > 1) {
-        setState(() => _drillSecondsLeft--);
-      } else {
-        HapticFeedback.mediumImpact();
-        if (!_isRestPhase) {
-          if (_currentRound >= preset.rounds) {
-            timer.cancel();
-            HapticFeedback.heavyImpact();
-            setState(() {
-              _drillSecondsLeft = 0;
-              _drillRunning = false;
-            });
-          } else {
-            setState(() {
-              _isRestPhase = true;
-              _drillSecondsLeft = preset.restSeconds;
-            });
-          }
-        } else {
-          setState(() {
-            _isRestPhase = false;
-            _currentRound++;
-            _drillSecondsLeft = preset.workSeconds;
-          });
-        }
-      }
-    });
+    if (_drill.finished) _selectPreset(_selectedPresetIndex);
+    setState(() => _drill.running ? _drill.pause() : _drill.start());
+    _syncTicker();
   }
 
   String _formatShotClock() {

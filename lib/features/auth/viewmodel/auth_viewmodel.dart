@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/models/user_model.dart';
 import '../../../core/utils/user_friendly_errors.dart';
 import '../../../core/widgets/custom_dialog.dart';
 import '../../../core/repositories/auth_repository.dart';
@@ -45,6 +46,7 @@ class AuthViewmodel extends ChangeNotifier {
         password,
         preferredRole: preferredRole,
       );
+      if (!context.mounted) return;
       Provider.of<ProfileViewmodel>(context, listen: false).setUser(user);
       Provider.of<AcademyProvider>(context, listen: false).setCurrentUser(user);
       _setLoading(false);
@@ -60,16 +62,8 @@ class AuthViewmodel extends ChangeNotifier {
             ownerEmail: user.email,
           );
         }
-        Navigator.pushNamedAndRemoveUntil(context, RouteNames.academyDashboard, (route) => false);
-      } else if (user.profileCompleted) {
-        Navigator.pushNamedAndRemoveUntil(context, RouteNames.mainApp, (route) => false, arguments: user.role);
-      } else {
-        if (user.role == 'coach' || user.role == 'head_coach' || user.role == 'assistant_coach') {
-          Navigator.pushNamedAndRemoveUntil(context, RouteNames.profilecomplete_coach, (route) => false);
-        } else {
-          Navigator.pushNamedAndRemoveUntil(context, RouteNames.profilecomplete_player, (route) => false);
-        }
       }
+      openHome(context, user);
     } catch (e) {
       _setLoading(false);
       final copy = resolveAuthDialogCopy(e, isSignup: false);
@@ -87,40 +81,35 @@ class AuthViewmodel extends ChangeNotifier {
     }
   }
 
-  Future<void> signup(BuildContext context, String username, String email, String password, String role, {String? academyName}) async {
+  /// Opens the first screen this account should see.
+  static void openHome(BuildContext context, UserModel user) {
+    final String route;
+    if (user.mustChangePassword) {
+      route = RouteNames.newPassword;
+    } else if (user.role == 'admin') {
+      route = RouteNames.academyDashboard;
+    } else if (user.profileCompleted) {
+      route = RouteNames.mainApp;
+    } else {
+      route = user.role == 'player' ? RouteNames.profilecomplete_player : RouteNames.profilecomplete_coach;
+    }
+    Navigator.pushNamedAndRemoveUntil(context, route, (_) => false, arguments: user.role);
+  }
+
+  Future<void> signup(BuildContext context, String username, String email, String password, {String? academyName}) async {
     _setLoading(true);
     _errorMessage = null;
 
     try {
-      await _authRepository.signup(username, email, password, role, academyName: academyName);
+      await _authRepository.signup(username, email, password, academyName: academyName);
       _setLoading(false);
-
-      final bool isAcademySignup = role == 'admin';
-      if (isAcademySignup) {
-        Navigator.pushNamedAndRemoveUntil(
-          context,
-          RouteNames.registration_success,
-          (route) => false,
-          arguments: 'admin',
-        );
-      } else {
-        showDialog(
-          context: context,
-          builder: (context) => CustomDialog(
-            title: 'Success!',
-            message: 'Account created successfully. Please log in.',
-            isSuccess: true,
-            onOk: () {
-              if (role == 'coach' || role == 'head_coach') {
-                Navigator.pushNamedAndRemoveUntil(context, RouteNames.profilecomplete_coach, (route) => false);
-              } else {
-                Navigator.pushNamedAndRemoveUntil(context, RouteNames.profilecomplete_player, (route) => false);
-              }
-            },
-          ),
-        );
-      }
-
+      if (!context.mounted) return;
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        RouteNames.registration_success,
+        (route) => false,
+        arguments: 'admin',
+      );
     } catch (e) {
       _setLoading(false);
       final copy = resolveAuthDialogCopy(e, isSignup: true);

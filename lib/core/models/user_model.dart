@@ -7,6 +7,8 @@ class UserModel {
   final Map<String, dynamic> stats;
   final int rank;
   final bool profileCompleted;
+  /// The password was set by somebody else and has to be replaced first.
+  final bool mustChangePassword;
   final String? academyId;
   final String? parentId; // createdBy
   final String? managedBy;
@@ -41,6 +43,7 @@ class UserModel {
     this.stats = const {'matchesPlayed': 0, 'wins': 0, 'points': 0},
     this.rank = 0,
     this.profileCompleted = false,
+    this.mustChangePassword = false,
     this.experienceLevel,
     this.sports,
     this.achievements,
@@ -88,6 +91,7 @@ class UserModel {
       stats: json['stats'] ?? {'matchesPlayed': 0, 'wins': 0, 'points': 0},
       rank: json['rank'] ?? 0,
       profileCompleted: json['profileCompleted'] ?? false,
+      mustChangePassword: json['mustChangePassword'] == true,
       experienceLevel: json['experienceLevel'],
       sports: json['sports'] != null ? List<String>.from(json['sports']) : null,
       achievements: json['achievements'] != null ? List<String>.from(json['achievements']) : null,
@@ -145,6 +149,7 @@ class UserModel {
     Map<String, dynamic>? stats,
     int? rank,
     bool? profileCompleted,
+    bool? mustChangePassword,
     String? academyId,
     String? parentId,
     String? managedBy,
@@ -173,6 +178,7 @@ class UserModel {
       stats: stats ?? this.stats,
       rank: rank ?? this.rank,
       profileCompleted: profileCompleted ?? this.profileCompleted,
+      mustChangePassword: mustChangePassword ?? this.mustChangePassword,
       academyId: academyId ?? this.academyId,
       parentId: parentId ?? this.parentId,
       managedBy: managedBy ?? this.managedBy,

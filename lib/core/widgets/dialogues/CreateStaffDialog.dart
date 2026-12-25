@@ -258,7 +258,7 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
           const SizedBox(height: 20),
           _buildCredentialCard(),
           const SizedBox(height: 20),
-          Text('Share these details with them. They can sign in right away.', textAlign: TextAlign.center, style: TextStyle(color: outline, fontSize: 12)),
+          Text('Share these details now, the password is not shown again. They choose their own at the first sign-in.', textAlign: TextAlign.center, style: TextStyle(color: outline, fontSize: 12)),
           const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
@@ -285,7 +285,7 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
         children: [
           _buildHandoverRow('Login email', _emailController.text),
           Divider(color: AppColors.fg(0.08), height: 32),
-          _buildHandoverRow('Password', _passwordController.text),
+          _buildHandoverRow('First password', _passwordController.text),
           const SizedBox(height: 24),
           GestureDetector(
             onTap: () {

@@ -11,6 +11,11 @@ abstract final class AppLegalUrls {
   static Future<void> openPrivacy(BuildContext context) => _open(context, privacyPolicy);
   static Future<void> openTerms(BuildContext context) => _open(context, termsOfService);
 
+  /// Until a support mailbox is confirmed, help runs through the website.
+  static Uri get support => Uri.parse('https://ballchart.com');
+
+  static Future<void> contactSupport(BuildContext context) => _open(context, support);
+
   static Future<void> _open(BuildContext context, Uri uri) async {
     try {
       final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -52,6 +57,11 @@ abstract final class AppLegalUrls {
         TextButton(
           onPressed: () => openTerms(context),
           child: Text('Terms of Service', style: style),
+        ),
+        Text('|', style: TextStyle(color: AppColors.textPrimary.withValues(alpha: 0.25), fontSize: 12)),
+        TextButton(
+          onPressed: () => contactSupport(context),
+          child: Text('Support', style: style),
         ),
       ],
     );

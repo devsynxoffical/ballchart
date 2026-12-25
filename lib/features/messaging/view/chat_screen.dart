@@ -15,6 +15,7 @@ import 'package:ballchart/core/services/voice_note_service.dart';
 import 'package:ballchart/core/utils/mic_permission.dart';
 import 'package:ballchart/core/widgets/messaging/voice_note_bubble.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:ballchart/features/messaging/widgets/chat_safety.dart';
 import 'package:ballchart/features/messaging/widgets/chat_participant_profile_sheet.dart';
 import 'package:ballchart/features/messaging/widgets/messaging_avatar.dart';
 import 'package:ballchart/features/player/view/player_detail_screen.dart';
@@ -77,6 +78,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   DateTime? _peerLastReadAt;
   bool _syncing = true;
   String? _loadError;
+  bool _hasMore = false;
+  bool _loadingOlder = false;
+  bool _blockedByMe = false;
   bool _sending = false;
   bool _recordingVoice = false;
   int _recordingElapsedSec = 0;
@@ -120,6 +124,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     s.off('TYPING', _onTypingSocket);
     s.off('USER_ONLINE', _onUserOnlineSocket);
     s.off('USER_OFFLINE', _onUserOfflineSocket);
+    s.off('MESSAGE_REMOVED', _onMessageRemovedSocket);
+    s.on('MESSAGE_REMOVED', _onMessageRemovedSocket);
     s.on('MESSAGE_NEW', _onMessageNewSocket);
     s.on('message:new', _onMessageNewSocket);
     s.on('CONVERSATION_READ', _onConversationReadSocket);
@@ -240,6 +246,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _api.offSocketConnect(_socketSub);
     final s = _api.socket;
     s?.emit('leave_conversation', {'conversationId': widget.conversationId});
+    s?.off('MESSAGE_REMOVED', _onMessageRemovedSocket);
     s?.off('MESSAGE_NEW', _onMessageNewSocket);
     s?.off('message:new', _onMessageNewSocket);
     s?.off('CONVERSATION_READ', _onConversationReadSocket);
@@ -277,7 +284,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       if (!mounted) return;
       final peer = page.peerLastReadAt?.toLocal();
       setState(() {
-        _messages = page.messages;
+        // Keep older pages that were already opened.
+        final first = page.messages.isEmpty ? null : page.messages.first.createdAt;
+        final older = first == null
+            ? <ChatMessage>[]
+            : _messages.where((m) => !m.pending && (m.createdAt?.isBefore(first) ?? false)).toList();
+        if (older.isEmpty) _hasMore = page.hasMore;
+        _messages = [...older, ...page.messages, ..._messages.where((m) => m.pending)];
+        _blockedByMe = page.blockedByMe;
         _peerLastReadAt = peer;
         _syncing = false;
         _loadError = null;
@@ -298,9 +312,156 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       if (mounted) {
         setState(() {
           _syncing = false;
-          _loadError = '$e';
+          _loadError = 'Could not load messages. Check your connection.';
         });
       }
+    }
+  }
+
+  /// Swaps the optimistic bubble for the stored message. The live event for the
+  /// same message can arrive first.
+  void _settle(String tempId, ChatMessage saved) {
+    _messages.removeWhere((m) => m.id == saved.id);
+    final i = _messages.indexWhere((m) => m.id == tempId);
+    if (i >= 0) {
+      _messages[i] = saved;
+    } else {
+      _messages.add(saved);
+    }
+  }
+
+  Future<void> _loadOlder() async {
+    if (_loadingOlder || !_hasMore || _messages.isEmpty) return;
+    setState(() => _loadingOlder = true);
+    try {
+      final page = await _repo.fetchMessages(widget.conversationId, before: _messages.first.id);
+      if (!mounted) return;
+      final fromEnd = _scroll.hasClients ? _scroll.position.maxScrollExtent - _scroll.offset : 0.0;
+      final known = _messages.map((m) => m.id).toSet();
+      setState(() {
+        _messages.insertAll(0, page.messages.where((m) => !known.contains(m.id)));
+        _hasMore = page.hasMore;
+        _loadingOlder = false;
+      });
+      // Stay on the message that was at the top.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent - fromEnd);
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loadingOlder = false);
+      _showSendErrorSnackBar('Could not load older messages. Please try again.');
+    }
+  }
+
+  void _onMessageRemovedSocket(dynamic data) {
+    if (data is! Map || !mounted) return;
+    if (data['conversationId']?.toString() != widget.conversationId) return;
+    _markRemoved(data['messageId']?.toString() ?? '', data['body']?.toString());
+  }
+
+  void _markRemoved(String id, String? text) {
+    final i = _messages.indexWhere((m) => m.id == id);
+    if (i < 0) return;
+    final m = _messages[i];
+    setState(() {
+      _messages[i] = ChatMessage(
+        id: m.id,
+        senderId: m.senderId,
+        body: text ?? 'Message removed',
+        createdAt: m.createdAt,
+        removed: true,
+      );
+      if (_replyingTo?.id == id) _replyingTo = null;
+    });
+  }
+
+  Future<void> _showMessageActions(ChatMessage m, bool mine) async {
+    if (m.pending || m.removed) return;
+    final name = _displayNameForSender(m.senderId, _myId(context));
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      builder: (ctx) {
+        Widget item(String value, IconData icon, String label, {bool danger = false}) {
+          final color = danger ? AppColors.danger : AppColors.textPrimary;
+          return ListTile(
+            leading: Icon(icon, color: color),
+            title: Text(label, style: TextStyle(color: color)),
+            onTap: () => Navigator.pop(ctx, value),
+          );
+        }
+
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 8),
+              item('reply', Icons.reply_rounded, 'Reply'),
+              if (mine) item('remove', Icons.delete_outline_rounded, 'Remove message', danger: true),
+              if (!mine) item('report', Icons.flag_outlined, 'Report message', danger: true),
+              if (!mine && !_blockedByMe) item('block', Icons.block_rounded, 'Block $name', danger: true),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case 'reply':
+        _startReply(m);
+      case 'remove':
+        if (await confirmChatAction(
+              context,
+              title: 'Remove message?',
+              message: 'It disappears for everyone in this chat.',
+              action: 'Remove',
+            ) &&
+            mounted &&
+            await tryChatAction(context, () => _repo.deleteMessage(widget.conversationId, m.id))) {
+          if (mounted) _markRemoved(m.id, null);
+        }
+      case 'report':
+        final reason = await pickReportReason(context);
+        if (reason == null || !mounted) return;
+        if (await tryChatAction(context, () => _repo.reportMessage(m.id, reason)) && mounted) {
+          AppMessenger.show(
+            context,
+            title: 'Thank you',
+            message: 'Your academy admin will look at this message.',
+            kind: AppMessageKind.success,
+          );
+        }
+      case 'block':
+        await _block(m.senderId, name);
+    }
+  }
+
+  Future<void> _block(String userId, String name) async {
+    final yes = await confirmChatAction(
+      context,
+      title: 'Block $name?',
+      message: widget.isTeamGroup
+          ? 'You no longer see their messages in team chats, and they cannot write to you.'
+          : 'You can no longer write to each other. You can undo this under Blocked people.',
+      action: 'Block',
+    );
+    if (!yes || !mounted) return;
+    if (await tryChatAction(context, () => _repo.blockUser(userId)) && mounted) {
+      setState(() {
+        if (widget.isTeamGroup) {
+          _messages.removeWhere((m) => m.senderId == userId);
+        } else {
+          _blockedByMe = true;
+        }
+      });
+    }
+  }
+
+  Future<void> _unblock() async {
+    if (await tryChatAction(context, () => _repo.unblockUser(widget.otherId)) && mounted) {
+      setState(() => _blockedByMe = false);
     }
   }
 
@@ -364,7 +525,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           ? "Couldn't send voice message. Upload isn't available yet. Please try again later."
           : "Couldn't send message. The server isn't ready yet. Please try again later.";
     }
-    if (raw.toLowerCase().contains('permission')) {
+    if (raw.toLowerCase().contains('permission') || raw.startsWith('Too many') || raw.startsWith('You cannot')) {
       return raw;
     }
     if (raw.contains('No audio captured')) {
@@ -442,12 +603,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         );
         if (!mounted) return;
         setState(() {
-          final i = _messages.indexWhere((m) => m.id == tempId);
-          if (i >= 0) {
-            _messages[i] = saved.copyWith(pending: false);
-          } else if (!_messages.any((m) => m.id == saved.id)) {
-            _messages.add(saved);
-          }
+          _settle(tempId, saved);
           _pendingVoiceLocalPaths.remove(tempId);
           _sending = false;
         });
@@ -536,12 +692,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       );
       if (!mounted) return;
       setState(() {
-        final i = _messages.indexWhere((m) => m.id == tempId);
-        if (i >= 0) {
-          _messages[i] = saved.copyWith(pending: false);
-        } else if (!_messages.any((m) => m.id == saved.id)) {
-          _messages.add(saved);
-        }
+        _settle(tempId, saved);
         _sending = false;
       });
       _scrollToEnd(animated: true);
@@ -842,6 +993,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             ),
           ),
         ),
+        actions: [
+          if (!widget.isTeamGroup)
+            PopupMenuButton<bool>(
+              tooltip: 'More',
+              icon: Icon(Icons.more_vert_rounded, color: AppColors.textSecondary),
+              onSelected: (block) => block ? _block(widget.otherId, widget.otherName) : _unblock(),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: !_blockedByMe, child: Text(_blockedByMe ? 'Unblock' : 'Block')),
+              ],
+            ),
+        ],
       ),
       body: Column(
         children: [
@@ -876,14 +1038,23 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             child: RefreshIndicator(
                     color: ChatScreen.primaryColor,
                     backgroundColor: ChatScreen.bubbleOther,
-                    onRefresh: () => _load(animatedScroll: false),
+                    onRefresh: () => _hasMore ? _loadOlder() : _load(animatedScroll: false),
                     child: SlidableAutoCloseBehavior(
                       child: ListView.builder(
                         controller: _scroll,
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                        itemCount: rows.isEmpty ? 1 : rows.length,
-                        itemBuilder: (context, listIndex) {
+                        itemCount: rows.isEmpty ? 1 : rows.length + (_hasMore ? 1 : 0),
+                        itemBuilder: (context, position) {
+                            if (_hasMore && rows.isNotEmpty && position == 0) {
+                              return Center(
+                                child: TextButton(
+                                  onPressed: _loadingOlder ? null : _loadOlder,
+                                  child: Text(_loadingOlder ? 'Loading' : 'Show older messages'),
+                                ),
+                              );
+                            }
+                            final listIndex = position - (_hasMore ? 1 : 0);
                             if (rows.isEmpty) {
                               return SizedBox(
                                 height: MediaQuery.of(context).size.height * 0.42,
@@ -908,6 +1079,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             final bubbleMaxW = MediaQuery.of(context).size.width * 0.75;
                             final bubble = _MessageBubble(
                               body: m.body,
+                              removed: m.removed,
                               mine: mine,
                               isVoice: m.isVoice,
                               isFile: m.isFile,
@@ -949,7 +1121,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                                       ),
                                     ],
                                   ),
-                                  child: bubble,
+                                  child: GestureDetector(
+                                    onLongPress: () => _showMessageActions(m, mine),
+                                    child: bubble,
+                                  ),
                                 ),
                               ),
                             );
@@ -1037,6 +1212,25 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 ),
               ),
             ),
+          if (_blockedByMe)
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 12, 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'You blocked ${widget.otherName}.',
+                        style: TextStyle(color: AppColors.textMuted, fontSize: 14),
+                      ),
+                    ),
+                    TextButton(onPressed: _unblock, child: const Text('Unblock')),
+                  ],
+                ),
+              ),
+            )
+          else
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
@@ -1254,6 +1448,7 @@ class _MessageBubble extends StatelessWidget {
     required this.body,
     required this.mine,
     required this.formattedTime,
+    this.removed = false,
     this.isVoice = false,
     this.isFile = false,
     this.voiceUrl,
@@ -1270,6 +1465,7 @@ class _MessageBubble extends StatelessWidget {
 
   final String body;
   final bool mine;
+  final bool removed;
   final bool isVoice;
   final bool isFile;
   final String? voiceUrl;

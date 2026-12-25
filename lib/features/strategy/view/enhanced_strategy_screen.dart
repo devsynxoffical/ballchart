@@ -137,7 +137,7 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
     return Consumer<ProfileViewmodel>(
       builder: (context, profileVm, _) {
         final role = (profileVm.user?.role ?? '').toLowerCase();
-        final isStaff = const {'admin', 'head_coach', 'coach', 'assistant_coach'}.contains(role);
+        final isStaff = const {'admin', 'head_coach', 'coach', 'assistant_coach', 'custom'}.contains(role);
 
         return Padding(
           padding: const EdgeInsets.fromLTRB(kPagePadding, 12, 10, 14),

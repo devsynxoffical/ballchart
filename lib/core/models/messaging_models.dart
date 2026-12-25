@@ -131,6 +131,8 @@ class ChatMessage {
   final String? replyToMessageId;
   final String? replyBody;
   final String? replySenderId;
+  /// Taken down by its author or the academy admin.
+  final bool removed;
   /// Client-only: optimistic send in flight.
   final bool pending;
 
@@ -148,6 +150,7 @@ class ChatMessage {
     this.replyToMessageId,
     this.replyBody,
     this.replySenderId,
+    this.removed = false,
     this.pending = false,
   });
 
@@ -175,6 +178,7 @@ class ChatMessage {
       replyToMessageId: idOf(json['replyToMessageId']),
       replyBody: json['replyBody']?.toString(),
       replySenderId: idOf(json['replySenderId']),
+      removed: json['removed'] == true,
       pending: json['pending'] == true,
     );
   }
@@ -209,6 +213,7 @@ class ChatMessage {
       replyToMessageId: replyToMessageId ?? this.replyToMessageId,
       replyBody: replyBody ?? this.replyBody,
       replySenderId: replySenderId ?? this.replySenderId,
+      removed: removed,
       pending: pending ?? this.pending,
     );
   }
@@ -220,10 +225,37 @@ class MessagesPage {
   final DateTime? peerLastReadAt;
   /// Present for team threads: roster + coaches (for names on bubbles).
   final List<MessagingParticipant> participants;
+  /// Older messages exist before the first one here.
+  final bool hasMore;
+  final bool blockedByMe;
 
   MessagesPage({
     required this.messages,
     this.peerLastReadAt,
     this.participants = const [],
+    this.hasMore = false,
+    this.blockedByMe = false,
   });
+}
+
+/// A reported message as the academy admin sees it.
+class MessageReport {
+  final String id;
+  final String reason;
+  final String details;
+  final String body;
+  final String reportedName;
+  final String reporterName;
+  final DateTime? createdAt;
+
+  MessageReport.fromJson(Map<String, dynamic> json)
+      : id = (json['id'] ?? '').toString(),
+        reason = (json['reason'] ?? '').toString(),
+        details = (json['details'] ?? '').toString(),
+        body = (json['body'] ?? json['messageBody'] ?? '').toString(),
+        reportedName = _name(json['reportedUser']),
+        reporterName = _name(json['reporter']),
+        createdAt = DateTime.tryParse((json['createdAt'] ?? '').toString());
+
+  static String _name(dynamic user) => user is Map ? (user['username'] ?? '').toString() : '';
 }

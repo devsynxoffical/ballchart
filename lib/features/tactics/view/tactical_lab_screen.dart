@@ -11,6 +11,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/api_service.dart';
+import '../../../core/services/command_ai_choice.dart';
 import '../../../core/services/voice_note_service.dart';
 import '../../../core/services/whisper_transcription_service.dart';
 import '../../../core/utils/mic_permission.dart';
@@ -244,6 +245,24 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
     } catch (_) {}
     if (!mounted) return false;
 
+    final agreed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: _surface,
+        title: const Text('Download voice recognition?'),
+        content: Text(
+          'Voice commands need a one-time download of about 142 MB. Wi-Fi is best. '
+          'Your voice is then turned into text on this device. You can also type commands without it.',
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 14, height: 1.45),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Not now')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Download')),
+        ],
+      ),
+    );
+    if (agreed != true || !mounted) return false;
+
     final progress = ValueNotifier<double>(0);
     final receivedMb = ValueNotifier<double>(0);
     var cancelled = false;
@@ -280,7 +299,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
               children: [
                 Text(
                   'Downloading the offline speech model (one time, ~142 MB). '
-                  'After this, voice commands work without internet.',
+                  'After this, your voice is turned into text on this device.',
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.4),
                 ),
                 const SizedBox(height: 18),
@@ -356,8 +375,8 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
         backgroundColor: _surface,
         title: Text('Microphone access needed', style: TextStyle(color: AppColors.textPrimary)),
         content: Text(
-          'BallChart needs microphone and speech recognition access for voice commands. '
-          'Open Settings and enable both permissions for BallChart.',
+          'BallChart needs the microphone for voice commands. '
+          'Open Settings and turn on Microphone for BallChart.',
           style: TextStyle(color: AppColors.textSecondary),
         ),
         actions: [
@@ -602,6 +621,12 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
     final normalized = normalizeCoachSpeech(raw);
     if (normalized.isEmpty) return;
 
+    final userId = context.read<ProfileViewmodel>().user?.id ?? '';
+    var useGoogle = await CommandAiChoice.read(userId);
+    if (!mounted) return;
+    useGoogle ??= await CommandAiChoice.ask(context, userId);
+    if (!mounted) return;
+
     setState(() {
       _isParsingCommand = true;
     });
@@ -612,11 +637,13 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
     try {
       // The backend AI sees the complete natural sentence and converts it to
       // the small, validated PlayStep schema used by the animation engine.
-      final res = await _api.parseVoiceCommand(raw.trim());
-      final aiParsed = ParsedCoachCommand.fromJson(res, raw.trim());
-      if (aiParsed.intent != CoachIntent.unknown && aiParsed.steps.isNotEmpty) {
-        parsed = aiParsed;
-        usedAi = true;
+      if (useGoogle == true) {
+        final res = await _api.parseVoiceCommand(raw.trim());
+        final aiParsed = ParsedCoachCommand.fromJson(res, raw.trim());
+        if (aiParsed.intent != CoachIntent.unknown && aiParsed.steps.isNotEmpty) {
+          parsed = aiParsed;
+          usedAi = true;
+        }
       }
     } catch (e) {
       if (kDebugMode) {
@@ -638,7 +665,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
       setState(() => _micHint = null);
       final stepCount = parsed.steps.length;
       final label = stepCount > 1 ? 'Sequence: $stepCount steps' : 'Command: ${parsed.intent.name.toUpperCase()}';
-      final modeLabel = usedAi ? 'AI' : 'Local';
+      final modeLabel = usedAi ? 'Google AI' : 'on this device';
 
       AppMessenger.showSnackBar(context, 
         SnackBar(

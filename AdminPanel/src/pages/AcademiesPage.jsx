@@ -246,6 +246,17 @@ const AcademiesPage = () => {
         }
     };
 
+    const handleResetPassword = async () => {
+        if (!selectedAcademyId) return;
+        if (!window.confirm('Set a new password for this academy admin? Their current one stops working.')) return;
+        try {
+            const { data } = await api.post(`/admin/academies/${selectedAcademyId}/reset-password`);
+            window.prompt(`One-time password for ${data.email}. It is shown only now.`, data.oneTimePassword);
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Failed to reset the password');
+        }
+    };
+
     const handleDeleteAcademy = async () => {
         if (!selectedAcademyId) return;
         const ok = window.confirm('Delete this academy and all related data (teams, staff, players)?');
@@ -419,6 +430,9 @@ const AcademiesPage = () => {
                             </Button>
                             <Button variant="outline" onClick={() => handleAcademyStatusAction('unstop')} isLoading={statusActionLoading}>
                                 Restart
+                            </Button>
+                            <Button variant="outline" onClick={handleResetPassword}>
+                                Reset Password
                             </Button>
                             <Button className="bg-danger text-white hover:bg-danger/90" onClick={handleDeleteAcademy} isLoading={deletingAcademy}>
                                 Delete Academy

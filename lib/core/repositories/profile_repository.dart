@@ -23,10 +23,17 @@ class ProfileRepository {
     required String oldPassword,
     required String newPassword,
   }) async {
-    await _apiService.put('/auth/change-password', {
+    final response = await _apiService.put('/auth/change-password', {
       'oldPassword': oldPassword,
       'newPassword': newPassword,
     });
+    // The old sign-in ends with the old password; this device gets a new one.
+    final token = response is Map ? response['token'] : null;
+    if (token is String && token.isNotEmpty) {
+      await _apiService.saveToken(token);
+      _apiService.disconnectSocket();
+      _apiService.connectSocket();
+    }
   }
 
   Future<void> deleteMyAccount() async {

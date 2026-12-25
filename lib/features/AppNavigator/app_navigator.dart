@@ -46,7 +46,7 @@ class _AppNavigatorState extends State<AppNavigator> {
           final academy = context.read<AcademyProvider>();
           academy.setCurrentUser(u);
           final role = (u.role).toLowerCase();
-          if (role == 'coach' || role == 'assistant_coach' || role == 'head_coach') {
+          if (const {'coach', 'assistant_coach', 'head_coach', 'custom'}.contains(role)) {
             unawaited(academy.loadCoachDashboard(force: true));
           } else if (role == 'player') {
             unawaited(academy.loadPlayerDashboard(force: true));
@@ -71,7 +71,7 @@ class _AppNavigatorState extends State<AppNavigator> {
     final role = _effectiveRole.toLowerCase();
     final bool isHC = role == 'head_coach';
     final List<Widget> screens = [
-      if (role == 'coach' || role == 'head_coach' || role == 'assistant_coach')
+      if (const {'coach', 'assistant_coach', 'head_coach', 'custom'}.contains(role))
         CoachHomeScreen(key: _coachHomeKey)
       else if (role == 'player')
         PlayerHomeScreen(key: _playerHomeKey)

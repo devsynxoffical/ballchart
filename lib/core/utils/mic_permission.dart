@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:permission_handler/permission_handler.dart';
 
 class MicPermissionResult {
@@ -13,9 +13,7 @@ class MicPermissionResult {
   });
 }
 
-Future<MicPermissionResult> ensureVoicePermissions({
-  bool speechRecognition = false,
-}) async {
+Future<MicPermissionResult> ensureVoicePermissions() async {
   if (kIsWeb) {
     return const MicPermissionResult(
       granted: false,
@@ -23,20 +21,9 @@ Future<MicPermissionResult> ensureVoicePermissions({
     );
   }
 
-  final mic = await _request(Permission.microphone);
-  if (!mic.granted) return mic;
-
-  if (speechRecognition && defaultTargetPlatform == TargetPlatform.iOS) {
-    return _request(Permission.speech);
-  }
-
-  return const MicPermissionResult(granted: true);
-}
-
-Future<MicPermissionResult> _request(Permission permission) async {
-  var status = await permission.status;
+  var status = await Permission.microphone.status;
   if (!status.isGranted) {
-    status = await permission.request();
+    status = await Permission.microphone.request();
   }
 
   if (status.isGranted) {
@@ -44,29 +31,15 @@ Future<MicPermissionResult> _request(Permission permission) async {
   }
 
   if (status.isPermanentlyDenied || status.isRestricted) {
-    return MicPermissionResult(
+    return const MicPermissionResult(
       granted: false,
       openSettings: true,
-      message: _blockedMessage(permission),
+      message: 'Microphone access is blocked. Open Settings and allow BallChart to use the Microphone.',
     );
   }
 
-  return MicPermissionResult(
+  return const MicPermissionResult(
     granted: false,
-    message: _deniedMessage(permission),
+    message: 'Microphone permission denied.',
   );
-}
-
-String _deniedMessage(Permission permission) {
-  if (permission == Permission.speech) {
-    return 'Speech recognition permission denied.';
-  }
-  return 'Microphone permission denied.';
-}
-
-String _blockedMessage(Permission permission) {
-  if (permission == Permission.speech) {
-    return 'Speech recognition is blocked. Open Settings and allow BallChart to use Speech Recognition.';
-  }
-  return 'Microphone access is blocked. Open Settings and allow BallChart to use the Microphone.';
 }

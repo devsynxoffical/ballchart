@@ -53,6 +53,7 @@ dependencies:
   audioplayers: ^6.7.1
   whisper_ggml: ^2.4.0
   ffi: ^2.1.0
+  wakelock_plus: ^1.5.2
 
 # whisper_ggml pins ffmpeg_kit 2.x, which lacks the arm64 iOS-simulator
 # slice and breaks simulator builds on Apple Silicon (Xcode 26). 3.3.0+

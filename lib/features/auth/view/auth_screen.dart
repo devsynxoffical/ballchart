@@ -216,7 +216,6 @@ class _AuthScreenState extends State<AuthScreen> {
                                         fullName,
                                         email,
                                         pass,
-                                        _selectedRole,
                                         academyName: academyName,
                                       );
                                     },

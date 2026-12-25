@@ -13,6 +13,8 @@ import 'package:ballchart/core/widgets/dialogues/CreateTeamDialog.dart';
 import 'package:ballchart/core/repositories/profile_repository.dart';
 import 'package:ballchart/core/services/api_service.dart';
 import 'package:ballchart/core/legal/app_legal_urls.dart';
+import 'package:ballchart/core/services/command_ai_choice.dart';
+import 'package:ballchart/core/widgets/change_password_dialog.dart';
 import 'package:ballchart/core/widgets/delete_account_dialog.dart';
 import 'package:ballchart/features/management/viewmodel/academy_provider.dart';
 import 'package:ballchart/features/auth/viewmodel/auth_viewmodel.dart';
@@ -77,7 +79,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               style: TextStyle(color: AppColors.textPrimary),
               decoration: const InputDecoration(
                 labelText: 'First password',
-                helperText: 'Give this to the player. They can change it in Profile.',
+                helperText: 'Write it down for the player. They choose their own at the first sign-in.',
                 helperMaxLines: 2,
               ),
             ),
@@ -191,9 +193,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const SizedBox(height: 20),
                     ],
                     SectionHeader(
-                      user.role.contains('coach') ? 'Coach details' : 'Academy details',
+                      _isStaff(user.role) ? 'Coach details' : 'Academy details',
                       action: 'Edit',
-                      onAction: () => user.role.contains('coach')
+                      onAction: () => _isStaff(user.role)
                           ? _showEditCoachDialog(context, user)
                           : _showEditProfileDialog(context, user),
                     ),
@@ -206,7 +208,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 20),
                     const SectionHeader('Account'),
                     const SizedBox(height: 4),
-                    _buildSystemActions(context),
+                    _buildSystemActions(context, user),
                     const SizedBox(height: 16),
                   ],
                 ),
@@ -437,7 +439,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ]);
     }
 
-    if (role.contains('coach')) {
+    if (_isStaff(role)) {
       void edit() => _showEditCoachDialog(context, user);
       final achievements = user.achievements is List ? (user.achievements as List).length : 0;
       return SettingsGroup(children: [
@@ -870,15 +872,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildSystemActions(BuildContext context) {
+  bool _isStaff(String role) => role.contains('coach') || role == 'custom';
+
+  Widget _buildSystemActions(BuildContext context, UserModel user) {
     return Column(
       children: [
         SettingsGroup(children: [
           SettingsRow(
             icon: Icons.lock_outline_rounded,
             title: 'Change password',
-            onTap: () => _showChangePasswordDialog(context),
+            onTap: () => showChangePasswordDialog(context),
           ),
+          if (user.role != 'admin')
+            SettingsRow(
+              icon: Icons.auto_awesome_outlined,
+              title: 'Google AI for commands',
+              onTap: () => CommandAiChoice.ask(context, user.id),
+            ),
           SettingsRow(
             icon: Icons.logout_rounded,
             title: 'Log out',
@@ -899,133 +909,4 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ],
     );
   }
-
-  Future<void> _showChangePasswordDialog(BuildContext context) async {
-    final oldCtrl = TextEditingController();
-    final newCtrl = TextEditingController();
-    final confirmCtrl = TextEditingController();
-    var obscureOld = true;
-    var obscureNew = true;
-    var obscureConfirm = true;
-    var saving = false;
-
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) {
-          Future<void> submit() async {
-            final oldPw = oldCtrl.text;
-            final newPw = newCtrl.text.trim();
-            final confirm = confirmCtrl.text.trim();
-            if (oldPw.isEmpty || newPw.isEmpty || confirm.isEmpty) {
-              AppMessenger.show(ctx, message: 'Fill all password fields', kind: AppMessageKind.warning);
-              return;
-            }
-            if (newPw.length < 6) {
-              AppMessenger.show(ctx, message: 'New password must be at least 6 characters', kind: AppMessageKind.warning);
-              return;
-            }
-            if (newPw != confirm) {
-              AppMessenger.show(ctx, message: 'New passwords do not match', kind: AppMessageKind.warning);
-              return;
-            }
-            setDialogState(() => saving = true);
-            try {
-              await ProfileRepository().changePassword(oldPassword: oldPw, newPassword: newPw);
-              if (!ctx.mounted) return;
-              Navigator.pop(ctx);
-              if (!context.mounted) return;
-              AppMessenger.show(
-                context,
-                message: 'Password changed. Use it next time you sign in.',
-                kind: AppMessageKind.success,
-              );
-            } catch (e) {
-              if (ctx.mounted) {
-                setDialogState(() => saving = false);
-                AppMessenger.show(
-                  ctx,
-                  message: e.toString().replaceAll('Exception: ', ''),
-                  kind: AppMessageKind.error,
-                );
-              }
-            }
-          }
-
-          Widget field({
-            required String label,
-            required TextEditingController controller,
-            required bool obscure,
-            required VoidCallback onToggle,
-          }) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: TextStyle(color: outlineColor, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0)),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: controller,
-                  obscureText: obscure,
-                  style: TextStyle(color: AppColors.textPrimary),
-                  decoration: InputDecoration(
-                    suffixIcon: IconButton(
-                      icon: Icon(obscure ? Icons.visibility_off : Icons.visibility, color: outlineColor, size: 18),
-                      onPressed: onToggle,
-                    ),),
-                ),
-              ],
-            );
-          }
-
-          return AlertDialog(
-            backgroundColor: surfaceHigh,
-            title: Text('Change password', style: TextStyle(color: AppColors.textPrimary)),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  field(
-                    label: 'Current password',
-                    controller: oldCtrl,
-                    obscure: obscureOld,
-                    onToggle: () => setDialogState(() => obscureOld = !obscureOld),
-                  ),
-                  const SizedBox(height: 16),
-                  field(
-                    label: 'New password',
-                    controller: newCtrl,
-                    obscure: obscureNew,
-                    onToggle: () => setDialogState(() => obscureNew = !obscureNew),
-                  ),
-                  const SizedBox(height: 16),
-                  field(
-                    label: 'Confirm new password',
-                    controller: confirmCtrl,
-                    obscure: obscureConfirm,
-                    onToggle: () => setDialogState(() => obscureConfirm = !obscureConfirm),
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: saving ? null : () => Navigator.pop(ctx),
-                child: Text('Cancel', style: TextStyle(color: outlineColor)),
-              ),
-              ElevatedButton(
-                onPressed: saving ? null : submit,
-                child: saving
-                    ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary))
-                    : Text('Update'),),
-            ],
-          );
-        },
-      ),
-    );
-
-    oldCtrl.dispose();
-    newCtrl.dispose();
-    confirmCtrl.dispose();
-  }
-
 }

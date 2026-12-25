@@ -42,7 +42,6 @@ class Player {
   String id;
   String name;
   String email;
-  String? tempPassword;
   String position;
   int age;
   int matchesPlayed;
@@ -64,7 +63,6 @@ class Player {
     required this.id,
     required this.name,
     required this.email,
-    this.tempPassword,
     required this.position,
     required this.age,
     this.matchesPlayed = 0,

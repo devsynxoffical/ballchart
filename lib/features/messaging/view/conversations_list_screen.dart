@@ -7,6 +7,7 @@ import 'package:socket_io_client/socket_io_client.dart' as IO;
 import 'package:ballchart/core/models/messaging_models.dart';
 import 'package:ballchart/core/repositories/messaging_repository.dart';
 import 'package:ballchart/core/services/api_service.dart';
+import 'package:ballchart/features/messaging/view/chat_safety_screens.dart';
 import 'package:ballchart/features/messaging/view/chat_screen.dart';
 import 'package:ballchart/features/messaging/widgets/messaging_avatar.dart';
 import 'package:ballchart/features/inbox/viewmodel/inbox_viewmodel.dart';
@@ -256,7 +257,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
     } catch (e) {
       if (mounted) {
         AppMessenger.showSnackBar(context, 
-          SnackBar(content: Text('$e'), backgroundColor: AppColors.danger),
+          SnackBar(content: Text('$e'.replaceFirst('Exception: ', '')), backgroundColor: AppColors.danger),
         );
       }
     }
@@ -277,6 +278,16 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
             tooltip: 'New message',
             icon: Icon(Icons.add_comment_outlined, color: ConversationsListScreen.primaryColor),
             onPressed: _loading ? null : _openNewMessage,
+          ),
+          PopupMenuButton<Widget>(
+            tooltip: 'More',
+            icon: Icon(Icons.more_vert_rounded, color: AppColors.textSecondary),
+            onSelected: (screen) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen)),
+            itemBuilder: (context) => [
+              if (context.read<ProfileViewmodel>().user?.role == 'admin')
+                const PopupMenuItem(value: ReportedMessagesScreen(), child: Text('Reported messages')),
+              const PopupMenuItem(value: BlockedPeopleScreen(), child: Text('Blocked people')),
+            ],
           ),
         ],
       ),

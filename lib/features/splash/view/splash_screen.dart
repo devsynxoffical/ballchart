@@ -39,24 +39,7 @@ class _SplashScreenState extends State<SplashScreen> {
         Provider.of<AcademyProvider>(context, listen: false)
             .setCurrentUser(user);
 
-        if (user.role == 'admin') {
-          Navigator.pushNamedAndRemoveUntil(
-              context, RouteNames.academyDashboard, (route) => false);
-        } else if (user.profileCompleted) {
-          Navigator.pushNamedAndRemoveUntil(
-              context, RouteNames.mainApp, (route) => false,
-              arguments: user.role);
-        } else {
-          if (user.role == 'coach' ||
-              user.role == 'assistant_coach' ||
-              user.role == 'head_coach') {
-            Navigator.pushNamedAndRemoveUntil(
-                context, RouteNames.profilecomplete_coach, (route) => false);
-          } else {
-            Navigator.pushNamedAndRemoveUntil(
-                context, RouteNames.profilecomplete_player, (route) => false);
-          }
-        }
+        AuthViewmodel.openHome(context, user);
         return;
       }
     }

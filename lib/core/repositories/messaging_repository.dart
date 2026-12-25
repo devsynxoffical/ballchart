@@ -54,7 +54,7 @@ class MessagingRepository {
               .map((e) => ChatMessage.fromJson(Map<String, dynamic>.from(e)))
               .toList()
           : <ChatMessage>[];
-      return MessagesPage(messages: list, peerLastReadAt: peer, participants: participants);
+      return MessagesPage(messages: list, peerLastReadAt: peer, participants: participants, hasMore: map['hasMore'] == true, blockedByMe: map['blockedByMe'] == true);
     }
     if (res is List) {
       final list = res
@@ -98,6 +98,38 @@ class MessagingRepository {
     final res = await _api.post('/messages/conversations/$conversationId/messages', map);
     if (res is! Map) throw Exception('Invalid message response');
     return ChatMessage.fromJson(Map<String, dynamic>.from(res));
+  }
+
+  Future<void> deleteMessage(String conversationId, String messageId) async {
+    await _api.delete('/messages/conversations/$conversationId/messages/$messageId');
+  }
+
+  Future<void> reportMessage(String messageId, String reason) async {
+    await _api.post('/messages/reports', {'messageId': messageId, 'reason': reason});
+  }
+
+  Future<List<MessageReport>> fetchReports() async {
+    final dynamic res = await _api.get('/messages/reports');
+    if (res is! List) return [];
+    return res.whereType<Map>().map((e) => MessageReport.fromJson(Map<String, dynamic>.from(e))).toList();
+  }
+
+  Future<void> resolveReport(String reportId, {required bool remove}) async {
+    await _api.post('/messages/reports/$reportId/resolve', {'action': remove ? 'remove' : 'dismiss'});
+  }
+
+  Future<List<MessagingParticipant>> fetchBlockedUsers() async {
+    final dynamic res = await _api.get('/messages/blocks');
+    if (res is! List) return [];
+    return res.whereType<Map>().map((e) => MessagingParticipant.fromJson(Map<String, dynamic>.from(e))).toList();
+  }
+
+  Future<void> blockUser(String userId) async {
+    await _api.post('/messages/blocks', {'userId': userId});
+  }
+
+  Future<void> unblockUser(String userId) async {
+    await _api.delete('/messages/blocks/$userId');
   }
 
   Future<void> markRead(String conversationId) async {

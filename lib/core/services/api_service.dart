@@ -45,14 +45,18 @@ class ApiService {
     if (parsed == null) return resolved;
     final last = parsed.path.split('/').last;
     if (last.contains('.')) return resolved;
-    if (parsed.path.endsWith('/')) return '$resolved$ext';
-    return '$resolved.$ext';
+    // Keep `?exp=..&sig=..` behind the extension.
+    return parsed.replace(path: '${parsed.path}.$ext').toString();
   }
   
   // Local backend for development - comment out for production
   // static const String baseUrl = 'http://localhost:5000/api';
   // static const String socketUrl = 'http://localhost:5000';
   
+  /// Called when the server no longer accepts this sign-in, for example after
+  /// the password was changed on another device.
+  static void Function()? onSessionEnded;
+
   final _storage = const FlutterSecureStorage();
   IO.Socket? socket;
   final List<void Function(IO.Socket socket)> _socketConnectHandlers = [];
@@ -189,6 +193,8 @@ class ApiService {
         throw Exception('SERVER_ERROR_PARSE');
       }
     } else {
+      final sent = response.request?.headers['Authorization'];
+      if (response.statusCode == 401 && sent != null) _checkSessionEnded(sent);
       final body = response.body;
 
       // Try JSON error first
@@ -203,6 +209,14 @@ class ApiService {
         throw Exception('SERVER_ERROR_${response.statusCode}');
       }
     }
+  }
+
+  /// A request can still carry the old token while a password change is saving
+  /// the new one, so look again a moment later.
+  Future<void> _checkSessionEnded(String sent) async {
+    await Future<void>.delayed(const Duration(seconds: 2));
+    final token = await getToken();
+    if (token != null && 'Bearer $token' == sent) onSessionEnded?.call();
   }
 
   Future<void> saveToken(String token) async {
@@ -242,17 +256,9 @@ class ApiService {
     socket!.connect();
 
     socket!.onConnect((_) {
-      print('Socket connected: ${socket!.id}');
       _runSocketConnectHandlers();
     });
 
-    socket!.onConnectError((error) {
-      print('Socket connection error: $error');
-    });
-
-    socket!.onDisconnect((_) {
-      print('Socket disconnected');
-    });
   }
 
   void _runSocketConnectHandlers() {

@@ -3,7 +3,7 @@ class TacticalPermissions {
   TacticalPermissions._();
 
   static bool canCreateStrategy(String? role) {
-    return role == 'admin' || role == 'head_coach' || role == 'coach' || role == 'assistant_coach';
+    return role == 'admin' || role == 'head_coach' || role == 'coach' || role == 'assistant_coach' || role == 'custom';
   }
 
   static bool canEditStrategy(String? role) => canCreateStrategy(role);

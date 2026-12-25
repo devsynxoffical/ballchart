@@ -61,7 +61,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
         final provider = Provider.of<AcademyProvider>(context, listen: false);
         if (provider.currentUser?.role == 'admin') {
           await provider.loadAdminOverview(force: true);
-        } else if (['coach', 'assistant_coach', 'head_coach'].contains(provider.currentUser?.role)) {
+        } else if (['coach', 'assistant_coach', 'head_coach', 'custom'].contains(provider.currentUser?.role)) {
           await provider.loadCoachDashboard(force: true);
         }
         break; // Success, exit retry loop
@@ -103,9 +103,6 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
       matchesPlayed: (stats['matchesPlayed'] as num?)?.toInt() ?? 0,
       wins: (stats['wins'] as num?)?.toInt() ?? 0,
       points: (stats['points'] as num?)?.toInt() ?? 0,
-      tempPassword: p['tempPassword']?.toString() ??
-          p['password']?.toString() ??
-          (p['credentials'] is Map ? p['credentials']['tempPassword']?.toString() : null),
       height: p['height']?.toString() ?? 'N/A',
       weight: p['weight']?.toString() ?? 'N/A',
       wingspan: p['wingspan']?.toString() ?? 'N/A',

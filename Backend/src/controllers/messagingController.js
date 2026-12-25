@@ -335,12 +335,18 @@ const getMessages = asyncHandler(async (req, res) => {
     if (blocked.size && conversation.kind === 'team') filter.senderId = { $nin: [...blocked] };
     const before = `${req.query.before || ''}`;
     if (/^[a-f0-9]{24}$/i.test(before)) {
-        filter._id = { $lt: before };
+        const from = await Message.findOne({ _id: before, conversationId: conversation._id }).select('createdAt');
+        if (from) {
+            filter.$or = [
+                { createdAt: { $lt: from.createdAt } },
+                { createdAt: from.createdAt, _id: { $lt: from._id } },
+            ];
+        }
     } else if (before && !Number.isNaN(Date.parse(before))) {
         filter.createdAt = { $lt: new Date(before) };
     }
     // Newest page first, handed over oldest to newest.
-    const newest = await Message.find(filter).sort({ _id: -1 }).limit(limit + 1);
+    const newest = await Message.find(filter).sort({ createdAt: -1, _id: -1 }).limit(limit + 1);
     const hasMore = newest.length > limit;
     const messages = newest.slice(0, limit).reverse();
 
