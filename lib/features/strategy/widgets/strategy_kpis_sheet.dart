@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
 import 'package:ballchart/core/repositories/development_repository.dart';
 
@@ -7,7 +8,7 @@ Future<void> showStrategyKpisSheet(BuildContext hostContext) async {
   final result = await showModalBottomSheet<String>(
     context: hostContext,
     isScrollControlled: true,
-    backgroundColor: const Color(0xFF2A2A2A),
+    backgroundColor: AppColors.surfaceAlt,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -63,7 +64,7 @@ class _StrategyKpisBodyState extends State<_StrategyKpisBody> {
       if (mounted) {
         setState(() => _loading = false);
         AppMessenger.showSnackBar(context, 
-          SnackBar(content: Text('$e'), backgroundColor: Colors.redAccent),
+          SnackBar(content: Text('$e'), backgroundColor: AppColors.danger),
         );
       }
     }
@@ -82,7 +83,7 @@ class _StrategyKpisBodyState extends State<_StrategyKpisBody> {
     } catch (e) {
       if (mounted) {
         AppMessenger.showSnackBar(context, 
-          SnackBar(content: Text('$e'), backgroundColor: Colors.redAccent),
+          SnackBar(content: Text('$e'), backgroundColor: AppColors.danger),
         );
       }
     } finally {
@@ -103,7 +104,7 @@ class _StrategyKpisBodyState extends State<_StrategyKpisBody> {
     } catch (e) {
       if (mounted) {
         AppMessenger.showSnackBar(context, 
-          SnackBar(content: Text('$e'), backgroundColor: Colors.redAccent),
+          SnackBar(content: Text('$e'), backgroundColor: AppColors.danger),
         );
       }
     } finally {
@@ -113,8 +114,8 @@ class _StrategyKpisBodyState extends State<_StrategyKpisBody> {
 
   @override
   Widget build(BuildContext context) {
-    const primary = Color(0xFFFF6B00);
-    const outline = Color(0xFF9D8F79);
+    final primary = AppColors.primary;
+    final outline = AppColors.textMuted;
 
     return Padding(
       padding: EdgeInsets.only(
@@ -124,7 +125,7 @@ class _StrategyKpisBodyState extends State<_StrategyKpisBody> {
         bottom: MediaQuery.of(context).viewInsets.bottom + 24,
       ),
       child: _loading
-          ? const SizedBox(height: 200, child: Center(child: CircularProgressIndicator(color: primary)))
+          ? SizedBox(height: 200, child: Center(child: CircularProgressIndicator(color: primary)))
           : Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,14 +138,14 @@ class _StrategyKpisBodyState extends State<_StrategyKpisBody> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'STRATEGY KPI TARGETS',
-                  style: TextStyle(color: outline, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2),
+                Text(
+                  'Strategy KPI targets',
+                  style: TextStyle(color: outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Shown to players on Strategy',
-                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, fontFamily: 'Space Grotesk'),
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -152,7 +153,7 @@ class _StrategyKpisBodyState extends State<_StrategyKpisBody> {
                   style: TextStyle(color: outline.withValues(alpha: 0.95), fontSize: 13, height: 1.35),
                 ),
                 const SizedBox(height: 24),
-                Text('Set recognition — ${_formation.round()}%', style: const TextStyle(color: primary, fontWeight: FontWeight.w700)),
+                Text('Set recognition — ${_formation.round()}%', style: TextStyle(color: primary, fontWeight: FontWeight.w700)),
                 Slider(
                   value: _formation,
                   min: 0,
@@ -163,7 +164,7 @@ class _StrategyKpisBodyState extends State<_StrategyKpisBody> {
                   onChanged: (v) => setState(() => _formation = v),
                 ),
                 const SizedBox(height: 8),
-                Text('Drill completion — ${_drill.round()}%', style: const TextStyle(color: primary, fontWeight: FontWeight.w700)),
+                Text('Drill completion — ${_drill.round()}%', style: TextStyle(color: primary, fontWeight: FontWeight.w700)),
                 Slider(
                   value: _drill,
                   min: 0,
@@ -185,10 +186,10 @@ class _StrategyKpisBodyState extends State<_StrategyKpisBody> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: FilledButton(
-                        style: FilledButton.styleFrom(backgroundColor: primary, foregroundColor: Colors.black),
+                        style: FilledButton.styleFrom(backgroundColor: primary, foregroundColor: AppColors.onPrimary),
                         onPressed: _saving ? null : _save,
                         child: _saving
-                            ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
+                            ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary))
                             : const Text('Save'),
                       ),
                     ),

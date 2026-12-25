@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 class LeaderboardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return const Text(
+    return Text(
       'Leaderboard Battle',
       style: TextStyle(
         fontSize: 18,
         fontWeight: FontWeight.w600,
-        color: Colors.white,
+        color: AppColors.textPrimary,
       ),
     );
   }
@@ -39,10 +40,10 @@ class LeaderboardItem extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF020617),
+        color: AppColors.bg,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: isYou ? Colors.blueAccent : Colors.white10,
+          color: isYou ? AppColors.info : AppColors.fg(0.08),
           width: isYou ? 1.5 : 1,
         ),
       ),
@@ -53,8 +54,8 @@ class LeaderboardItem extends StatelessWidget {
             width: 30,
             child: Text(
               '#$rank',
-              style: const TextStyle(
-                color: Colors.white60,
+              style: TextStyle(
+                color: AppColors.textMuted,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -78,8 +79,8 @@ class LeaderboardItem extends StatelessWidget {
                   children: [
                     Text(
                       name,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -91,14 +92,14 @@ class LeaderboardItem extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.blueAccent,
+                          color: AppColors.info,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Text(
+                        child: Text(
                           'You',
                           style: TextStyle(
-                            fontSize: 10,
-                            color: Colors.white,
+                            fontSize: 11,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -114,8 +115,8 @@ class LeaderboardItem extends StatelessWidget {
                     const SizedBox(width: 10),
                     Text(
                       '$points pts',
-                      style: const TextStyle(
-                        color: Colors.white60,
+                      style: TextStyle(
+                        color: AppColors.textMuted,
                         fontSize: 12,
                       ),
                     ),
@@ -128,7 +129,7 @@ class LeaderboardItem extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                   child: LinearProgressIndicator(
                     value: progress,
-                    backgroundColor: Colors.white10,
+                    backgroundColor: AppColors.fg(0.08),
                     color: color,
                     minHeight: 6,
                   ),
@@ -154,7 +155,7 @@ class _RoleChip extends StatelessWidget {
 
     switch (role) {
       case 'Captain':
-        bgColor = Colors.amber;
+        bgColor = AppColors.primary;
         break;
       case 'All-Star':
         bgColor = Colors.pinkAccent;
@@ -163,7 +164,7 @@ class _RoleChip extends StatelessWidget {
         bgColor = Colors.lightBlue;
         break;
       default:
-        bgColor = Colors.grey;
+        bgColor = AppColors.textMuted;
     }
 
     return Container(

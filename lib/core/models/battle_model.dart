@@ -93,16 +93,16 @@ class BattleModel {
   }
 
   String get statusDisplayLabel {
-    if (isPastScheduled) return 'FINISHED';
+    if (isPastScheduled) return 'Finished';
     switch (sessionPhase) {
       case BattleSessionPhase.scheduled:
-        return 'SCHEDULED';
+        return 'Scheduled';
       case BattleSessionPhase.live:
-        return 'LIVE';
+        return 'Live';
       case BattleSessionPhase.paused:
-        return 'PAUSED';
+        return 'Paused';
       case BattleSessionPhase.finished:
-        return isCancelled ? 'CANCELLED' : 'FINISHED';
+        return isCancelled ? 'Cancelled' : 'Finished';
     }
   }
 

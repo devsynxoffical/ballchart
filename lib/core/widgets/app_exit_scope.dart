@@ -1,4 +1,5 @@
 import 'dart:io' show Platform;
+import 'package:ballchart/core/constants/colors.dart';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -10,22 +11,22 @@ Future<bool?> showAppExitDialog(BuildContext context) {
   return showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: const Color(0xFF201F1F),
-      title: const Text('Exit App', style: TextStyle(color: Colors.white)),
-      content: const Text(
+      backgroundColor: AppColors.surface,
+      title: Text('Exit App', style: TextStyle(color: AppColors.textPrimary)),
+      content: Text(
         'Do you want to exit the application?',
-        style: TextStyle(color: Colors.white70),
+        style: TextStyle(color: AppColors.textSecondary),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('No', style: TextStyle(color: Colors.white60)),
+          child: Text('No', style: TextStyle(color: AppColors.textMuted)),
         ),
         TextButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text(
+          child: Text(
             'Yes',
-            style: TextStyle(color: Color(0xFFFF6B00)),
+            style: TextStyle(color: AppColors.primary),
           ),
         ),
       ],

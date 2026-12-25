@@ -149,25 +149,4 @@ class StrategyRepository {
     }
     return List<String>.from(BasketballStrategy.suggestedTags);
   }
-
-  Future<List<StrategyModel>> getMyStrategies() async {
-    final response = await _apiService.get('/strategies/my');
-    return (response as List?)
-        ?.map((item) => StrategyModel.fromJson(Map<String, dynamic>.from(item)))
-        .toList() ?? [];
-  }
-
-  Future<List<StrategyModel>> getPopularStrategies() async {
-    final response = await _apiService.get('/strategies/popular');
-    return (response as List?)
-        ?.map((item) => StrategyModel.fromJson(Map<String, dynamic>.from(item)))
-        .toList() ?? [];
-  }
-
-  Future<List<StrategyModel>> getRecentStrategies() async {
-    final response = await _apiService.get('/strategies/recent');
-    return (response as List?)
-        ?.map((item) => StrategyModel.fromJson(Map<String, dynamic>.from(item)))
-        .toList() ?? [];
-  }
 }

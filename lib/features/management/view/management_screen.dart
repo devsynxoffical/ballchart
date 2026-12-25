@@ -18,13 +18,13 @@ class _ManagementScreenState extends State<ManagementScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF020617),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: const Text(
+        title: Text(
           'Organization Management',
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+          style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
         ),
       ),
       body: SingleChildScrollView(
@@ -48,18 +48,18 @@ class _ManagementScreenState extends State<ManagementScreen> {
               title: 'Coaching Staff',
               subtitle: 'Add Coaches and Assistant Coaches',
               icon: Icons.badge_rounded,
-              color: Colors.blueAccent,
+              color: AppColors.info,
               onTap: () {
                 // Future: Detailed Staff list
               },
             ),
             const SizedBox(height: 32),
-            const Text(
+            Text(
               'Quick Actions',
               style: TextStyle(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontSize: 18,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 16),
@@ -78,7 +78,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                   child: _buildQuickAction(
                     icon: Icons.person_add_rounded,
                     label: 'Add Staff',
-                    color: Colors.blueAccent,
+                    color: AppColors.info,
                     onTap: () => _showCreateStaff(context),
                   ),
                 ),
@@ -159,8 +159,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E293B),
-          borderRadius: BorderRadius.circular(24),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: color.withOpacity(0.3)),
         ),
         child: Row(
@@ -180,23 +180,23 @@ class _ManagementScreenState extends State<ManagementScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
                       fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
                     subtitle,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.5),
+                      color: AppColors.textPrimary.withOpacity(0.5),
                       fontSize: 14,
                     ),
                   ),
                 ],
               ),
             ),
-            Icon(Icons.arrow_forward_ios_rounded, color: Colors.white.withOpacity(0.3), size: 16),
+            Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textPrimary.withOpacity(0.3), size: 16),
           ],
         ),
       ),
@@ -214,8 +214,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E293B),
-          borderRadius: BorderRadius.circular(20),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           children: [
@@ -223,8 +223,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
             const SizedBox(height: 8),
             Text(
               label,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),

@@ -41,7 +41,7 @@ class _AuthScreenState extends State<AuthScreen> {
       context,
       SnackBar(
         content: Text(message),
-        backgroundColor: Colors.red,
+        backgroundColor: AppColors.danger,
         duration: const Duration(seconds: 3),
       ),
     );
@@ -71,20 +71,20 @@ class _AuthScreenState extends State<AuthScreen> {
                               arguments: _selectedRole);
                         }
                       },
-                      icon: const Icon(Icons.arrow_back_rounded,
+                      icon: Icon(Icons.arrow_back_rounded,
                           color: AppColors.inkPrimary),
                       style: IconButton.styleFrom(
                         backgroundColor: AppColors.surface,
-                        side: const BorderSide(color: AppColors.border),
+                        side: BorderSide(color: AppColors.border),
                       ),
                     ),
                     const SizedBox(width: 12),
-                    const Text(
+                    Text(
                       'Create Academy Workspace',
                       style: TextStyle(
                         color: AppColors.inkPrimary,
                         fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: -0.4,
                       ),
                     ),
@@ -99,27 +99,27 @@ class _AuthScreenState extends State<AuthScreen> {
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: AppColors.carbon,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'BALLCHART PRO FOR ACADEMIES',
+                      Text(
+                        'BallChart pro for academies',
                         style: TextStyle(
-                          color: Color(0xFFFFB284),
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.1,
+                          color: AppColors.primary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0,
                         ),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         'Launch your coaching hub in under a minute.',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           fontSize: 20,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           height: 1.2,
                         ),
                       ),
@@ -127,7 +127,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       Text(
                         'Invite head coaches, build team rosters, and manage playbooks from one dashboard.',
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.72),
+                          color: AppColors.textPrimary.withValues(alpha: 0.72),
                           fontSize: 13,
                         ),
                       ),
@@ -143,7 +143,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: AppColors.border),
                   ),
                   child: Column(
@@ -266,17 +266,17 @@ class _AuthScreenState extends State<AuthScreen> {
                                     },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primary,
-                                foregroundColor: Colors.white,
+                                foregroundColor: AppColors.onPrimary,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                               ),
                               child: authViewModel.isLoading
-                                  ? const SizedBox(
+                                  ? SizedBox(
                                       width: 22,
                                       height: 22,
                                       child: CircularProgressIndicator(
-                                        color: Colors.white,
+                                        color: AppColors.textPrimary,
                                         strokeWidth: 2.5,
                                       ),
                                     )
@@ -284,7 +284,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                       'Create Academy Workspace',
                                       style: TextStyle(
                                         fontSize: 15.5,
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: FontWeight.w700,
                                       ),
                                     ),
                             ),
@@ -307,7 +307,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       );
                     },
                     child: RichText(
-                      text: const TextSpan(
+                      text: TextSpan(
                         text: 'Already have an account? ',
                         style: TextStyle(
                             color: AppColors.inkSecondary, fontSize: 14),
@@ -316,7 +316,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             text: 'Sign In',
                             style: TextStyle(
                               color: AppColors.primary,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
@@ -327,7 +327,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 const SizedBox(height: 16),
                 Center(
                   child: DefaultTextStyle(
-                    style: const TextStyle(color: AppColors.inkMuted),
+                    style: TextStyle(color: AppColors.inkMuted),
                     child: AppLegalUrls.inlineTextButtons(context),
                   ),
                 ),
@@ -354,7 +354,7 @@ class _AuthScreenState extends State<AuthScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.inkPrimary,
             fontSize: 13,
             fontWeight: FontWeight.w700,
@@ -365,14 +365,14 @@ class _AuthScreenState extends State<AuthScreen> {
           controller: controller,
           obscureText: isPassword && !isVisible,
           keyboardType: keyboardType,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.inkPrimary,
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
           decoration: InputDecoration(
             hintText: hintText,
-            hintStyle: const TextStyle(color: AppColors.inkMuted),
+            hintStyle: TextStyle(color: AppColors.inkMuted),
             prefixIcon: Icon(icon, color: AppColors.inkMuted, size: 20),
             suffixIcon: isPassword
                 ? IconButton(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 import '../../models/tactical/tactical_voice_clip.dart';
 import '../messaging/voice_note_bubble.dart';
@@ -8,19 +9,22 @@ class CoachVoiceClipsPanel extends StatelessWidget {
   const CoachVoiceClipsPanel({
     super.key,
     required this.clips,
-    this.title = 'COACH VOICE',
+    this.title = 'Coach voice',
     this.subtitle,
-    this.accentColor = const Color(0xFFFF6B00),
-    this.surfaceColor = const Color(0xFF201F1F),
-    this.outlineColor = const Color(0xFF9D8F79),
-  });
+    Color? accentColor,
+    Color? surfaceColor,
+    Color? outlineColor,
+  }) : accentColorOverride = accentColor, surfaceColorOverride = surfaceColor, outlineColorOverride = outlineColor;
 
   final List<TacticalVoiceClip> clips;
   final String title;
   final String? subtitle;
-  final Color accentColor;
-  final Color surfaceColor;
-  final Color outlineColor;
+  final Color? accentColorOverride;
+  Color get accentColor => accentColorOverride ?? AppColors.primary;
+  final Color? surfaceColorOverride;
+  Color get surfaceColor => surfaceColorOverride ?? AppColors.surface;
+  final Color? outlineColorOverride;
+  Color get outlineColor => outlineColorOverride ?? AppColors.textMuted;
 
   @override
   Widget build(BuildContext context) {
@@ -34,8 +38,8 @@ class CoachVoiceClipsPanel extends StatelessWidget {
           style: TextStyle(
             color: accentColor,
             fontSize: 11,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 1.2,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0,
           ),
         ),
         if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
@@ -72,9 +76,9 @@ class CoachVoiceClipsPanel extends StatelessWidget {
                         'CLIP ${i + 1}',
                         style: TextStyle(
                           color: accentColor,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.8,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0,
                         ),
                       ),
                     ),
@@ -82,7 +86,7 @@ class CoachVoiceClipsPanel extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         'Audio pending upload',
-                        style: TextStyle(color: outlineColor.withValues(alpha: 0.75), fontSize: 10),
+                        style: TextStyle(color: outlineColor.withValues(alpha: 0.75), fontSize: 11),
                       ),
                     ],
                   ],
@@ -91,7 +95,7 @@ class CoachVoiceClipsPanel extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     clip.transcript,
-                    style: const TextStyle(color: Colors.white70, fontSize: 14, height: 1.45),
+                    style: TextStyle(color: AppColors.textSecondary, fontSize: 14, height: 1.45),
                   ),
                 ],
                 if (clip.canPlay) ...[

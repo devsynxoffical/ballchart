@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:provider/provider.dart';
 import 'package:ballchart/features/inbox/viewmodel/inbox_viewmodel.dart';
 import 'package:ballchart/features/messaging/view/conversations_list_screen.dart';
@@ -7,11 +8,12 @@ import 'package:ballchart/core/widgets/notification_panel.dart';
 class MessagesIconButton extends StatelessWidget {
   const MessagesIconButton({
     super.key,
-    this.iconColor = const Color(0xFFFF6B00),
+    Color? iconColor,
     this.iconSize = 26,
-  });
+  }) : iconColorOverride = iconColor;
 
-  final Color iconColor;
+  final Color? iconColorOverride;
+  Color get iconColor => iconColorOverride ?? AppColors.primary;
   final double iconSize;
 
   @override
@@ -43,11 +45,12 @@ class MessagesIconButton extends StatelessWidget {
 class NotificationBellButton extends StatelessWidget {
   const NotificationBellButton({
     super.key,
-    this.iconColor = const Color(0xFFFF6B00),
+    Color? iconColor,
     this.iconSize = 26,
-  });
+  }) : iconColorOverride = iconColor;
 
-  final Color iconColor;
+  final Color? iconColorOverride;
+  Color get iconColor => iconColorOverride ?? AppColors.primary;
   final double iconSize;
 
   @override
@@ -104,26 +107,26 @@ class _BadgedIcon extends StatelessWidget {
                     width: 10,
                     height: 10,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFF6B00),
+                      color: AppColors.primary,
                       shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFF131313), width: 1.5),
+                      border: Border.all(color: AppColors.bg, width: 1.5),
                     ),
                   )
                 : Container(
                     padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                     constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFF6B00),
+                      color: AppColors.primary,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFF131313), width: 1),
+                      border: Border.all(color: AppColors.bg, width: 1),
                     ),
                     child: Text(
                       badgeCount > 99 ? '99+' : '$badgeCount',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.black,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w900,
+                      style: TextStyle(
+                        color: AppColors.onPrimary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
                         height: 1.1,
                       ),
                     ),

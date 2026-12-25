@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 class BattleHeader extends StatelessWidget {
   const BattleHeader();
@@ -7,19 +8,19 @@ class BattleHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: const [
+      children: [
         Text(
           'Training Battle',
           style: TextStyle(
             fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
         ),
         SizedBox(height: 6),
         Text(
           'Complete tasks to earn points and climb the ranks',
-          style: TextStyle(color: Colors.white60),
+          style: TextStyle(color: AppColors.textMuted),
         ),
       ],
     );

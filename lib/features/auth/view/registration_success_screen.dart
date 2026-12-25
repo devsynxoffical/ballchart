@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import '../../../routes/routes_names.dart';
 import 'academy_setup_guide_sheet.dart';
 
@@ -7,9 +8,9 @@ class RegistrationSuccessScreen extends StatelessWidget {
   const RegistrationSuccessScreen({super.key, required this.role});
 
   // BallChart Design Colors
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color bgColor = Color(0xFF0A0C10);
-  static const Color cardColor = Color(0xFF1E293B); // slate-800
+  static Color get primaryColor => AppColors.primary;
+  static Color get bgColor => AppColors.bg;
+  static Color get cardColor => AppColors.surface; // slate-800
 
   @override
   Widget build(BuildContext context) {
@@ -19,12 +20,12 @@ class RegistrationSuccessScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Registration Success',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+          style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
         ),
       ),
       body: Stack(
@@ -40,7 +41,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: primaryColor.withOpacity(0.04),
                 boxShadow: [
-                  BoxShadow(color: primaryColor.withOpacity(0.06), blurRadius: 150, spreadRadius: 80),
+                  BoxShadow(color: AppColors.cardShadow, blurRadius: 150, spreadRadius: 80),
                 ],
               ),
             ),
@@ -90,21 +91,21 @@ class RegistrationSuccessScreen extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                             decoration: BoxDecoration(
                               color: primaryColor.withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(16),
                               border: Border.all(color: primaryColor.withOpacity(0.3)),
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(Icons.check_circle, color: primaryColor, size: 14),
                                 SizedBox(width: 6),
                                 Text(
-                                  'VERIFIED',
+                                  'Verified',
                                   style: TextStyle(
                                     color: primaryColor,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 1,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 0,
                                   ),
                                 ),
                               ],
@@ -114,7 +115,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
                         const Positioned(
                           left: 16,
                           bottom: 16,
-                          child: _PillLabel(text: 'ACADEMY LIVE'),
+                          child: _PillLabel(text: 'Academy live'),
                         ),
                       ],
                     ),
@@ -127,27 +128,27 @@ class RegistrationSuccessScreen extends StatelessWidget {
                     height: 74,
                     decoration: BoxDecoration(
                       color: primaryColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: primaryColor.withOpacity(0.3)),
                       boxShadow: [
                         BoxShadow(
-                          color: primaryColor.withOpacity(0.15),
+                          color: AppColors.cardShadow,
                           blurRadius: 30,
                         )
                       ]
                     ),
-                    child: const Icon(Icons.workspace_premium_rounded, color: primaryColor, size: 38),
+                    child: Icon(Icons.workspace_premium_rounded, color: primaryColor, size: 38),
                   ),
                   const SizedBox(height: 24),
 
                   // Texts
-                  const Text(
+                  Text(
                     'Welcome to the\nAcademy!',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 32,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       fontStyle: FontStyle.italic,
                       height: 1.1,
                       letterSpacing: -0.5,
@@ -157,12 +158,12 @@ class RegistrationSuccessScreen extends StatelessWidget {
                   RichText(
                     textAlign: TextAlign.center,
                     text: TextSpan(
-                      style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 16, height: 1.5),
-                      children: const [
+                      style: TextStyle(color: AppColors.textPrimary.withOpacity(0.7), fontSize: 16, height: 1.5),
+                      children: [
                         TextSpan(text: 'Your basketball academy is now\nofficially registered on '),
                         TextSpan(
                           text: 'BallChart',
-                          style: TextStyle(color: primaryColor, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: primaryColor, fontWeight: FontWeight.w600),
                         ),
                         TextSpan(text: '.\nGet ready to scout, track, and lead\nyour team to victory.'),
                       ],
@@ -173,9 +174,9 @@ class RegistrationSuccessScreen extends StatelessWidget {
                   // Stat Cards
                   const Row(
                     children: [
-                      Expanded(child: _StatCard(icon: Icons.groups_rounded, title: 'ROSTER', value: 'Empty')),
+                      Expanded(child: _StatCard(icon: Icons.groups_rounded, title: 'Roster', value: 'Empty')),
                       SizedBox(width: 16),
-                      Expanded(child: _StatCard(icon: Icons.insert_chart_outlined_rounded, title: 'ANALYTICS', value: 'Ready')),
+                      Expanded(child: _StatCard(icon: Icons.insert_chart_outlined_rounded, title: 'Analytics', value: 'Ready')),
                     ],
                   ),
                   const SizedBox(height: 48),
@@ -203,7 +204,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text('GO TO DASHBOARD', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 0.5)),
+                          Text('Go to dashboard', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, letterSpacing: 0)),
                           SizedBox(width: 8),
                           Icon(Icons.arrow_forward_rounded),
                         ],
@@ -219,8 +220,8 @@ class RegistrationSuccessScreen extends StatelessWidget {
                     ),
                     child: Text.rich(
                       TextSpan(
-                        style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 14),
-                        children: const [
+                        style: TextStyle(color: AppColors.textPrimary.withOpacity(0.5), fontSize: 14),
+                        children: [
                           TextSpan(text: 'Need help setting up? '),
                           TextSpan(
                             text: 'View Guide',
@@ -268,11 +269,11 @@ class _PillLabel extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           color: RegistrationSuccessScreen.bgColor,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
           fontSize: 11,
-          letterSpacing: 0.8,
+          letterSpacing: 0,
         ),
       ),
     );
@@ -292,7 +293,7 @@ class _StatCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: RegistrationSuccessScreen.cardColor.withOpacity(0.2),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF334155)), // slate-700
+        border: Border.all(color: AppColors.border), // slate-700
       ),
       child: Column(
         children: [
@@ -301,19 +302,19 @@ class _StatCard extends StatelessWidget {
           Text(
             title, 
             style: TextStyle(
-              color: Colors.white.withOpacity(0.5), 
+              color: AppColors.textPrimary.withOpacity(0.5), 
               fontSize: 12, 
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.0,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             value, 
-            style: const TextStyle(
-              color: Colors.white, 
+            style: TextStyle(
+              color: AppColors.textPrimary, 
               fontSize: 20, 
-              fontWeight: FontWeight.bold
+              fontWeight: FontWeight.w600
             ),
           ),
         ],

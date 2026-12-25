@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/utils/text_format.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:provider/provider.dart';
 import '../../../features/profile/viewmodel/profile_viewmodel.dart';
 import '../../constants/colors.dart';
@@ -33,11 +35,11 @@ class Header extends StatelessWidget {
       case 'assistant_coach':
         return const Color(0xFF8B5CF6);
       case 'coach':
-        return const Color(0xFF3B82F6);
+        return AppColors.info;
       case 'player':
-        return const Color(0xFF10B981);
+        return AppColors.success;
       default:
-        return Colors.white54;
+        return AppColors.textMuted;
     }
   }
 
@@ -72,11 +74,11 @@ class Header extends StatelessWidget {
             child: Center(
               child:
               Text(
-                displayName.isNotEmpty ? displayName[0].toUpperCase() : 'C',
-                style: const TextStyle(
-                  color: Colors.white,
+                displayName.isNotEmpty ? displayName[0].displayCase : 'C',
+                style: TextStyle(
+                  color: AppColors.textPrimary,
                   fontSize: 20,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -89,10 +91,10 @@ class Header extends StatelessWidget {
               children: [
                 Text(
                   displayName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
                     height: 1.2,
                   ),
                 ),
@@ -101,8 +103,8 @@ class Header extends StatelessWidget {
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white60,
+                  style: TextStyle(
+                    color: AppColors.textMuted,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
@@ -110,8 +112,8 @@ class Header extends StatelessWidget {
               ],
             ),
           ),
-          const MessagesIconButton(iconColor: AppColors.yellow, iconSize: 24),
-          const NotificationBellButton(iconColor: AppColors.yellow, iconSize: 24),
+          MessagesIconButton(iconColor: AppColors.yellow, iconSize: 24),
+          NotificationBellButton(iconColor: AppColors.yellow, iconSize: 24),
           const SizedBox(width: 4),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -125,9 +127,9 @@ class Header extends StatelessWidget {
                 roleLabel,
                 style: TextStyle(
                   color: badgeColor,
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.4,
+                  letterSpacing: 0,
                 ),
               ),
           ),

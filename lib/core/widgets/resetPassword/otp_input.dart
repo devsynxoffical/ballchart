@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 class OtpInput extends StatelessWidget {
   final int length;
@@ -16,12 +17,12 @@ class OtpInput extends StatelessWidget {
           height: 52,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: Colors.white10,
+            color: AppColors.fg(0.08),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Text(
+          child: Text(
             '',
-            style: TextStyle(color: Colors.white, fontSize: 18),
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 18),
           ),
         ),
       ),

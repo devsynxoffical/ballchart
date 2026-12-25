@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 import '../../constants/colors.dart';
 
@@ -26,14 +27,14 @@ class RankProgressCard extends StatelessWidget {
         gradient: const LinearGradient(
           colors: [Color(0xFF4C1D95), Color(0xFF1E3A8A)],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 26,
             backgroundColor: Colors.pinkAccent,
-            child: const Icon(Icons.star, color: AppColors.yellow),
+            child: Icon(Icons.star, color: AppColors.yellow),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -44,8 +45,8 @@ class RankProgressCard extends StatelessWidget {
                   children: [
                     Text(
                       rankName,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w600,
                         fontSize: 16,
                       ),
@@ -53,7 +54,7 @@ class RankProgressCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       'Rank #${user.rank > 0 ? user.rank : currentRankLevel}', 
-                      style: const TextStyle(color: Colors.white70, fontSize: 12),
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                     ),
                   ],
                 ),
@@ -62,7 +63,7 @@ class RankProgressCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                   child: LinearProgressIndicator(
                     value: progress,
-                    backgroundColor: Colors.white24,
+                    backgroundColor: AppColors.fg(0.22),
                     color: Colors.purpleAccent,
                     minHeight: 6,
                   ),
@@ -70,7 +71,7 @@ class RankProgressCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   '$pointsToNext more points to next level! 🏆',
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                 ),
               ],
             ),
@@ -78,8 +79,8 @@ class RankProgressCard extends StatelessWidget {
           const SizedBox(width: 10),
           Text(
             '$points pts',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppColors.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),

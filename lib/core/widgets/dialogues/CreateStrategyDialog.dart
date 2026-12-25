@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:ballchart/core/constants/colors.dart';
 
 import 'package:flutter/material.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
@@ -40,10 +41,10 @@ class CreateStrategyDialog extends StatefulWidget {
 }
 
 class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color surfaceContainer = Color(0xFF201F1F);
-  static const Color surfaceHigh = Color(0xFF2A2A2A);
-  static const Color outlineColor = Color(0xFF9D8F79);
+  static Color get primaryColor => AppColors.primary;
+  static Color get surfaceContainer => AppColors.surface;
+  static Color get surfaceHigh => AppColors.surfaceAlt;
+  static Color get outlineColor => AppColors.textMuted;
 
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -59,10 +60,10 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
   bool _isLoading = false;
 
   final List<Map<String, dynamic>> _strategyTypes = [
-    {'id': 'offense', 'name': 'OFFENSE', 'icon': Icons.sports_basketball, 'color': primaryColor},
-    {'id': 'defense', 'name': 'DEFENSE', 'icon': Icons.shield, 'color': Colors.red},
-    {'id': 'transition', 'name': 'TRANSITION', 'icon': Icons.swap_horiz, 'color': Colors.blue},
-    {'id': 'inbound', 'name': 'INBOUND / ATO', 'icon': Icons.sports_basketball, 'color': Colors.purple},
+    {'id': 'offense', 'name': 'Offense', 'icon': Icons.sports_basketball, 'color': primaryColor},
+    {'id': 'defense', 'name': 'Defense', 'icon': Icons.shield, 'color': AppColors.danger},
+    {'id': 'transition', 'name': 'Transition', 'icon': Icons.swap_horiz, 'color': AppColors.info},
+    {'id': 'inbound', 'name': 'Inbound / ATO', 'icon': Icons.sports_basketball, 'color': Colors.purple},
   ];
 
   final List<String> _commonPlays = BasketballStrategy.commonPlays;
@@ -166,7 +167,7 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
 
     if (error != null) {
       AppMessenger.showSnackBar(context, 
-        SnackBar(content: Text(error), backgroundColor: Colors.red),
+        SnackBar(content: Text(error), backgroundColor: AppColors.danger),
       );
       return false;
     }
@@ -181,7 +182,7 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
 
     return Dialog(
       backgroundColor: surfaceContainer,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Container(
         width: MediaQuery.of(context).size.width * 0.9,
         constraints: const BoxConstraints(maxHeight: 800),
@@ -209,13 +210,12 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'CREATE STRATEGY',
+                        Text(
+                          'Create strategy',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             fontSize: 20,
-                            fontWeight: FontWeight.w900,
-                            fontFamily: 'Space Grotesk',
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         Text(
@@ -227,7 +227,7 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close, color: outlineColor),
+                    icon: Icon(Icons.close, color: outlineColor),
                   ),
                 ],
               ),
@@ -239,7 +239,7 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _sectionTitle('1', 'STRATEGY TYPE'),
+                    _sectionTitle('1', 'Strategy type'),
                     const SizedBox(height: 12),
                     SizedBox(
                       height: 80,
@@ -270,9 +270,9 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
                                     type['name'],
                                     style: TextStyle(
                                       color: isSelected ? type['color'] : outlineColor,
-                                      fontSize: 10,
+                                      fontSize: 11,
                                       fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.5,
+                                      letterSpacing: 0,
                                     ),
                                   ),
                                 ],
@@ -283,9 +283,9 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    _buildInputField('STRATEGY NAME', _titleController, 'e.g. Horns flare vs zone'),
+                    _buildInputField('Strategy name', _titleController, 'e.g. Horns flare vs zone'),
                     const SizedBox(height: 16),
-                    _buildInputField('DESCRIPTION', _descriptionController, 'Coaching points, reads, counters…', maxLines: 3),
+                    _buildInputField('Description', _descriptionController, 'Coaching points, reads, counters…', maxLines: 3),
                     const SizedBox(height: 24),
 
                     if (widget.entry == StrategyCreationEntry.videoFirst) ...[
@@ -293,11 +293,11 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
                       const SizedBox(height: 8),
                       Text(
                         'Paste a YouTube, Hudl, or direct .mp4 / HLS link. Players open it from the strategy card.',
-                        style: TextStyle(color: outlineColor.withOpacity(0.85), fontSize: 10, height: 1.3),
+                        style: TextStyle(color: outlineColor.withOpacity(0.85), fontSize: 11, height: 1.3),
                       ),
                       const SizedBox(height: 12),
                       _buildInputField(
-                        'VIDEO URL',
+                        'Video URL',
                         _videoUrlController,
                         'https://youtube.com/watch?v=… or https://youtu.be/…',
                       ),
@@ -363,11 +363,11 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
                       const SizedBox(height: 8),
                       Text(
                         'Add a YouTube, Hudl, or direct video URL so players can watch the play.',
-                        style: TextStyle(color: outlineColor.withOpacity(0.85), fontSize: 10, height: 1.3),
+                        style: TextStyle(color: outlineColor.withOpacity(0.85), fontSize: 11, height: 1.3),
                       ),
                       const SizedBox(height: 12),
                       _buildInputField(
-                        'VIDEO URL',
+                        'Video URL',
                         _videoUrlController,
                         'https://youtube.com/watch?v=… or https://youtu.be/…',
                       ),
@@ -393,17 +393,17 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
                     const SizedBox(height: 8),
                     Text(
                       'Hudl, Google Doc, or long-form scouting — separate from the clip above.',
-                      style: TextStyle(color: outlineColor.withOpacity(0.85), fontSize: 10, height: 1.3),
+                      style: TextStyle(color: outlineColor.withOpacity(0.85), fontSize: 11, height: 1.3),
                     ),
                     const SizedBox(height: 12),
-                    _buildInputField('REFERENCE URL', _referenceUrlController, 'https://…'),
+                    _buildInputField('Reference URL', _referenceUrlController, 'https://…'),
                     const SizedBox(height: 24),
 
                     _sectionTitle(
                       widget.entry == StrategyCreationEntry.videoFirst
                           ? '5'
                           : (widget.entry == StrategyCreationEntry.textOnly ? '4' : '5'),
-                      'KEY PLAYS / CUES',
+                      'Key plays and cues',
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -411,12 +411,12 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
                       children: [
                         Text(
                           '${_plays.length} items',
-                          style: TextStyle(color: outlineColor, fontSize: 10),
+                          style: TextStyle(color: outlineColor, fontSize: 11),
                         ),
                         TextButton.icon(
                           onPressed: _openTacticalLab,
-                          icon: const Icon(Icons.grid_4x4, size: 14, color: primaryColor),
-                          label: const Text('DESIGN IN LAB', style: TextStyle(color: primaryColor, fontSize: 10, fontWeight: FontWeight.bold)),
+                          icon: Icon(Icons.grid_4x4, size: 14, color: primaryColor),
+                          label: Text('Design in lab', style: TextStyle(color: primaryColor, fontSize: 11, fontWeight: FontWeight.w600)),
                         ),
                       ],
                     ),
@@ -426,7 +426,7 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
                         Expanded(
                           child: TextField(
                             controller: _playController,
-                            style: const TextStyle(color: Colors.white),
+                            style: TextStyle(color: AppColors.textPrimary),
                             decoration: InputDecoration(
                               hintText: 'Add a play or cue…',
                               hintStyle: TextStyle(color: outlineColor.withOpacity(0.5)),
@@ -453,7 +453,7 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
                               color: primaryColor,
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Icon(Icons.add, color: Colors.black),
+                            child: Icon(Icons.add, color: AppColors.onPrimary),
                           ),
                         ),
                       ],
@@ -472,10 +472,10 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                             decoration: BoxDecoration(
                               color: surfaceHigh,
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(16),
                               border: Border.all(color: outlineColor.withOpacity(0.2)),
                             ),
-                            child: Text(play, style: TextStyle(color: outlineColor, fontSize: 10)),
+                            child: Text(play, style: TextStyle(color: outlineColor, fontSize: 11)),
                           ),
                         );
                       }).toList(),
@@ -498,12 +498,12 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
                               Expanded(
                                 child: Text(
                                   '${index + 1}. $play',
-                                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                                  style: TextStyle(color: AppColors.textPrimary, fontSize: 14),
                                 ),
                               ),
                               GestureDetector(
                                 onTap: () => setState(() => _plays.removeAt(index)),
-                                child: Icon(Icons.remove_circle, color: Colors.red.withOpacity(0.7), size: 20),
+                                child: Icon(Icons.remove_circle, color: AppColors.danger.withOpacity(0.7), size: 20),
                               ),
                             ],
                           ),
@@ -519,7 +519,7 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
                         Expanded(
                           child: TextField(
                             controller: _tagController,
-                            style: const TextStyle(color: Colors.white),
+                            style: TextStyle(color: AppColors.textPrimary),
                             onSubmitted: (_) => _addTag(),
                             decoration: InputDecoration(
                               hintText: 'Add tag…',
@@ -570,7 +570,7 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(color: outlineColor.withOpacity(0.2)),
                             ),
-                            child: Text(t, style: TextStyle(color: outlineColor, fontSize: 10)),
+                            child: Text(t, style: TextStyle(color: outlineColor, fontSize: 11)),
                           ),
                         );
                       }).toList(),
@@ -614,12 +614,12 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
-                      child: const Text(
-                        'CANCEL',
+                      child: Text(
+                        'Cancel',
                         style: TextStyle(
                           color: outlineColor,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                         ),
                       ),
                     ),
@@ -631,22 +631,22 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
                       onPressed: _isLoading ? null : _createStrategy,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryColor,
-                        foregroundColor: Colors.black,
+                        foregroundColor: AppColors.onPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         elevation: 0,
                       ),
                       child: _isLoading
-                          ? const SizedBox(
+                          ? SizedBox(
                               height: 20,
                               width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary),
                             )
                           : const Text(
-                              'CREATE STRATEGY',
+                              'Create strategy',
                               style: TextStyle(
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 1,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0,
                               ),
                             ),
                     ),
@@ -673,13 +673,13 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
           ),
           child: Text(
             num,
-            style: const TextStyle(color: primaryColor, fontSize: 11, fontWeight: FontWeight.w900),
+            style: TextStyle(color: primaryColor, fontSize: 11, fontWeight: FontWeight.w700),
           ),
         ),
         const SizedBox(width: 8),
         Text(
           label,
-          style: const TextStyle(color: primaryColor, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1),
+          style: TextStyle(color: primaryColor, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0),
         ),
       ],
     );
@@ -706,12 +706,12 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
       children: [
         Text(
           label,
-          style: const TextStyle(color: primaryColor, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1),
+          style: TextStyle(color: primaryColor, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0),
         ),
         const SizedBox(height: 8),
         TextField(
           controller: controller,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: AppColors.textPrimary),
           maxLines: maxLines,
           decoration: InputDecoration(
             hintText: hint,
@@ -728,7 +728,7 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: primaryColor),
+              borderSide: BorderSide(color: primaryColor),
             ),
           ),
         ),
@@ -791,7 +791,7 @@ class _CreateStrategyDialogState extends State<CreateStrategyDialog> {
       AppMessenger.showSnackBar(context, 
         SnackBar(
           content: Text('Failed to create strategy: $e'),
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.danger,
         ),
       );
     } finally {

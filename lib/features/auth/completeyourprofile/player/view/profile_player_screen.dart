@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../core/widgets/completeProfile_Player/ExperienceSelector.dart';
@@ -18,7 +19,7 @@ class _ProfilePlayerScreenState extends State<CompleteProfilePlayerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF020617),
+      backgroundColor: AppColors.bg,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -34,25 +35,25 @@ class _ProfilePlayerScreenState extends State<CompleteProfilePlayerScreen> {
                         Container(
                           width: 56,
                           height: 56,
-                          decoration: const BoxDecoration(
-                            color: Colors.blue,
+                          decoration: BoxDecoration(
+                            color: AppColors.info,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.edit, color: Colors.white),
+                          child: Icon(Icons.edit, color: AppColors.textPrimary),
                         ),
                         const SizedBox(height: 12),
-                        const Text(
+                        Text(
                           'Complete Your Profile',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             fontSize: 26,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
+                        Text(
                           'Help us personalize your BallChart experience',
-                          style: TextStyle(color: Colors.white60),
+                          style: TextStyle(color: AppColors.textMuted),
                         ),
                       ],
                     ),
@@ -106,13 +107,13 @@ class _ProfilePlayerScreenState extends State<CompleteProfilePlayerScreen> {
                   TextField(
                     controller: vm.playerAdditionalGoalsController,
                     maxLines: 4,
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: AppColors.textPrimary),
                     decoration: InputDecoration(
                       hintText:
                       'E.g. Master three-point shots, improve defensive skills...',
-                      hintStyle: const TextStyle(color: Colors.white38),
+                      hintStyle: TextStyle(color: AppColors.textHint),
                       filled: true,
-                      fillColor: const Color(0xFF1E293B),
+                      fillColor: AppColors.surface,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide.none,
@@ -129,15 +130,15 @@ class _ProfilePlayerScreenState extends State<CompleteProfilePlayerScreen> {
                     width: double.infinity,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
+                        backgroundColor: AppColors.info,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
                       onPressed: () => vm.completePlayerProfile(context),
-                      child: const Text('Complete Profile',style: TextStyle(
-                        color: Colors.white
+                      child: Text('Complete Profile',style: TextStyle(
+                        color: AppColors.textPrimary
                       ),),
                     ),
                   ),
@@ -153,7 +154,7 @@ class _ProfilePlayerScreenState extends State<CompleteProfilePlayerScreen> {
   /// Helpers
   Widget _label(String text) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
-    child: Text(text, style: const TextStyle(color: Colors.white)),
+    child: Text(text, style: TextStyle(color: AppColors.textPrimary)),
   );
 
   Widget _dropdown({
@@ -164,10 +165,10 @@ class _ProfilePlayerScreenState extends State<CompleteProfilePlayerScreen> {
   }) {
     return DropdownButtonFormField<String>(
       value: value,
-      dropdownColor: const Color(0xFF1E293B),
+      dropdownColor: AppColors.surface,
       decoration: InputDecoration(
         filled: true,
-        fillColor: const Color(0xFF1E293B),
+        fillColor: AppColors.surface,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide.none,

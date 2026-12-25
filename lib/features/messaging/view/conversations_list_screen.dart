@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
 import 'package:provider/provider.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
@@ -14,10 +15,10 @@ import 'package:ballchart/features/profile/viewmodel/profile_viewmodel.dart';
 class ConversationsListScreen extends StatefulWidget {
   const ConversationsListScreen({super.key});
 
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color bgColor = Color(0xFF131313);
-  static const Color surfaceHigh = Color(0xFF2A2A2A);
-  static const Color outlineColor = Color(0xFF9D8F79);
+  static Color get primaryColor => AppColors.primary;
+  static Color get bgColor => AppColors.bg;
+  static Color get surfaceHigh => AppColors.surfaceAlt;
+  static Color get outlineColor => AppColors.textMuted;
 
   @override
   State<ConversationsListScreen> createState() => _ConversationsListScreenState();
@@ -191,14 +192,14 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
               height: 4,
               decoration: BoxDecoration(color: ConversationsListScreen.outlineColor, borderRadius: BorderRadius.circular(2)),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(16),
               child: Text(
-                'NEW MESSAGE',
+                'New message',
                 style: TextStyle(
                   color: ConversationsListScreen.primaryColor,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 2,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0,
                   fontSize: 12,
                 ),
               ),
@@ -215,10 +216,10 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
                       imageUrl: c.avatarUrl,
                       size: 48,
                     ),
-                    title: Text(c.username, style: const TextStyle(color: Colors.white)),
+                    title: Text(c.username, style: TextStyle(color: AppColors.textPrimary)),
                     subtitle: Text(
                       c.role.replaceAll('_', ' '),
-                      style: const TextStyle(color: ConversationsListScreen.outlineColor, fontSize: 12),
+                      style: TextStyle(color: ConversationsListScreen.outlineColor, fontSize: 12),
                     ),
                     onTap: () => Navigator.pop(ctx, c),
                   );
@@ -254,7 +255,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
     } catch (e) {
       if (mounted) {
         AppMessenger.showSnackBar(context, 
-          SnackBar(content: Text('$e'), backgroundColor: Colors.redAccent),
+          SnackBar(content: Text('$e'), backgroundColor: AppColors.danger),
         );
       }
     }
@@ -267,19 +268,19 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
       appBar: AppBar(
         backgroundColor: ConversationsListScreen.bgColor,
         elevation: 0,
-        title: const Text(
-          'MESSAGES',
+        title: Text(
+          'Messages',
           style: TextStyle(
             color: ConversationsListScreen.primaryColor,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 2,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0,
             fontSize: 14,
           ),
         ),
         actions: [
           IconButton(
             tooltip: 'New message',
-            icon: const Icon(Icons.add_comment_outlined, color: ConversationsListScreen.primaryColor),
+            icon: Icon(Icons.add_comment_outlined, color: ConversationsListScreen.primaryColor),
             onPressed: _loading ? null : _openNewMessage,
           ),
         ],
@@ -287,7 +288,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: _loading ? null : _openNewMessage,
         backgroundColor: ConversationsListScreen.primaryColor,
-        foregroundColor: Colors.black,
+        foregroundColor: AppColors.onPrimary,
         child: const Icon(Icons.chat_bubble_outline),
       ),
       body: _buildBody(),
@@ -302,11 +303,11 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(_error!, style: const TextStyle(color: Colors.white70), textAlign: TextAlign.center),
+              Text(_error!, style: TextStyle(color: AppColors.textSecondary), textAlign: TextAlign.center),
               const SizedBox(height: 16),
               TextButton(
                 onPressed: _load,
-                child: const Text('Retry', style: TextStyle(color: ConversationsListScreen.primaryColor)),
+                child: Text('Retry', style: TextStyle(color: ConversationsListScreen.primaryColor)),
               ),
             ],
           ),
@@ -320,9 +321,9 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
       return Column(
         children: [
           if (_loading)
-            const LinearProgressIndicator(
+            LinearProgressIndicator(
               minHeight: 2,
-              backgroundColor: Color(0xFF1A1A1A),
+              backgroundColor: AppColors.surface,
               color: ConversationsListScreen.primaryColor,
             ),
           Expanded(
@@ -340,15 +341,15 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
                     else ...[
                       Icon(Icons.forum_outlined, size: 56, color: ConversationsListScreen.outlineColor.withValues(alpha: 0.6)),
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         'No conversations yet',
                         style: TextStyle(color: ConversationsListScreen.outlineColor, fontSize: 16),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'Tap + for a direct message. Team group chats appear here when you’re on a roster.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.white38, fontSize: 12),
+                        style: TextStyle(color: AppColors.textHint, fontSize: 12),
                       ),
                     ],
                   ],
@@ -363,9 +364,9 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
     return Column(
       children: [
         if (_loading)
-          const LinearProgressIndicator(
+          LinearProgressIndicator(
             minHeight: 2,
-            backgroundColor: Color(0xFF1A1A1A),
+            backgroundColor: AppColors.surface,
             color: ConversationsListScreen.primaryColor,
           ),
         Expanded(
@@ -400,7 +401,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
                     ? CircleAvatar(
                         radius: 26,
                         backgroundColor: ConversationsListScreen.surfaceHigh,
-                        child: const Icon(Icons.groups_rounded, color: ConversationsListScreen.primaryColor, size: 28),
+                        child: Icon(Icons.groups_rounded, color: ConversationsListScreen.primaryColor, size: 28),
                       )
                     : MessagingAvatar(
                         name: name,
@@ -411,7 +412,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
               ),
               title: Text(
                 name,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
               ),
               subtitle: Text(
                 subtitle,
@@ -438,7 +439,7 @@ class _ConversationsListScreenState extends State<ConversationsListScreen> {
                       ),
                       child: Text(
                         item.unreadCount > 99 ? '99+' : '${item.unreadCount}',
-                        style: const TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.w900),
+                        style: TextStyle(color: AppColors.onPrimary, fontSize: 11, fontWeight: FontWeight.w700),
                       ),
                     ),
                   if (trailingText.isNotEmpty)

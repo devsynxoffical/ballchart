@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
 import 'package:ballchart/features/auth/forgotpassword/viewmodel/email_viewmodel.dart';
 
@@ -14,10 +15,10 @@ class _EnterEmailScreenState extends State<EnterEmailScreen> {
   final TextEditingController _emailController = TextEditingController();
 
   // BallChart Design Colors
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color bgColor = Color(0xFF0A0C10);
-  static const Color fieldBgColor = Color(0x801E293B);
-  static const Color fieldBorderColor = Color(0xFF334155);
+  static Color get primaryColor => AppColors.primary;
+  static Color get bgColor => AppColors.bg;
+  static Color get fieldBgColor => AppColors.surfaceAlt;
+  static Color get fieldBorderColor => AppColors.border;
 
   @override
   void dispose() {
@@ -43,7 +44,7 @@ class _EnterEmailScreenState extends State<EnterEmailScreen> {
                 shape: BoxShape.circle,
                 color: primaryColor.withOpacity(0.03),
                 boxShadow: [
-                  BoxShadow(color: primaryColor.withOpacity(0.04), blurRadius: 150, spreadRadius: 80),
+                  BoxShadow(color: AppColors.cardShadow, blurRadius: 150, spreadRadius: 80),
                 ],
               ),
             ),
@@ -58,7 +59,7 @@ class _EnterEmailScreenState extends State<EnterEmailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                           IconButton(
-                            icon: const Icon(Icons.arrow_back, color: Colors.white),
+                            icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
                             onPressed: () => Navigator.pop(context),
                           ),
                           const SizedBox(height: 32),
@@ -72,13 +73,13 @@ class _EnterEmailScreenState extends State<EnterEmailScreen> {
                               borderRadius: BorderRadius.circular(12),
                               boxShadow: [
                                 BoxShadow(
-                                  color: primaryColor.withOpacity(0.3),
+                                  color: AppColors.cardShadow,
                                   blurRadius: 20,
                                 ),
                               ],
                             ),
                             alignment: Alignment.center,
-                            child: const Icon(
+                            child: Icon(
                               Icons.lock_reset_rounded,
                               color: bgColor,
                               size: 38,
@@ -86,12 +87,12 @@ class _EnterEmailScreenState extends State<EnterEmailScreen> {
                           ),
                           const SizedBox(height: 32),
 
-                          const Text(
+                          Text(
                             'Forgot Password',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               fontSize: 36,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w700,
                               fontStyle: FontStyle.italic,
                               letterSpacing: -1,
                             ),
@@ -100,7 +101,7 @@ class _EnterEmailScreenState extends State<EnterEmailScreen> {
                           Text(
                             'No worries, it happens. Enter the email address associated with your BallChart account and we\'ll send you a link to reset your password.',
                             style: TextStyle(
-                              color: Colors.white.withOpacity(0.7),
+                              color: AppColors.textPrimary.withOpacity(0.7),
                               fontSize: 16,
                               height: 1.5,
                             ),
@@ -108,13 +109,13 @@ class _EnterEmailScreenState extends State<EnterEmailScreen> {
                           const SizedBox(height: 48),
 
                           // Email Field
-                          const Text(
-                            'EMAIL ADDRESS',
+                          Text(
+                            'Email address',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.5,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0,
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -126,13 +127,13 @@ class _EnterEmailScreenState extends State<EnterEmailScreen> {
                             ),
                             child: TextField(
                               controller: _emailController,
-                              style: const TextStyle(color: Colors.white, fontSize: 16),
+                              style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.done,
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 hintText: 'coach@ballchart.com',
-                                hintStyle: TextStyle(color: Colors.grey),
-                                prefixIcon: Icon(Icons.mail_outline, color: Colors.grey),
+                                hintStyle: TextStyle(color: AppColors.textMuted),
+                                prefixIcon: Icon(Icons.mail_outline, color: AppColors.textMuted),
                                 border: InputBorder.none,
                                 contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 18),
                               ),
@@ -163,8 +164,8 @@ class _EnterEmailScreenState extends State<EnterEmailScreen> {
                                 EmailViewmodel.goToEnterOTP(context, widget.role);
                               },
                               child: const Text(
-                                'SEND RESET LINK',
-                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 0.5),
+                                'Send reset link',
+                                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, letterSpacing: 0),
                               ),
                             ),
                           ),
@@ -175,13 +176,13 @@ class _EnterEmailScreenState extends State<EnterEmailScreen> {
                             child: GestureDetector(
                               onTap: () => Navigator.pop(context),
                               child: RichText(
-                                text: const TextSpan(
+                                text: TextSpan(
                                   text: 'Remembered your password? ',
-                                  style: TextStyle(color: Colors.grey, fontSize: 14),
+                                  style: TextStyle(color: AppColors.textMuted, fontSize: 14),
                                   children: [
                                     TextSpan(
                                       text: 'Log in here',
-                                      style: TextStyle(color: primaryColor, fontWeight: FontWeight.bold),
+                                      style: TextStyle(color: primaryColor, fontWeight: FontWeight.w600),
                                     ),
                                   ],
                                 ),
@@ -191,15 +192,15 @@ class _EnterEmailScreenState extends State<EnterEmailScreen> {
 
                           const SizedBox(height: 48),
                           // Branding Icons
-                          const Center(
+                          Center(
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.insert_chart_outlined_rounded, color: Colors.white12, size: 28),
+                                Icon(Icons.insert_chart_outlined_rounded, color: AppColors.fg(0.10), size: 28),
                                 SizedBox(width: 32),
-                                Icon(Icons.query_stats_rounded, color: Colors.white12, size: 28),
+                                Icon(Icons.query_stats_rounded, color: AppColors.fg(0.10), size: 28),
                                 SizedBox(width: 32),
-                                Icon(Icons.bar_chart_rounded, color: Colors.white12, size: 28),
+                                Icon(Icons.bar_chart_rounded, color: AppColors.fg(0.10), size: 28),
                               ],
                             ),
                           ),

@@ -23,15 +23,15 @@ class CustomDialog extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E293B),
-          borderRadius: BorderRadius.circular(20),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSuccess ? Colors.greenAccent : Colors.redAccent,
+            color: isSuccess ? AppColors.success : AppColors.danger,
             width: 2,
           ),
           boxShadow: [
             BoxShadow(
-              color: (isSuccess ? Colors.green : Colors.red).withOpacity(0.3),
+              color: (isSuccess ? AppColors.success : AppColors.danger).withOpacity(0.3),
               blurRadius: 20,
               spreadRadius: 2,
             ),
@@ -44,22 +44,22 @@ class CustomDialog extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
-                  color: (isSuccess ? Colors.green : Colors.red).withOpacity(0.1),
+                  color: (isSuccess ? AppColors.success : AppColors.danger).withOpacity(0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   isSuccess ? Icons.check_circle : Icons.error,
-                  color: isSuccess ? Colors.green : Colors.red,
+                  color: isSuccess ? AppColors.success : AppColors.danger,
                   size: 50,
                 ),
               ),
               const SizedBox(height: 20),
               Text(
                 title,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
                   fontSize: 22,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -67,7 +67,7 @@ class CustomDialog extends StatelessWidget {
               Text(
                 message,
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.8),
+                  color: AppColors.textPrimary.withOpacity(0.8),
                   fontSize: 16,
                 ),
                 textAlign: TextAlign.center,
@@ -81,18 +81,18 @@ class CustomDialog extends StatelessWidget {
                     if (onOk != null) onOk!();
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF6B00),
+                    backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'OK',
                     style: TextStyle(
-                      color: Colors.black,
+                      color: AppColors.onPrimary,
                       fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

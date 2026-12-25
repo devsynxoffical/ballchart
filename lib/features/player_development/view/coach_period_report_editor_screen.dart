@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
 import 'package:ballchart/core/constants/relentless_program.dart';
 import 'package:ballchart/core/models/development_models.dart';
@@ -84,7 +85,7 @@ class _CoachPeriodReportEditorScreenState extends State<CoachPeriodReportEditorS
           context,
           SnackBar(
             content: Text('Could not load saved report — starting fresh. ($raw)'),
-            backgroundColor: Colors.orangeAccent,
+            backgroundColor: AppColors.primary,
           ),
         );
       }
@@ -126,7 +127,7 @@ class _CoachPeriodReportEditorScreenState extends State<CoachPeriodReportEditorS
                 ? 'Save timed out — check your connection and try again.'
                 : raw,
           ),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColors.danger,
         ),
       );
     }
@@ -145,11 +146,11 @@ class _CoachPeriodReportEditorScreenState extends State<CoachPeriodReportEditorS
       appBar: AppBar(
         backgroundColor: PlayerDevelopmentTheme.bgColor,
         title: Text(
-          'PERFORMANCE REPORT',
+          'Performance report',
           style: TextStyle(
             color: PlayerDevelopmentTheme.primaryColor,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 1.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0,
             fontSize: 13,
           ),
         ),
@@ -157,23 +158,23 @@ class _CoachPeriodReportEditorScreenState extends State<CoachPeriodReportEditorS
           TextButton(
             onPressed: _saving || _loading ? null : _save,
             child: Text(
-              'SAVE',
+              'Save',
               style: TextStyle(
                 color: PlayerDevelopmentTheme.primaryColor,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: PlayerDevelopmentTheme.primaryColor))
+          ? Center(child: CircularProgressIndicator(color: PlayerDevelopmentTheme.primaryColor))
           : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
+                      style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 16),
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -193,24 +194,24 @@ class _CoachPeriodReportEditorScreenState extends State<CoachPeriodReportEditorS
                         child: ExpansionTile(
                           collapsedBackgroundColor: PlayerDevelopmentTheme.surfaceHigh,
                           backgroundColor: PlayerDevelopmentTheme.surfaceHigh,
-                          textColor: Colors.white,
+                          textColor: AppColors.textPrimary,
                           iconColor: PlayerDevelopmentTheme.primaryColor,
                           title: Text(a.label, style: const TextStyle(fontWeight: FontWeight.w700)),
                           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                           children: [
                             Row(
                               children: [
-                                const Text('Rating (1–5)', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                                Text('Rating (1–5)', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                                 const SizedBox(width: 12),
                                 DropdownButton<int?>(
                                   value: a.rating,
                                   dropdownColor: PlayerDevelopmentTheme.surfaceHigh,
                                   items: [
-                                    const DropdownMenuItem<int?>(value: null, child: Text('—', style: TextStyle(color: Colors.white))),
+                                    DropdownMenuItem<int?>(value: null, child: Text('—', style: TextStyle(color: AppColors.textPrimary))),
                                     for (var n = 1; n <= 5; n++)
                                       DropdownMenuItem<int?>(
                                         value: n,
-                                        child: Text('$n', style: const TextStyle(color: Colors.white)),
+                                        child: Text('$n', style: TextStyle(color: AppColors.textPrimary)),
                                       ),
                                   ],
                                   onChanged: (v) => _updateArea(
@@ -282,26 +283,26 @@ class _CoachPeriodReportEditorScreenState extends State<CoachPeriodReportEditorS
                         ),
                       );
                     }),
-                    const Text('Summary', style: TextStyle(color: PlayerDevelopmentTheme.primaryColor, fontWeight: FontWeight.w800)),
+                    Text('Summary', style: TextStyle(color: PlayerDevelopmentTheme.primaryColor, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 8),
                     TextField(
                       controller: _summary,
                       minLines: 4,
                       maxLines: 8,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: AppColors.textPrimary),
                       decoration: _decoration(hint: 'Overall summary for this period'),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'Goals for next term (one per line)',
-                      style: TextStyle(color: PlayerDevelopmentTheme.primaryColor, fontWeight: FontWeight.w800),
+                      style: TextStyle(color: PlayerDevelopmentTheme.primaryColor, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: _goals,
                       minLines: 4,
                       maxLines: 10,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: AppColors.textPrimary),
                       decoration: _decoration(hint: 'Each line becomes a bullet in the PDF'),
                     ),
                     const SizedBox(height: 16),
@@ -311,14 +312,14 @@ class _CoachPeriodReportEditorScreenState extends State<CoachPeriodReportEditorS
                       onPressed: _saving ? null : _save,
                       style: FilledButton.styleFrom(
                         backgroundColor: PlayerDevelopmentTheme.primaryColor,
-                        foregroundColor: Colors.black,
+                        foregroundColor: AppColors.onPrimary,
                         minimumSize: const Size(double.infinity, 48),
                       ),
                       child: _saving
-                          ? const SizedBox(
+                          ? SizedBox(
                               height: 22,
                               width: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary),
                             )
                           : const Text('Save report'),
                     ),
@@ -341,11 +342,11 @@ class _CoachPeriodReportEditorScreenState extends State<CoachPeriodReportEditorS
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        Text(label, style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
         const SizedBox(height: 6),
         TextField(
           controller: c,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: AppColors.textPrimary),
           decoration: _decoration(),
         ),
       ],
@@ -364,13 +365,13 @@ class _CoachPeriodReportEditorScreenState extends State<CoachPeriodReportEditorS
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+          Text(label, style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
           TextFormField(
             key: ValueKey('${widget.playerId}-${widget.year}-${widget.month}-$areaKey-$keySuffix'),
             initialValue: value,
             minLines: 1,
             maxLines: 4,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
             decoration: _decoration(),
             onChanged: onChanged,
           ),

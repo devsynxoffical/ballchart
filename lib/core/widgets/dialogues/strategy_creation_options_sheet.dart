@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 import 'strategy_creation_entry.dart';
 
@@ -8,10 +9,10 @@ import 'strategy_creation_entry.dart';
 Future<StrategyCreationEntry?> showStrategyCreationOptionsSheet(
   BuildContext context,
 ) {
-  const primaryColor = Color(0xFFFF6B00);
-  const bgColor = Color(0xFF131313);
-  const surfaceHigh = Color(0xFF2A2A2A);
-  const outlineColor = Color(0xFF9D8F79);
+  final primaryColor = AppColors.primary;
+  final bgColor = AppColors.bg;
+  final surfaceHigh = AppColors.surfaceAlt;
+  final outlineColor = AppColors.textMuted;
 
   return showModalBottomSheet<StrategyCreationEntry>(
     context: context,
@@ -39,14 +40,13 @@ Future<StrategyCreationEntry?> showStrategyCreationOptionsSheet(
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'NEW STRATEGY',
+              Text(
+                'New strategy',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  fontFamily: 'Space Grotesk',
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 6),
@@ -87,9 +87,9 @@ Future<StrategyCreationEntry?> showStrategyCreationOptionsSheet(
                                     children: [
                                       Text(
                                         e.title,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.w800,
+                                        style: TextStyle(
+                                          color: AppColors.textPrimary,
+                                          fontWeight: FontWeight.w700,
                                           fontSize: 14,
                                         ),
                                       ),
@@ -119,11 +119,11 @@ Future<StrategyCreationEntry?> showStrategyCreationOptionsSheet(
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
                 child: Text(
-                  'CANCEL',
+                  'Cancel',
                   style: TextStyle(
                     color: outlineColor.withOpacity(0.9),
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 1,
+                    letterSpacing: 0,
                   ),
                 ),
               ),

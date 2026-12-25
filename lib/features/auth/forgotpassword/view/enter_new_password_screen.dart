@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
 import '../../../../routes/routes_names.dart';
 
@@ -17,10 +18,10 @@ class _EnterNewPasswordScreenState extends State<EnterNewPasswordScreen> {
   bool _isConfirmVisible = false;
 
   // BallChart Design Colors
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color bgColor = Color(0xFF0A0C10);
-  static const Color fieldBgColor = Color(0x801E293B); 
-  static const Color fieldBorderColor = Color(0xFF334155);
+  static Color get primaryColor => AppColors.primary;
+  static Color get bgColor => AppColors.bg;
+  static Color get fieldBgColor => AppColors.surfaceAlt; 
+  static Color get fieldBorderColor => AppColors.border;
 
   @override
   void dispose() {
@@ -47,7 +48,7 @@ class _EnterNewPasswordScreenState extends State<EnterNewPasswordScreen> {
                 shape: BoxShape.circle,
                 color: primaryColor.withOpacity(0.03),
                 boxShadow: [
-                  BoxShadow(color: primaryColor.withOpacity(0.04), blurRadius: 150, spreadRadius: 80),
+                  BoxShadow(color: AppColors.cardShadow, blurRadius: 150, spreadRadius: 80),
                 ],
               ),
             ),
@@ -62,7 +63,7 @@ class _EnterNewPasswordScreenState extends State<EnterNewPasswordScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(height: 32),
@@ -76,13 +77,13 @@ class _EnterNewPasswordScreenState extends State<EnterNewPasswordScreen> {
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: primaryColor.withOpacity(0.3),
+                          color: AppColors.cardShadow,
                           blurRadius: 20,
                         ),
                       ],
                     ),
                     alignment: Alignment.center,
-                    child: const Icon(
+                    child: Icon(
                       Icons.shield_rounded,
                       color: bgColor,
                       size: 38,
@@ -90,12 +91,12 @@ class _EnterNewPasswordScreenState extends State<EnterNewPasswordScreen> {
                   ),
                   const SizedBox(height: 32),
 
-                  const Text(
+                  Text(
                     'Set New Password',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 36,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       fontStyle: FontStyle.italic,
                       letterSpacing: -1,
                     ),
@@ -104,7 +105,7 @@ class _EnterNewPasswordScreenState extends State<EnterNewPasswordScreen> {
                   Text(
                     'Choose a strong password to secure your account and get back to the academy.',
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.7),
+                      color: AppColors.textPrimary.withOpacity(0.7),
                       fontSize: 16,
                       height: 1.5,
                     ),
@@ -112,7 +113,7 @@ class _EnterNewPasswordScreenState extends State<EnterNewPasswordScreen> {
                   const SizedBox(height: 40),
 
                   // Password Field
-                  _buildLabel('NEW PASSWORD'),
+                  _buildLabel('New password'),
                   const SizedBox(height: 12),
                   _buildTextField(
                     controller: _passwordController,
@@ -124,7 +125,7 @@ class _EnterNewPasswordScreenState extends State<EnterNewPasswordScreen> {
                   const SizedBox(height: 24),
 
                   // Confirm Password Field
-                  _buildLabel('CONFIRM PASSWORD'),
+                  _buildLabel('Confirm password'),
                   const SizedBox(height: 12),
                   _buildTextField(
                     controller: _confirmController,
@@ -145,12 +146,12 @@ class _EnterNewPasswordScreenState extends State<EnterNewPasswordScreen> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.info_outline, color: primaryColor, size: 20),
+                        Icon(Icons.info_outline, color: primaryColor, size: 20),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             'Use at least 8 characters with a mix of letters and numbers.',
-                            style: TextStyle(color: Colors.grey, fontSize: 13),
+                            style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                           ),
                         ),
                       ],
@@ -192,8 +193,8 @@ class _EnterNewPasswordScreenState extends State<EnterNewPasswordScreen> {
                         );
                       },
                       child: const Text(
-                        'SUBMIT NEW PASSWORD',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 0.5),
+                        'Submit new password',
+                        style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, letterSpacing: 0),
                       ),
                     ),
                   ),
@@ -211,11 +212,11 @@ class _EnterNewPasswordScreenState extends State<EnterNewPasswordScreen> {
   Widget _buildLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
-        color: Colors.white,
+      style: TextStyle(
+        color: AppColors.textPrimary,
         fontSize: 12,
-        fontWeight: FontWeight.bold,
-        letterSpacing: 1.5,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0,
       ),
     );
   }
@@ -236,13 +237,13 @@ class _EnterNewPasswordScreenState extends State<EnterNewPasswordScreen> {
       child: TextField(
         controller: controller,
         obscureText: !isVisible,
-        style: const TextStyle(color: Colors.white, fontSize: 16),
+        style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
         decoration: InputDecoration(
           hintText: hintText,
-          hintStyle: const TextStyle(color: Colors.grey),
-          prefixIcon: Icon(icon, color: Colors.grey),
+          hintStyle: TextStyle(color: AppColors.textMuted),
+          prefixIcon: Icon(icon, color: AppColors.textMuted),
           suffixIcon: IconButton(
-            icon: Icon(isVisible ? Icons.visibility_off : Icons.visibility, color: Colors.grey),
+            icon: Icon(isVisible ? Icons.visibility_off : Icons.visibility, color: AppColors.textMuted),
             onPressed: onToggle,
           ),
           border: InputBorder.none,

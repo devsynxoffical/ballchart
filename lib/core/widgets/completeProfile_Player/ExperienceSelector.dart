@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 class ExperienceSelector extends StatelessWidget {
   final String selected;
@@ -18,17 +19,17 @@ class ExperienceSelector extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.blue.withOpacity(0.2) : Colors.white10,
+            color: isSelected ? AppColors.info.withOpacity(0.2) : AppColors.fg(0.08),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isSelected ? Colors.blue : Colors.transparent,
+              color: isSelected ? AppColors.info : Colors.transparent,
             ),
           ),
           child: Center(
             child: Text(
               label,
               style: TextStyle(
-                color: isSelected ? Colors.blue : Colors.white70,
+                color: isSelected ? AppColors.info : AppColors.textSecondary,
                 fontWeight: FontWeight.w500,
               ),
             ),

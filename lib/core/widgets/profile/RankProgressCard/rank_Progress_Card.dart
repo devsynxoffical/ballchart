@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 class RankProgressCard extends StatelessWidget {
   const RankProgressCard();
@@ -8,37 +9,37 @@ class RankProgressCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF6D28D9), Color(0xFF020617)],
+        gradient: LinearGradient(
+          colors: [Color(0xFF6D28D9), AppColors.bg],
         ),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'All-Star',
             style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w600,
                 fontSize: 18),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Keep pushing to reach Captain!',
-            style: TextStyle(color: Colors.white60),
+            style: TextStyle(color: AppColors.textMuted),
           ),
           const SizedBox(height: 14),
           LinearProgressIndicator(
             value: 375 / 485,
-            backgroundColor: Colors.white24,
+            backgroundColor: AppColors.fg(0.22),
             valueColor:
             const AlwaysStoppedAnimation<Color>(Colors.pinkAccent),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             '375 / 485 pts',
-            style: TextStyle(color: Colors.white60, fontSize: 12),
+            style: TextStyle(color: AppColors.textMuted, fontSize: 12),
           ),
         ],
       ),

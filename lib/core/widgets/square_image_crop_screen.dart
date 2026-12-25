@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:ballchart/core/constants/colors.dart';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -18,8 +19,8 @@ class SquareImageCropScreen extends StatefulWidget {
 }
 
 class _SquareImageCropScreenState extends State<SquareImageCropScreen> {
-  static const Color _primary = Color(0xFFFF6B00);
-  static const Color _bg = Color(0xFF131313);
+  static Color get _primary => AppColors.primary;
+  static Color get _bg => AppColors.bg;
 
   final _boundaryKey = GlobalKey();
   final _transform = TransformationController();
@@ -46,7 +47,7 @@ class _SquareImageCropScreenState extends State<SquareImageCropScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Crop failed: $e'), backgroundColor: Colors.redAccent),
+          SnackBar(content: Text('Crop failed: $e'), backgroundColor: AppColors.danger),
         );
       }
     } finally {
@@ -67,31 +68,31 @@ class _SquareImageCropScreenState extends State<SquareImageCropScreen> {
       backgroundColor: _bg,
       appBar: AppBar(
         backgroundColor: _bg,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.textPrimary,
         title: const Text(
-          'CALIBRATE PHOTO',
-          style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.2, fontSize: 15),
+          'Calibrate photo',
+          style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0, fontSize: 15),
         ),
         actions: [
           TextButton(
             onPressed: _saving ? null : _save,
             child: _saving
-                ? const SizedBox(
+                ? SizedBox(
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2, color: _primary),
                   )
-                : const Text('USE PHOTO', style: TextStyle(color: _primary, fontWeight: FontWeight.w900)),
+                : Text('Use photo', style: TextStyle(color: _primary, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
       body: Column(
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(24, 8, 24, 16),
             child: Text(
               'Pinch to zoom and drag so your face sits inside the square.',
-              style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.35),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.35),
               textAlign: TextAlign.center,
             ),
           ),

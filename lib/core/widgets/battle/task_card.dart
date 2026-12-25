@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 import '../custom_button.dart';
 
@@ -22,17 +23,17 @@ class TaskCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF020617),
+        color: AppColors.bg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: AppColors.fg(0.08)),
       ),
       child: Column(
         children: [
           Row(
             children: [
-              const CircleAvatar(
-                backgroundColor: Colors.white10,
-                child: Icon(Icons.flash_on, color: Colors.white),
+              CircleAvatar(
+                backgroundColor: AppColors.fg(0.08),
+                child: Icon(Icons.flash_on, color: AppColors.textPrimary),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -41,8 +42,8 @@ class TaskCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -51,7 +52,7 @@ class TaskCard extends StatelessWidget {
                       children: [
                         Text(
                           duration,
-                          style: const TextStyle(color: Colors.white60),
+                          style: TextStyle(color: AppColors.textMuted),
                         ),
                         const SizedBox(width: 12),
                         Text(

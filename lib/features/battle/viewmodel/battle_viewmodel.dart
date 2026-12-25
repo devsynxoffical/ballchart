@@ -214,6 +214,7 @@ class BattleViewmodel extends ChangeNotifier {
 
   // Battle actions
   Future<void> joinBattle(String id) async {
+    _errorMessage = null;
     try {
       final updated = await _repository.joinBattle(id);
       final index = _battles.indexWhere((b) => b.id == id);
@@ -228,6 +229,7 @@ class BattleViewmodel extends ChangeNotifier {
   }
 
   Future<void> leaveBattle(String id) async {
+    _errorMessage = null;
     try {
       final updated = await _repository.leaveBattle(id);
       final index = _battles.indexWhere((b) => b.id == id);
@@ -242,6 +244,7 @@ class BattleViewmodel extends ChangeNotifier {
   }
 
   Future<void> startBattle(String id) async {
+    _errorMessage = null;
     try {
       final updated = await _repository.startBattle(id);
       final index = _battles.indexWhere((b) => b.id == id);
@@ -256,6 +259,7 @@ class BattleViewmodel extends ChangeNotifier {
   }
 
   Future<void> finishBattle(String id, {String? result, String? winnerId}) async {
+    _errorMessage = null;
     try {
       final updated = await _repository.finishBattle(id, result: result, winnerId: winnerId);
       final index = _battles.indexWhere((b) => b.id == id);

@@ -5,6 +5,8 @@ const Coach = require('../models/Coach');
 
 const createAllowedRoles = ['admin', 'head_coach', 'coach', 'assistant_coach', 'custom'];
 
+const strategyCategories = ['offense', 'defense', 'transition', 'inbound', 'press', 'drills', 'general'];
+
 const hasStaffFlag = (user, key) => {
     if (!user) return false;
     if (['admin', 'head_coach'].includes(user.role)) return true;
@@ -114,6 +116,9 @@ const serializeStrategy = (item, creator) => ({
         thumbnailFromVideoUrl(item.videoUrl || '', ''),
     metadata: item.metadata || {},
     tags: item.tags || [],
+    viewCount: item.viewCount || 0,
+    likeCount: (item.likedBy || []).length,
+    likedBy: (item.likedBy || []).map(toIdString),
     revisionState: item.revisionState || 'draft',
     createdAt: item.createdAt,
     createdBy: creator
@@ -168,7 +173,7 @@ const createStrategy = asyncHandler(async (req, res) => {
         createdBy: req.user._id,
         createdByRole: req.user.role,
         title: title.trim(),
-        category: ['offense', 'defense', 'drills', 'general'].includes(category)
+        category: strategyCategories.includes(category)
             ? category
             : 'general',
         sourceType: sourceType === 'voice' ? 'voice' : 'text',
@@ -256,7 +261,7 @@ const updateStrategy = asyncHandler(async (req, res) => {
 
     const { title, category, sourceText, videoUrl, thumbnailUrl, metadata, tags, revisionState, sourceType } = req.body;
     if (title) strategy.title = title.toString().trim();
-    if (category && ['offense', 'defense', 'drills', 'general'].includes(category)) strategy.category = category;
+    if (category && strategyCategories.includes(category)) strategy.category = category;
     if (sourceText !== undefined) strategy.sourceText = (sourceText || '').toString().trim();
     if (sourceType === 'voice' || sourceType === 'text') strategy.sourceType = sourceType;
     if (videoUrl !== undefined) {
@@ -288,8 +293,71 @@ const updateStrategy = asyncHandler(async (req, res) => {
     res.status(200).json(serializeStrategy(strategy, creator));
 });
 
+// Loads a strategy from the caller's own academy, or fails the request.
+const findAcademyStrategy = async (req, res) => {
+    const strategy = await Strategy.findById(req.params.id);
+    if (!strategy) {
+        res.status(404);
+        throw new Error('Strategy not found');
+    }
+    const academyScopeId = await resolveAcademyScopeId(req.user);
+    if (!academyScopeId || toIdString(strategy.managedBy) !== toIdString(academyScopeId)) {
+        res.status(403);
+        throw new Error('Not authorized to access this strategy');
+    }
+    return strategy;
+};
+
+const applyAndSend = async (req, res, update) => {
+    const strategy = await findAcademyStrategy(req, res);
+    const updated = await Strategy.findByIdAndUpdate(strategy._id, update, {
+        new: true,
+        timestamps: false,
+    });
+    if (!updated) {
+        res.status(404);
+        throw new Error('Strategy not found');
+    }
+    const creator = await resolveCreator(updated.createdBy, updated.createdByRole);
+    res.status(200).json(serializeStrategy(updated, creator));
+};
+
+// @desc    Delete strategy
+// @route   DELETE /api/strategies/:id
+// @access  Private (academy staff)
+const deleteStrategy = asyncHandler(async (req, res) => {
+    if (!hasStaffFlag(req.user, 'manageStrategy') && !hasStaffFlag(req.user, 'createStrategy')) {
+        res.status(403);
+        throw new Error('You do not have permission to manage strategies');
+    }
+    const strategy = await findAcademyStrategy(req, res);
+    await strategy.deleteOne();
+    res.status(200).json({ ok: true });
+});
+
+// @desc    Like / unlike a strategy, one like per user
+// @route   POST | DELETE /api/strategies/:id/like
+// @access  Private
+const likeStrategy = asyncHandler((req, res) =>
+    applyAndSend(req, res, { $addToSet: { likedBy: req.user._id } })
+);
+const unlikeStrategy = asyncHandler((req, res) =>
+    applyAndSend(req, res, { $pull: { likedBy: req.user._id } })
+);
+
+// @desc    Count a view
+// @route   POST /api/strategies/:id/view
+// @access  Private
+const viewStrategy = asyncHandler((req, res) =>
+    applyAndSend(req, res, { $inc: { viewCount: 1 } })
+);
+
 module.exports = {
     createStrategy,
     getStrategies,
     updateStrategy,
+    deleteStrategy,
+    likeStrategy,
+    unlikeStrategy,
+    viewStrategy,
 };

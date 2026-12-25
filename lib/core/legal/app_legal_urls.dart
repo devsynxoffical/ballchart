@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -32,11 +33,11 @@ abstract final class AppLegalUrls {
   /// Compact row for login / profile footers.
   static Widget inlineTextButtons(BuildContext context) {
     final style = TextStyle(
-      color: Colors.white.withValues(alpha: 0.55),
+      color: AppColors.textPrimary.withValues(alpha: 0.55),
       fontSize: 12,
       fontWeight: FontWeight.w600,
       decoration: TextDecoration.underline,
-      decorationColor: Colors.white38,
+      decorationColor: AppColors.textHint,
     );
     return Wrap(
       alignment: WrapAlignment.center,
@@ -47,7 +48,7 @@ abstract final class AppLegalUrls {
           onPressed: () => openPrivacy(context),
           child: Text('Privacy Policy', style: style),
         ),
-        Text('|', style: TextStyle(color: Colors.white.withValues(alpha: 0.25), fontSize: 12)),
+        Text('|', style: TextStyle(color: AppColors.textPrimary.withValues(alpha: 0.25), fontSize: 12)),
         TextButton(
           onPressed: () => openTerms(context),
           child: Text('Terms of Service', style: style),

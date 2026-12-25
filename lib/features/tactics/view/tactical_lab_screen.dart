@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'package:ballchart/core/constants/colors.dart';
 import 'dart:math' show sin, pi;
 
 import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
@@ -136,10 +137,10 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
 
   late final AnimationController _micPulseCtrl;
 
-  static const Color _primary = Color(0xFFFF6B00);
-  static const Color _bg = Color(0xFF131313);
-  static const Color _surface = Color(0xFF201F1F);
-  static const Color _outline = Color(0xFF9D8F79);
+  static Color get _primary => AppColors.primary;
+  static Color get _bg => AppColors.bg;
+  static Color get _surface => AppColors.surface;
+  static Color get _outline => AppColors.textMuted;
 
   bool get _isViewingSavedPlayback => _isPlayerMode && _activePlaybook != null;
 
@@ -270,16 +271,16 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
           canPop: false,
           child: AlertDialog(
             backgroundColor: _surface,
-            title: const Text('Preparing voice recognition',
-                style: TextStyle(color: Colors.white, fontSize: 16)),
+            title: Text('Preparing voice recognition',
+                style: TextStyle(color: AppColors.textPrimary, fontSize: 16)),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Downloading the offline speech model (one time, ~142 MB). '
                   'After this, voice commands work without internet.',
-                  style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.4),
                 ),
                 const SizedBox(height: 18),
                 ValueListenableBuilder<double>(
@@ -289,8 +290,8 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                     child: LinearProgressIndicator(
                       value: p >= 0 ? p : null,
                       minHeight: 8,
-                      backgroundColor: Colors.white12,
-                      valueColor: const AlwaysStoppedAnimation<Color>(_primary),
+                      backgroundColor: AppColors.fg(0.10),
+                      valueColor: AlwaysStoppedAnimation<Color>(_primary),
                     ),
                   ),
                 ),
@@ -303,7 +304,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                       p >= 0
                           ? '${(p * 100).toStringAsFixed(0)}% — ${mb.toStringAsFixed(1)} MB downloaded'
                           : '${mb.toStringAsFixed(1)} MB downloaded',
-                      style: const TextStyle(color: _outline, fontSize: 12),
+                      style: TextStyle(color: _outline, fontSize: 12),
                     ),
                   ),
                 ),
@@ -314,7 +315,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                 onPressed: () {
                   cancelled = true;
                 },
-                child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+                child: Text('Cancel', style: TextStyle(color: AppColors.textMuted)),
               ),
             ],
           ),
@@ -352,11 +353,11 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: _surface,
-        title: const Text('Microphone access needed', style: TextStyle(color: Colors.white)),
-        content: const Text(
+        title: Text('Microphone access needed', style: TextStyle(color: AppColors.textPrimary)),
+        content: Text(
           'BallChart needs microphone and speech recognition access for voice commands. '
           'Open Settings and enable both permissions for BallChart.',
-          style: TextStyle(color: Colors.white70),
+          style: TextStyle(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
@@ -640,7 +641,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
 
       AppMessenger.showSnackBar(context, 
         SnackBar(
-          content: Text('Recognized ($modeLabel): $label', style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+          content: Text('Recognized ($modeLabel): $label', style: TextStyle(color: AppColors.onPrimary, fontWeight: FontWeight.w600)),
           backgroundColor: _primary,
           duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
@@ -652,7 +653,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
           content: Text(
             'Try: "Player one pass player two" or "P1 shoot"\nHeard: $normalized',
           ),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColors.danger,
           duration: const Duration(seconds: 4),
         ),
       );
@@ -784,9 +785,9 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
               duration: const Duration(milliseconds: 80),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected ? _primary.withValues(alpha: 0.30) : Colors.white.withValues(alpha: 0.05),
+                color: selected ? _primary.withValues(alpha: 0.30) : AppColors.textPrimary.withValues(alpha: 0.05),
                 border: Border.all(
-                  color: selected ? _primary : Colors.white.withValues(alpha: 0.45),
+                  color: selected ? _primary : AppColors.textPrimary.withValues(alpha: 0.45),
                   width: selected ? 2.5 : 1.4,
                 ),
               ),
@@ -846,20 +847,20 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
 
           return AlertDialog(
             backgroundColor: _surface,
-            title: const Text('Save & Assign Flow', style: TextStyle(color: Colors.white, fontFamily: 'Space Grotesk', fontWeight: FontWeight.bold)),
+            title: Text('Save & Assign Flow', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('TACTIC NAME', style: TextStyle(color: _outline, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                  Text('Tactic name', style: TextStyle(color: _outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _saveNameCtrl,
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: AppColors.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'e.g. Horns Red Pick & Roll',
-                      hintStyle: const TextStyle(color: Colors.white24),
+                      hintStyle: TextStyle(color: AppColors.fg(0.22)),
                       filled: true,
                       fillColor: _bg,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -867,7 +868,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                   ),
                   const SizedBox(height: 20),
                   
-                  const Text('ASSIGN TO TEAM (OPTIONAL)', style: TextStyle(color: _outline, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                  Text('Assign to team (optional)', style: TextStyle(color: _outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
                   const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -877,8 +878,8 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                         value: _selectedTeamId,
                         dropdownColor: _surface,
                         isExpanded: true,
-                        style: const TextStyle(color: Colors.white),
-                        hint: const Text('Select Team', style: TextStyle(color: Colors.white24)),
+                        style: TextStyle(color: AppColors.textPrimary),
+                        hint: Text('Select Team', style: TextStyle(color: AppColors.fg(0.22))),
                         items: teams
                             .map(
                               (t) => DropdownMenuItem<String>(
@@ -898,7 +899,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                   ),
                   const SizedBox(height: 20),
 
-                  const Text('ASSIGN TO PLAYER (OPTIONAL)', style: TextStyle(color: _outline, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                  Text('Assign to player (optional)', style: TextStyle(color: _outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
                   const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -908,8 +909,8 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                         value: _selectedPlayerId,
                         dropdownColor: _surface,
                         isExpanded: true,
-                        style: const TextStyle(color: Colors.white),
-                        hint: const Text('All Players', style: TextStyle(color: Colors.white24)),
+                        style: TextStyle(color: AppColors.textPrimary),
+                        hint: Text('All Players', style: TextStyle(color: AppColors.fg(0.22))),
                         items: [
                           const DropdownMenuItem<String?>(value: null, child: Text('All Players')),
                           ...players
@@ -929,15 +930,15 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                   ),
                   const SizedBox(height: 20),
 
-                  const Text('COACH TIPS / NOTES', style: TextStyle(color: _outline, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                  Text('Coach tips / notes', style: TextStyle(color: _outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _coachTipsCtrl,
                     maxLines: 3,
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: AppColors.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'Add instructions for the players...',
-                      hintStyle: const TextStyle(color: Colors.white24),
+                      hintStyle: TextStyle(color: AppColors.fg(0.22)),
                       filled: true,
                       fillColor: _bg,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -949,12 +950,12 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context), 
-                child: const Text('CANCEL', style: TextStyle(color: _outline, fontWeight: FontWeight.bold))
+                child: Text('Cancel', style: TextStyle(color: _outline, fontWeight: FontWeight.w600))
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _primary, 
-                  foregroundColor: Colors.black,
+                  foregroundColor: AppColors.onPrimary,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 ),
@@ -1045,7 +1046,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                       AppMessenger.showSnackBar(context, 
                         SnackBar(
                           content: Text(msg),
-                          backgroundColor: uploadFailures > 0 ? Colors.orange : Colors.green,
+                          backgroundColor: uploadFailures > 0 ? AppColors.primary : AppColors.success,
                         ),
                       );
                       setState(() {
@@ -1067,7 +1068,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                   } catch (e) {
                     if (context.mounted) {
                       AppMessenger.showSnackBar(context, 
-                        SnackBar(content: Text('Failed to save: $e'), backgroundColor: Colors.redAccent)
+                        SnackBar(content: Text('Failed to save: $e'), backgroundColor: AppColors.danger)
                       );
                     }
                   } finally {
@@ -1075,8 +1076,8 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                   }
                 },
                 child: _isSaving 
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
-                  : const Text('SAVE & PUBLISH', style: TextStyle(fontWeight: FontWeight.w900)),
+                  ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary))
+                  : const Text('Save & publish', style: TextStyle(fontWeight: FontWeight.w700)),
               ),
             ],
           );
@@ -1139,7 +1140,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: active
-                                ? Colors.redAccent.withValues(alpha: 0.6 + 0.4 * wave)
+                                ? AppColors.danger.withValues(alpha: 0.6 + 0.4 * wave)
                                 : _outline,
                           ),
                         ),
@@ -1149,8 +1150,8 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                           style: TextStyle(
                             color: _primary.withValues(alpha: 0.98),
                             fontSize: 12,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.4,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0,
                           ),
                         ),
                       ],
@@ -1161,7 +1162,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                           ? 'Say your play, e.g. "Player one pass to player two, player two shoot". '
                               'Tap the mic again when you finish — your words will appear in the box above.'
                           : 'Opening the microphone — start speaking when you see RECORDING.',
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 12, height: 1.4),
+                      style: TextStyle(color: AppColors.textPrimary.withValues(alpha: 0.88), fontSize: 12, height: 1.4),
                     ),
                   ],
                 ),
@@ -1181,19 +1182,19 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
       backgroundColor: _bg,
       appBar: AppBar(
         backgroundColor: _bg,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.textPrimary,
         elevation: 0,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              _isPlayerMode ? 'PLAYBOOK LIBRARY' : 'TACTICAL LAB',
-              style: const TextStyle(fontFamily: 'Space Grotesk', fontWeight: FontWeight.w900, letterSpacing: 1.5, fontSize: 16),
+              _isPlayerMode ? 'Playbook library' : 'Tactical lab',
+              style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700, letterSpacing: 0, fontSize: 16),
             ),
             if (!_isPlayerMode)
-              const Text(
+              Text(
                 'Basketball court · 5v5',
-                style: TextStyle(color: _outline, fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: 0.5),
+                style: TextStyle(color: _outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0),
               ),
           ],
         ),
@@ -1210,7 +1211,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
               }),
               icon: Icon(
                 _courtNavigateMode ? Icons.pan_tool_alt : Icons.pan_tool_alt_outlined,
-                color: _courtNavigateMode ? _primary : Colors.white70,
+                color: _courtNavigateMode ? _primary : AppColors.textSecondary,
               ),
               tooltip: _courtNavigateMode ? 'Exit pan/zoom' : 'Pan & zoom court',
             ),
@@ -1223,7 +1224,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
               }),
               icon: Icon(
                 _drawMode ? Icons.edit : Icons.edit_outlined,
-                color: _drawMode ? _primary : Colors.white70,
+                color: _drawMode ? _primary : AppColors.textSecondary,
               ),
               tooltip: _drawMode ? 'Exit draw mode' : 'Finger draw on court',
             ),
@@ -1233,19 +1234,19 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                   _drawStrokes.clear();
                   _activeStroke = null;
                 }),
-                icon: const Icon(Icons.delete_outline, color: Colors.white70),
+                icon: Icon(Icons.delete_outline, color: AppColors.textSecondary),
                 tooltip: 'Clear drawings',
               ),
           ],
           if (widget.returnOnSave)
             TextButton.icon(
               onPressed: () => Navigator.pop(context, _playback.recordedSteps),
-              icon: const Icon(Icons.check_circle, color: _primary),
-              label: const Text('IMPORT TO PLAY', style: TextStyle(color: _primary, fontWeight: FontWeight.bold)),
+              icon: Icon(Icons.check_circle, color: _primary),
+              label: Text('Import to play', style: TextStyle(color: _primary, fontWeight: FontWeight.w600)),
             )
           else ...[
             if (!isPlayerRole && !_isPlayerMode)
-              IconButton(onPressed: _savePlaybook, icon: const Icon(Icons.share_outlined, color: _primary)),
+              IconButton(onPressed: _savePlaybook, icon: Icon(Icons.share_outlined, color: _primary)),
             if (!isPlayerRole)
               IconButton(
                 onPressed: () => setState(() {
@@ -1294,17 +1295,17 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: _primary.withValues(alpha: 0.3),
+                    color: AppColors.cardShadow,
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
                 ],
               ),
-              child: const Icon(Icons.sports_basketball, color: Colors.black, size: 22),
+              child: Icon(Icons.sports_basketball, color: AppColors.onPrimary, size: 22),
             ),
             title: Text(
               pb['name'],
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontFamily: 'Space Grotesk'),
+              style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
             ),
             subtitle: Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -1317,20 +1318,20 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: _primary.withValues(alpha: 0.35)),
                     ),
-                    child: const Text(
-                      'SAVED TACTIC',
+                    child: Text(
+                      'Saved tactic',
                       style: TextStyle(
                         color: _primary,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.8,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0,
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Text(
                     '$stepCount steps',
-                    style: const TextStyle(color: _outline, fontSize: 12, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: _outline, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -1340,9 +1341,9 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
               decoration: BoxDecoration(
                 color: _bg,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.white10),
+                border: Border.all(color: AppColors.fg(0.08)),
               ),
-              child: const Icon(Icons.play_arrow_rounded, color: _primary, size: 22),
+              child: Icon(Icons.play_arrow_rounded, color: _primary, size: 22),
             ),
             onTap: () => _loadPlaybook(pb),
           ),
@@ -1360,8 +1361,8 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
           if (_activePlaybook != null) 
             Row(
               children: [
-                IconButton(onPressed: () => setState(() => _activePlaybook = null), icon: const Icon(Icons.arrow_back, color: _primary)),
-                Text('Viewing: ${_activePlaybook!['name']}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                IconButton(onPressed: () => setState(() => _activePlaybook = null), icon: Icon(Icons.arrow_back, color: _primary)),
+                Text('Viewing: ${_activePlaybook!['name']}', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
               ],
             ),
           
@@ -1377,7 +1378,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                         : (_courtNavigateMode
                             ? 'Pan/zoom mode · Pinch or drag to move the court'
                             : 'Drag the ring on O1–O5 — player follows your finger')),
-                style: TextStyle(color: _outline, fontSize: 11, fontWeight: FontWeight.bold),
+                style: TextStyle(color: _outline, fontSize: 11, fontWeight: FontWeight.w600),
               );
             },
           ),
@@ -1405,7 +1406,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                         border: Border.all(
                           color: (_draggingSlot != null || _drawMode || _courtNavigateMode)
                               ? _primary
-                              : Colors.white10,
+                              : AppColors.fg(0.08),
                           width: 2,
                         ),
                         borderRadius: BorderRadius.circular(8),
@@ -1489,15 +1490,15 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                           right: 12,
                           child: Container(
                             padding: const EdgeInsets.all(8),
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               color: _primary,
                               shape: BoxShape.circle,
-                              boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 2))],
+                              boxShadow: [BoxShadow(color: AppColors.cardShadow, blurRadius: 8, offset: Offset(0, 2))],
                             ),
-                            child: const SizedBox(
+                            child: SizedBox(
                               width: 18,
                               height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary),
                             ),
                           ),
                         );
@@ -1550,13 +1551,13 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                     TextField(
                       controller: _textCtrl,
                       focusNode: _commandFocus,
-                      style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.35),
+                      style: TextStyle(color: AppColors.textPrimary, fontSize: 15, height: 1.35),
                       minLines: 1,
                       maxLines: 4,
                       textInputAction: TextInputAction.newline,
                       decoration: InputDecoration(
                         hintText: 'Type a flow, or tap the mic and say it — then tap RECORD FLOW',
-                        hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
+                        hintStyle: TextStyle(color: AppColors.textPrimary.withValues(alpha: 0.38)),
                         filled: true,
                         fillColor: _surface,
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
@@ -1590,7 +1591,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                         ),
                         child: Row(
                           children: [
-                            const SizedBox(
+                            SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(strokeWidth: 2, color: _primary),
@@ -1601,11 +1602,11 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                                 _transcribeProgress > 0
                                     ? 'CONVERTING YOUR VOICE TO TEXT… $_transcribeProgress%'
                                     : 'CONVERTING YOUR VOICE TO TEXT…',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: _primary,
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 1.2,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0,
                                 ),
                               ),
                             ),
@@ -1622,7 +1623,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                           children: [
                             Expanded(
                               child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(backgroundColor: busy ? Colors.grey : _primary, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(vertical: 14)),
+                                style: ElevatedButton.styleFrom(backgroundColor: busy ? AppColors.textMuted : _primary, foregroundColor: AppColors.onPrimary, padding: const EdgeInsets.symmetric(vertical: 14)),
                                 onPressed: busy
                                     ? null
                                     : () async {
@@ -1630,12 +1631,12 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                                         await _runCommand(_textCtrl.text);
                                       },
                                 child: _isParsingCommand
-                                    ? const SizedBox(
+                                    ? SizedBox(
                                         width: 18,
                                         height: 18,
-                                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary),
                                       )
-                                    : Text(_playback.isPlaybackSequenceActive ? 'ANIMATING...' : 'RECORD FLOW', style: const TextStyle(fontWeight: FontWeight.w900)),
+                                    : Text(_playback.isPlaybackSequenceActive ? 'Animating...' : 'Record flow', style: const TextStyle(fontWeight: FontWeight.w700)),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -1659,7 +1660,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                               icon: Icon(
                                 _voiceUiActive ? Icons.mic_rounded : Icons.mic_none_outlined,
                                 color: busy
-                                    ? Colors.grey
+                                    ? AppColors.textMuted
                                     : (_voiceUiActive
                                         ? _primary
                                         : (_whisperReady ? _primary.withValues(alpha: 0.65) : _outline.withValues(alpha: 0.55))),
@@ -1669,7 +1670,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                             const SizedBox(width: 8),
                             IconButton(
                               onPressed: busy ? null : () => _playback.playRecordedSession(),
-                              icon: const Icon(Icons.replay_circle_filled, color: _primary, size: 42),
+                              icon: Icon(Icons.replay_circle_filled, color: _primary, size: 42),
                             ),
                           ],
                         );
@@ -1679,14 +1680,14 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                       const SizedBox(height: 8),
                       Text(
                         _micHint!,
-                        style: const TextStyle(color: _outline, fontSize: 11),
+                        style: TextStyle(color: _outline, fontSize: 11),
                       ),
                     ],
                     if (_displayVoiceClips.isNotEmpty) ...[
                       const SizedBox(height: 18),
                       CoachVoiceClipsPanel(
                         clips: _displayVoiceClips,
-                        title: _isPlayerMode ? 'COACH VOICE NOTES' : 'YOUR VOICE RECORDINGS',
+                        title: _isPlayerMode ? 'Coach voice notes' : 'Your voice recordings',
                         subtitle: _isPlayerMode
                             ? 'Replay what the coach said while building this tactic.'
                             : 'These clips save with the tactic so players can replay your instructions.',
@@ -1700,7 +1701,7 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                     const SizedBox(height: 18),
                     CoachVoiceClipsPanel(
                       clips: _displayVoiceClips,
-                      title: 'COACH VOICE NOTES',
+                      title: 'Coach voice notes',
                       subtitle: 'Replay coach instructions for this play.',
                       accentColor: _primary,
                       surfaceColor: _surface,
@@ -1719,19 +1720,19 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Next Action Suggestions', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18, fontFamily: 'Space Grotesk', letterSpacing: 0.5)),
+                            Text('Next Action Suggestions', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 18, letterSpacing: 0)),
                             const SizedBox(height: 16),
                             ...live.map((s) => Container(
                                   width: double.infinity,
                                   margin: const EdgeInsets.only(bottom: 16),
                                   decoration: BoxDecoration(
                                     color: _surface,
-                                    borderRadius: BorderRadius.circular(20),
+                                    borderRadius: BorderRadius.circular(16),
                                     border: Border.all(color: _primary.withValues(alpha: 0.15)),
-                                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 10, offset: const Offset(0, 4))],
+                                    boxShadow: [BoxShadow(color: AppColors.cardShadow, blurRadius: 10, offset: const Offset(0, 4))],
                                   ),
                                   child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(20),
+                                    borderRadius: BorderRadius.circular(16),
                                     child: Material(
                                       color: Colors.transparent,
                                       child: InkWell(
@@ -1751,25 +1752,25 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                                                   Container(
                                                     padding: const EdgeInsets.all(8),
                                                     decoration: BoxDecoration(color: _primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
-                                                    child: const Icon(Icons.auto_awesome, color: _primary, size: 16),
+                                                    child: Icon(Icons.auto_awesome, color: _primary, size: 16),
                                                   ),
                                                   const SizedBox(width: 12),
-                                                  Expanded(child: Text(s.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15))),
+                                                  Expanded(child: Text(s.title, style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 15))),
                                                 ],
                                               ),
                                               const SizedBox(height: 12),
-                                              Text(s.reason, style: const TextStyle(color: _outline, fontSize: 13, height: 1.5)),
+                                              Text(s.reason, style: TextStyle(color: _outline, fontSize: 13, height: 1.5)),
                                               const SizedBox(height: 16),
                                               Container(
                                                 width: double.infinity,
                                                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                                decoration: BoxDecoration(color: _bg, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white10)),
+                                                decoration: BoxDecoration(color: _bg, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.fg(0.08))),
                                                 child: Row(
                                                   children: [
-                                                    const Icon(Icons.keyboard_command_key, color: _outline, size: 14),
+                                                    Icon(Icons.keyboard_command_key, color: _outline, size: 14),
                                                     const SizedBox(width: 10),
-                                                    Expanded(child: Text(s.sampleCommand, style: const TextStyle(color: _primary, fontSize: 12, fontStyle: FontStyle.italic, fontWeight: FontWeight.w500))),
-                                                    const Icon(Icons.play_circle_outline, color: _primary, size: 18),
+                                                    Expanded(child: Text(s.sampleCommand, style: TextStyle(color: _primary, fontSize: 12, fontStyle: FontStyle.italic, fontWeight: FontWeight.w500))),
+                                                    Icon(Icons.play_circle_outline, color: _primary, size: 18),
                                                   ],
                                                 ),
                                               ),
@@ -1797,8 +1798,8 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
                             _activeStroke = null;
                           });
                         },
-                        style: OutlinedButton.styleFrom(side: const BorderSide(color: Colors.white24), padding: const EdgeInsets.symmetric(vertical: 14)),
-                        child: const Text('RESET BOARD', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
+                        style: OutlinedButton.styleFrom(side: BorderSide(color: AppColors.fg(0.22)), padding: const EdgeInsets.symmetric(vertical: 14)),
+                        child: Text('Reset board', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600, letterSpacing: 0)),
                       ),
                     ),
                   ],
@@ -1821,13 +1822,13 @@ class _FingerDrawPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final strokePaint = Paint()
-      ..color = const Color(0xFFFF6B00)
+      ..color = AppColors.primary
       ..strokeWidth = 3.5
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final dotPaint = Paint()
-      ..color = const Color(0xFFFF6B00)
+      ..color = AppColors.primary
       ..style = PaintingStyle.fill;
 
     for (final stroke in strokes) {

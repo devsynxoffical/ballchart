@@ -1,4 +1,8 @@
+import 'package:ballchart/features/management/viewmodel/academy_provider.dart';
+import 'package:ballchart/core/utils/text_format.dart';
+import 'package:ballchart/core/widgets/app_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
@@ -32,11 +36,10 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
   final TextEditingController _searchController = TextEditingController();
   StrategyViewmodel? _strategyViewmodel;
 
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color bgColor = Color(0xFF131313);
-  static const Color surfaceHigh = Color(0xFF201F1F);
-  static const Color surfaceContainer = Color(0xFF1C1B1B);
-  static const Color outlineColor = Color(0xFF9D8F79);
+  static Color get primaryColor => AppColors.primary;
+  static Color get bgColor => AppColors.bg;
+  static Color get surfaceHigh => AppColors.surface;
+  static Color get outlineColor => AppColors.textMuted;
 
   @override
   void initState() {
@@ -56,8 +59,6 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
         await Future.wait([
           vm.loadStrategies(),
           vm.loadCategoriesAndTags(),
-          vm.loadPopularStrategies(),
-          vm.loadRecentStrategies(),
         ]);
         
         vm.startLiveSync();
@@ -73,11 +74,11 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
             AppMessenger.showSnackBar(context, 
               SnackBar(
                 content: Text('Failed to load strategies: ${e.toString().replaceAll('Exception: ', '')}'),
-                backgroundColor: Colors.red,
+                backgroundColor: AppColors.danger,
                 duration: const Duration(seconds: 5),
                 action: SnackBarAction(
                   label: 'Retry',
-                  textColor: Colors.white,
+                  textColor: AppColors.textPrimary,
                   onPressed: () => _loadDataWithRetry(),
                 ),
               ),
@@ -139,59 +140,62 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
         final isStaff = const {'admin', 'head_coach', 'coach', 'assistant_coach'}.contains(role);
 
         return Padding(
-          padding: const EdgeInsets.all(20),
-          child: Row(
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('PLAYBOOK INTELLIGENCE', style: TextStyle(color: outlineColor, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2)),
-                    SizedBox(height: 4),
-                    Text('BASKETBALL PLAYBOOK', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900, fontFamily: 'Space Grotesk')),
-                  ],
-                ),
-              ),
-              if (isStaff) ...[
-                IconButton(
-                  tooltip: 'Playbook KPI targets (set recognition & drills)',
-                  onPressed: () => showStrategyKpisSheet(context),
-                  icon: const Icon(Icons.tune, color: primaryColor, size: 26),
-                ),
-                IconButton(
-                  tooltip: 'Assign player training',
-                  onPressed: () {
-                    Navigator.of(context).push(
+          padding: const EdgeInsets.fromLTRB(kPagePadding, 12, 10, 14),
+          child: PageTitle(
+            'Playbook',
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (isStaff) ...[
+                  _headerAction(
+                    Icons.track_changes_rounded,
+                    'Playbook targets',
+                    () => showStrategyKpisSheet(context),
+                  ),
+                  _headerAction(
+                    Icons.assignment_turned_in_outlined,
+                    'Assign training',
+                    () => Navigator.of(context).push(
                       MaterialPageRoute<void>(builder: (_) => const CoachTrainingAssignmentScreen()),
-                    );
-                  },
-                  icon: const Icon(Icons.assignment_turned_in_outlined, color: primaryColor, size: 26),
-                ),
-              ],
-              IconButton(
-                tooltip: 'Tactical lab (voice + animation)',
-                onPressed: () {
-                  Navigator.of(context).push(
+                    ),
+                  ),
+                ],
+                _headerAction(
+                  Icons.draw_outlined,
+                  'Tactical lab',
+                  () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const TacticalLabScreen()),
-                  );
-                },
-                icon: const Icon(Icons.grid_4x4_outlined, color: primaryColor, size: 26),
-              ),
-              PermissionWrapper(
-                permission: 'createStrategy',
-                child: GestureDetector(
-                  onTap: () => _showCreateStrategyDialog(context),
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: const BoxDecoration(color: primaryColor, shape: BoxShape.circle),
-                    child: const Icon(Icons.add, color: Colors.black, size: 24),
                   ),
                 ),
-              ),
-            ],
+                PermissionWrapper(
+                  permission: 'createStrategy',
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 4, right: 10),
+                    child: IconButton.filled(
+                      tooltip: 'Create strategy',
+                      onPressed: () => _showCreateStrategyDialog(context),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.onPrimary,
+                      ),
+                      icon: const Icon(Icons.add_rounded),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
+    );
+  }
+
+  Widget _headerAction(IconData icon, String tooltip, VoidCallback onPressed) {
+    return IconButton(
+      tooltip: tooltip,
+      visualDensity: VisualDensity.compact,
+      onPressed: onPressed,
+      icon: Icon(icon, color: AppColors.textSecondary, size: 24),
     );
   }
 
@@ -203,36 +207,25 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
           child: Column(
             children: [
               // Search bar
-              Container(
-                decoration: BoxDecoration(
-                  color: surfaceHigh,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: outlineColor.withOpacity(0.2)),
-                ),
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: (value) => vm.setSearchQuery(value),
-                  style: const TextStyle(color: Colors.white),
-                  decoration: InputDecoration(
-                    hintText: 'Search strategies...',
-                    hintStyle: TextStyle(color: outlineColor.withOpacity(0.5)),
-                    prefixIcon: Icon(Icons.search, color: outlineColor.withOpacity(0.7)),
-                    suffixIcon: _searchController.text.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear, color: Colors.white70),
-                            onPressed: () {
-                              _searchController.clear();
-                              vm.setSearchQuery('');
-                            },
-                          )
-                        : null,
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  ),
+              TextField(
+                controller: _searchController,
+                onChanged: vm.setSearchQuery,
+                decoration: InputDecoration(
+                  hintText: 'Search plays',
+                  prefixIcon: Icon(Icons.search_rounded, color: AppColors.textMuted),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          tooltip: 'Clear search',
+                          icon: Icon(Icons.close_rounded, color: AppColors.textMuted, size: 20),
+                          onPressed: () {
+                            _searchController.clear();
+                            vm.setSearchQuery('');
+                          },
+                        )
+                      : null,
                 ),
               ),
-              const SizedBox(height: 16),
-              
+              const SizedBox(height: 10),
               // Category and sort filters
               Row(
                 children: [
@@ -240,7 +233,7 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
                     child: _buildFilterDropdown(
                       'Category',
                       [
-                        {'value': 'all', 'label': 'All'},
+                        {'value': 'all', 'label': 'All categories'},
                         ...vm.categories.map(
                           (c) => {'value': c, 'label': BasketballStrategy.categoryLabel(c)},
                         ),
@@ -248,11 +241,7 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
                       _selectedCategory,
                       (value) {
                         _selectedCategory = value;
-                        if (value == 'all') {
-                          vm.clearFilters();
-                        } else {
-                          vm.setCategory(value);
-                        }
+                        vm.setCategory(value == 'all' ? '' : value);
                       },
                       isMap: true,
                     ),
@@ -262,10 +251,10 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
                     child: _buildFilterDropdown(
                       'Sort by',
                       [
-                        {'value': 'recent', 'label': 'Recent'},
+                        {'value': 'recent', 'label': 'Newest'},
                         {'value': 'popular', 'label': 'Popular'},
-                        {'value': 'views', 'label': 'Most Viewed'},
-                        {'value': 'likes', 'label': 'Most Liked'},
+                        {'value': 'views', 'label': 'Most viewed'},
+                        {'value': 'likes', 'label': 'Most liked'},
                       ],
                       _selectedSort,
                       (value) {
@@ -308,14 +297,14 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
             final displayText = isMap ? item['label'] : item;
             return DropdownMenuItem<String>(
               value: value,
-              child: Text(displayText, style: const TextStyle(color: Colors.white)),
+              child: Text(displayText, style: TextStyle(color: AppColors.textPrimary)),
             );
           }).toList(),
           onChanged: (String? value) {
   if (value != null) onChanged(value);
 },
-          dropdownColor: const Color(0xFF1C1B1B),
-          style: const TextStyle(color: Colors.white),
+          dropdownColor: AppColors.surface,
+          style: TextStyle(color: AppColors.textPrimary),
         ),
       ),
     );
@@ -323,45 +312,50 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
 
   Widget _buildViewToggle() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      child: Row(
-        children: [
-          const Text('View:', style: TextStyle(color: outlineColor, fontSize: 12)),
-          const SizedBox(width: 12),
-          Container(
-            decoration: BoxDecoration(
-              color: surfaceHigh,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              children: [
-                _buildViewToggleItem('Grid', 'grid', Icons.grid_view),
-                _buildViewToggleItem('List', 'list', Icons.list),
-                _buildViewToggleItem('Analytics', 'analytics', Icons.analytics),
-              ],
-            ),
-          ),
-        ],
+      padding: const EdgeInsets.fromLTRB(kPagePadding, 12, kPagePadding, 14),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceAlt,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            _buildViewToggleItem('Grid', 'grid'),
+            _buildViewToggleItem('List', 'list'),
+            _buildViewToggleItem('Stats', 'analytics'),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildViewToggleItem(String label, String value, IconData icon) {
-    final isSelected = _currentView == value;
-    return GestureDetector(
-      onTap: () => setState(() => _currentView = value),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? primaryColor : Colors.transparent,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 16, color: isSelected ? Colors.black : outlineColor),
-            const SizedBox(width: 6),
-            Text(label, style: TextStyle(color: isSelected ? Colors.black : outlineColor, fontSize: 12)),
-          ],
+  Widget _buildViewToggleItem(String label, String value) {
+    final selected = _currentView == value;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => _currentView = value),
+          child: Container(
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected ? AppColors.surfaceRaised : Colors.transparent,
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(color: selected ? AppColors.borderStrong : Colors.transparent),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: selected ? AppColors.textPrimary : AppColors.textMuted,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -374,36 +368,36 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
     
     return Consumer<StrategyViewmodel>(
       builder: (context, vm, _) {
-        if (vm.isLoading && vm.strategies.isEmpty) {
-          return const Center(
+        if (vm.isLoading && vm.allStrategies.isEmpty) {
+          return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 CircularProgressIndicator(color: primaryColor),
                 SizedBox(height: 16),
-                Text('Loading Strategies...', style: TextStyle(color: Colors.white70)),
+                Text('Loading Strategies...', style: TextStyle(color: AppColors.textSecondary)),
               ],
             ),
           );
         }
 
-        if (vm.errorMessage != null && vm.strategies.isEmpty) {
+        if (vm.errorMessage != null && vm.allStrategies.isEmpty) {
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.error_outline, color: Colors.red, size: 64),
+                  Icon(Icons.error_outline, color: AppColors.danger, size: 48),
                   const SizedBox(height: 16),
                   Text(
                     'Error Loading Strategies',
-                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     vm.errorMessage!,
-                    style: const TextStyle(color: Colors.white70),
+                    style: TextStyle(color: AppColors.textSecondary),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 24),
@@ -411,9 +405,9 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
                     onPressed: () => _loadDataWithRetry(),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: primaryColor,
-                      foregroundColor: Colors.black,
+                      foregroundColor: AppColors.onPrimary,
                     ),
-                    child: const Text('RETRY'),
+                    child: const Text('Retry'),
                   ),
                 ],
               ),
@@ -421,8 +415,14 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
           );
         }
 
+        if (vm.allStrategies.isEmpty) return _buildEmptyState();
         if (vm.strategies.isEmpty) {
-          return _buildEmptyState();
+          return Center(
+            child: Text(
+              'No plays match your search.',
+              style: TextStyle(color: AppColors.textMuted, fontSize: 15),
+            ),
+          );
         }
 
         if (_currentView == 'grid') {
@@ -435,208 +435,129 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
   }
 
   Widget _buildGridView(List<StrategyModel> strategies) {
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: GridView.builder(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 16,
-          mainAxisSpacing: 16,
-          childAspectRatio: 0.8,
-        ),
-        itemCount: strategies.length,
-        itemBuilder: (context, index) => _strategyCard(strategies[index]),
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(kPagePadding, 0, kPagePadding, 24),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        mainAxisExtent: 208,
       ),
+      itemCount: strategies.length,
+      itemBuilder: (context, index) => _strategyCard(strategies[index]),
     );
   }
 
   Widget _buildListView(List<StrategyModel> strategies) {
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: ListView.builder(
-        itemCount: strategies.length,
-        itemBuilder: (context, index) => _strategyListItem(strategies[index]),
-      ),
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(kPagePadding, 0, kPagePadding, 24),
+      itemCount: strategies.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      itemBuilder: (context, index) => _strategyListItem(strategies[index]),
     );
   }
 
   Widget _buildAnalyticsView() {
+    final userId = context.watch<ProfileViewmodel>().user?.id ?? '';
     return Consumer<StrategyViewmodel>(
       builder: (context, vm, _) {
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('STRATEGY ANALYTICS', style: TextStyle(color: primaryColor, fontSize: 16, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 20),
-              
-              // Overview cards
-              Row(
-                children: [
-                  Expanded(child: _analyticsCard('Total Strategies', '${vm.strategies.length}', Icons.library_books, Colors.blue)),
-                  const SizedBox(width: 16),
-                  Expanded(child: _analyticsCard('Categories', '${vm.categories.length}', Icons.category, Colors.green)),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(child: _analyticsCard('Your Strategies', '${vm.myStrategies.length}', Icons.person, Colors.orange)),
-                  const SizedBox(width: 16),
-                  Expanded(child: _analyticsCard('Popular', '${vm.popularStrategies.length}', Icons.trending_up, Colors.red)),
-                ],
-              ),
-              
-              const SizedBox(height: 32),
-              const Text('RECENT ACTIVITY', style: TextStyle(color: primaryColor, fontSize: 16, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 16),
-              
-              // Recent strategies list
-              ...vm.recentStrategies.take(5).map((strategy) => _analyticsListItem(strategy)).toList(),
+        final recent = vm.recentStrategies.take(5).toList();
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(kPagePadding, 0, kPagePadding, 24),
+          children: [
+            StatStrip([
+              ('${vm.allStrategies.length}', 'Plays'),
+              ('${vm.strategiesBy(userId).length}', 'By you'),
+              ('${vm.popularStrategies.length}', 'Liked'),
+            ]),
+            const SizedBox(height: 20),
+            const SectionHeader('Recently added'),
+            const SizedBox(height: 4),
+            if (recent.isEmpty)
+              Text('No plays yet.', style: TextStyle(color: AppColors.textMuted, fontSize: 14)),
+            for (final strategy in recent) ...[
+              _strategyListItem(strategy),
+              const SizedBox(height: 10),
             ],
-          ),
+          ],
         );
       },
     );
   }
 
-  Widget _analyticsCard(String title, String value, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: surfaceHigh, borderRadius: BorderRadius.circular(16)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: color, size: 24),
-          const SizedBox(height: 12),
-          Text(value, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 4),
-          Text(title, style: const TextStyle(color: outlineColor, fontSize: 12)),
-        ],
+  Widget _thumbnail(StrategyModel strategy) {
+    final thumb = resolveStrategyThumbnailDisplay(strategy).trim();
+    final hasVideo = strategy.videoUrl.trim().isNotEmpty;
+    final fallback = ColoredBox(
+      color: AppColors.surfaceAlt,
+      child: Center(
+        child: Icon(
+          hasVideo ? Icons.play_circle_outline_rounded : Icons.sports_basketball_outlined,
+          color: AppColors.textHint,
+          size: 32,
+        ),
       ),
+    );
+    if (thumb.isEmpty) return fallback;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.network(thumb, fit: BoxFit.cover, errorBuilder: (_, __, ___) => fallback),
+        if (hasVideo)
+          const Center(
+            child: Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 36),
+          ),
+      ],
     );
   }
 
-  Widget _analyticsListItem(StrategyModel strategy) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: surfaceHigh, borderRadius: BorderRadius.circular(12)),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(color: primaryColor.withOpacity(0.2), borderRadius: BorderRadius.circular(8)),
-            child: const Icon(Icons.play_arrow, color: primaryColor),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(strategy.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                Text(BasketballStrategy.categoryLabel(strategy.category), style: const TextStyle(color: outlineColor, fontSize: 12)),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text('${strategy.viewCount} views', style: const TextStyle(color: outlineColor, fontSize: 10)),
-              Text('${strategy.likeCount} likes', style: const TextStyle(color: primaryColor, fontSize: 10)),
-            ],
-          ),
-        ],
-      ),
+  Widget _counts(StrategyModel strategy) {
+    final style = TextStyle(color: AppColors.textMuted, fontSize: 12);
+    return Row(
+      children: [
+        Icon(Icons.visibility_outlined, color: AppColors.textMuted, size: 15),
+        const SizedBox(width: 4),
+        Text('${strategy.viewCount}', style: style),
+        const Spacer(),
+        _buildLikeButton(strategy),
+      ],
     );
   }
 
   Widget _strategyCard(StrategyModel strategy) {
-    final thumb = resolveStrategyThumbnailDisplay(strategy);
-    final hasThumb = thumb.trim().isNotEmpty;
     return GestureDetector(
-      onTap: () => _showStrategyDetails(strategy),
-      child: Container(
-        decoration: BoxDecoration(
-          color: surfaceHigh,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: outlineColor.withOpacity(0.2)),
-        ),
+      onLongPress: () => _showStrategyOptions(strategy),
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        onTap: () => _showStrategyDetails(strategy),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Video thumbnail
+            SizedBox(height: 96, width: double.infinity, child: _thumbnail(strategy)),
             Expanded(
-              flex: 3,
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-                  color: surfaceContainer,
-                  image: hasThumb
-                      ? DecorationImage(
-                          image: NetworkImage(thumb),
-                          fit: BoxFit.cover,
-                        )
-                      : null,
-                ),
-                child: !hasThumb
-                    ? const Center(
-                        child: Icon(Icons.play_circle_outline, color: outlineColor, size: 48),
-                      )
-                    : Stack(
-                        children: [
-                          Positioned.fill(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-                                color: Colors.black.withOpacity(0.3),
-                              ),
-                            ),
-                          ),
-                          const Center(
-                            child: Icon(Icons.play_circle_filled, color: primaryColor, size: 48),
-                          ),
-                        ],
-                      ),
-              ),
-            ),
-            
-            // Content
-            Expanded(
-              flex: 2,
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       strategy.title,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                      maxLines: 2,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        height: 1.25,
+                      ),
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text(
                       BasketballStrategy.categoryLabel(strategy.category),
-                      style: const TextStyle(color: primaryColor, fontSize: 10),
+                      style: TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w500),
                     ),
                     const Spacer(),
-                    Row(
-                      children: [
-                        Icon(Icons.visibility, color: outlineColor, size: 12),
-                        const SizedBox(width: 4),
-                        Text('${strategy.viewCount}', style: const TextStyle(color: outlineColor, fontSize: 10)),
-                        const SizedBox(width: 12),
-                        Icon(Icons.favorite, color: Colors.red, size: 12),
-                        const SizedBox(width: 4),
-                        Text('${strategy.likeCount}', style: const TextStyle(color: outlineColor, fontSize: 10)),
-                        const Spacer(),
-                        _buildLikeButton(strategy),
-                      ],
-                    ),
+                    _counts(strategy),
                   ],
                 ),
               ),
@@ -648,92 +569,45 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
   }
 
   Widget _strategyListItem(StrategyModel strategy) {
-    final thumb = resolveStrategyThumbnailDisplay(strategy);
-    final hasThumb = thumb.trim().isNotEmpty;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: surfaceHigh, borderRadius: BorderRadius.circular(12)),
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+      onTap: () => _showStrategyDetails(strategy),
       child: Row(
         children: [
-          // Thumbnail
-          Container(
-            width: 80,
-            height: 60,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: surfaceContainer,
-              image: hasThumb
-                  ? DecorationImage(
-                      image: NetworkImage(thumb),
-                      fit: BoxFit.cover,
-                    )
-                  : null,
-            ),
-            child: !hasThumb
-                ? const Center(child: Icon(Icons.play_arrow, color: outlineColor))
-                : Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          color: Colors.black.withValues(alpha: 0.25),
-                        ),
-                      ),
-                      const Center(child: Icon(Icons.play_arrow_rounded, color: primaryColor, size: 28)),
-                    ],
-                  ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: SizedBox(width: 76, height: 60, child: _thumbnail(strategy)),
           ),
-          const SizedBox(width: 16),
-          
-          // Content
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   strategy.title,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                  maxLines: 2,
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Text(
-                  '${BasketballStrategy.categoryLabel(strategy.category)} • ${strategy.createdByName}',
-                  style: const TextStyle(color: outlineColor, fontSize: 12),
+                  '${BasketballStrategy.categoryLabel(strategy.category)}, ${strategy.createdByName.displayCase}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                 ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Icon(Icons.visibility, color: outlineColor, size: 12),
-                    const SizedBox(width: 4),
-                    Text('${strategy.viewCount}', style: const TextStyle(color: outlineColor, fontSize: 10)),
-                    const SizedBox(width: 12),
-                    Icon(Icons.favorite, color: Colors.red, size: 12),
-                    const SizedBox(width: 4),
-                    Text('${strategy.likeCount}', style: const TextStyle(color: outlineColor, fontSize: 10)),
-                    const Spacer(),
-                    Text(
-                      _formatDate(strategy.createdAt),
-                      style: const TextStyle(color: outlineColor, fontSize: 10),
-                    ),
-                  ],
+                Text(
+                  _formatDate(strategy.createdAt),
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                 ),
               ],
             ),
           ),
-          
-          // Actions
-          Column(
-            children: [
-              _buildLikeButton(strategy),
-              const SizedBox(height: 8),
-              IconButton(
-                icon: const Icon(Icons.more_vert, color: outlineColor, size: 16),
-                onPressed: () => _showStrategyOptions(strategy),
-              ),
-            ],
+          _buildLikeButton(strategy),
+          IconButton(
+            tooltip: 'More',
+            icon: Icon(Icons.more_vert_rounded, color: AppColors.textMuted, size: 20),
+            onPressed: () => _showStrategyOptions(strategy),
           ),
         ],
       ),
@@ -741,56 +615,67 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
   }
 
   Widget _buildLikeButton(StrategyModel strategy) {
-    final isLiked = strategy.likedBy.isNotEmpty;
-    return GestureDetector(
-      onTap: () {
-        if (isLiked) {
-          context.read<StrategyViewmodel>().unlikeStrategy(strategy.id);
-        } else {
-          context.read<StrategyViewmodel>().likeStrategy(strategy.id);
-        }
-      },
-      child: Icon(
-        isLiked ? Icons.favorite : Icons.favorite_border,
-        color: isLiked ? Colors.red : outlineColor,
-        size: 16,
+    final userId = context.read<ProfileViewmodel>().user?.id ?? '';
+    final isLiked = strategy.likedBy.contains(userId);
+    return Semantics(
+      button: true,
+      label: isLiked ? 'Remove like' : 'Like',
+      child: InkResponse(
+        radius: 24,
+        onTap: () => _toggleLike(strategy, isLiked),
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                color: isLiked ? AppColors.danger : AppColors.textMuted,
+                size: 18,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                '${strategy.likeCount}',
+                style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
+  Future<void> _toggleLike(StrategyModel strategy, bool isLiked) async {
+    final vm = context.read<StrategyViewmodel>();
+    await (isLiked ? vm.unlikeStrategy(strategy.id) : vm.likeStrategy(strategy.id));
+    if (mounted && vm.errorMessage != null) {
+      AppMessenger.show(
+        context,
+        message: 'Could not save your like. Please try again.',
+        kind: AppMessageKind.error,
+      );
+    }
+  }
+
   Widget _buildEmptyState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.video_library_outlined, color: outlineColor, size: 64),
-            const SizedBox(height: 16),
-            const Text(
-              'No Strategies Yet',
-              style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(kPagePadding, 8, kPagePadding, 24),
+      child: Column(
+        children: [
+          const EmptyCard(
+            icon: Icons.menu_book_rounded,
+            title: 'Your playbook is empty',
+            message: 'Plays created by your academy staff appear here.',
+          ),
+          const SizedBox(height: 16),
+          PermissionWrapper(
+            permission: 'createStrategy',
+            child: ElevatedButton(
+              onPressed: () => _showCreateStrategyDialog(context),
+              child: const Text('Create strategy'),
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'Start by creating your first tactical strategy',
-              style: TextStyle(color: outlineColor),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            PermissionWrapper(
-              permission: 'createStrategy',
-              child: ElevatedButton(
-                onPressed: () => _showCreateStrategyDialog(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: primaryColor,
-                  foregroundColor: Colors.black,
-                ),
-                child: const Text('CREATE STRATEGY'),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -806,12 +691,89 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
     );
   }
 
-  void _showStrategyOptions(StrategyModel strategy) {
-    showModalBottomSheet(
+  Future<void> _showStrategyOptions(StrategyModel strategy) async {
+    final canManage = context.read<AcademyProvider>().hasPermission('createStrategy');
+    final action = await showModalBottomSheet<_StrategyAction>(
       context: context,
-      backgroundColor: surfaceContainer,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (context) => StrategyOptionsSheet(strategy: strategy),
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => _StrategyOptionsSheet(title: strategy.title, canManage: canManage),
+    );
+    if (action == null || !mounted) return;
+    switch (action) {
+      case _StrategyAction.share:
+        await shareStrategyAsPdf(context, strategy);
+      case _StrategyAction.edit:
+        await _editStrategy(strategy);
+      case _StrategyAction.delete:
+        await _deleteStrategy(strategy);
+    }
+  }
+
+  Future<void> _editStrategy(StrategyModel strategy) async {
+    final vm = context.read<StrategyViewmodel>();
+    final edit = await showDialog<_StrategyEdit>(
+      context: context,
+      builder: (_) => _EditStrategyDialog(strategy: strategy),
+    );
+    if (edit == null) return;
+    await _runAndReport(
+      () => vm.updateStrategy(
+        strategy.id,
+        title: edit.title,
+        category: edit.category,
+        sourceText: edit.description,
+      ),
+      success: 'Strategy updated',
+      failure: 'Could not update the strategy',
+    );
+  }
+
+  Future<void> _deleteStrategy(StrategyModel strategy) async {
+    final vm = context.read<StrategyViewmodel>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete strategy?'),
+        content: Text('"${strategy.title}" will be removed for everyone in your academy.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text('Delete', style: TextStyle(color: AppColors.danger)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await _runAndReport(
+      () => vm.deleteStrategy(strategy.id),
+      success: 'Strategy deleted',
+      failure: 'Could not delete the strategy',
+    );
+  }
+
+  Future<void> _runAndReport(
+    Future<void> Function() action, {
+    required String success,
+    required String failure,
+  }) async {
+    var ok = true;
+    try {
+      await action();
+    } catch (_) {
+      ok = false;
+    }
+    if (!mounted) return;
+    AppMessenger.show(
+      context,
+      message: ok ? success : '$failure. Please try again.',
+      kind: ok ? AppMessageKind.success : AppMessageKind.error,
     );
   }
 
@@ -870,84 +832,129 @@ class _EnhancedStrategyScreenState extends State<EnhancedStrategyScreen> {
   }
 }
 
-// Supporting widgets
+enum _StrategyAction { edit, share, delete }
 
-class StrategyOptionsSheet extends StatelessWidget {
-  final StrategyModel strategy;
-  
-  const StrategyOptionsSheet({super.key, required this.strategy});
+class _StrategyOptionsSheet extends StatelessWidget {
+  const _StrategyOptionsSheet({required this.title, required this.canManage});
+
+  final String title;
+  final bool canManage;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(color: const Color(0xFF9D8F79), borderRadius: BorderRadius.circular(2)),
-          ),
-          const SizedBox(height: 20),
-          
-          Text(
-            strategy.title,
-            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 20),
-          
-          ListTile(
-            leading: const Icon(Icons.edit, color: Color(0xFFFF6B00)),
-            title: const Text('Edit Strategy', style: TextStyle(color: Colors.white)),
-            onTap: () {
-              Navigator.pop(context);
-              // Edit functionality
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.share, color: Color(0xFFFF6B00)),
-            title: const Text('Share Strategy', style: TextStyle(color: Colors.white)),
-            onTap: () {
-              Navigator.pop(context);
-              // Share functionality
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.delete, color: Colors.red),
-            title: const Text('Delete Strategy', style: TextStyle(color: Colors.white)),
-            onTap: () {
-              Navigator.pop(context);
-              _showDeleteConfirm(context, strategy);
-            },
-          ),
-        ],
+    Widget row(IconData icon, String label, _StrategyAction action, {bool destructive = false}) {
+      return SettingsRow(
+        icon: icon,
+        title: label,
+        destructive: destructive,
+        onTap: () => Navigator.pop(context, action),
+      );
+    }
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+            ),
+            if (canManage) row(Icons.edit_outlined, 'Edit', _StrategyAction.edit),
+            row(Icons.ios_share_rounded, 'Share as PDF', _StrategyAction.share),
+            if (canManage)
+              row(Icons.delete_outline_rounded, 'Delete', _StrategyAction.delete, destructive: true),
+          ],
+        ),
       ),
     );
   }
+}
 
-  void _showDeleteConfirm(BuildContext context, StrategyModel strategy) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF201F1F),
-        title: const Text('Delete Strategy', style: TextStyle(color: Colors.white)),
-        content: Text('Are you sure you want to delete "${strategy.title}"?', style: const TextStyle(color: Colors.white70)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              context.read<StrategyViewmodel>().deleteStrategy(strategy.id);
-            },
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
-          ),
-        ],
+class _StrategyEdit {
+  const _StrategyEdit(this.title, this.category, this.description);
+
+  final String title;
+  final String category;
+  final String description;
+}
+
+class _EditStrategyDialog extends StatefulWidget {
+  const _EditStrategyDialog({required this.strategy});
+
+  final StrategyModel strategy;
+
+  @override
+  State<_EditStrategyDialog> createState() => _EditStrategyDialogState();
+}
+
+class _EditStrategyDialogState extends State<_EditStrategyDialog> {
+  late final _title = TextEditingController(text: widget.strategy.title);
+  late final _description = TextEditingController(text: widget.strategy.sourceText);
+  late String _category = BasketballStrategy.normalizeCategory(widget.strategy.category);
+  String? _titleError;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _description.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final title = _title.text.trim();
+    if (title.isEmpty) {
+      setState(() => _titleError = 'Enter a title');
+      return;
+    }
+    Navigator.pop(context, _StrategyEdit(title, _category, _description.text.trim()));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Edit strategy'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 6),
+            TextField(
+              controller: _title,
+              decoration: InputDecoration(labelText: 'Title', errorText: _titleError),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: _category,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Category'),
+              items: [
+                for (final c in BasketballStrategy.categories)
+                  DropdownMenuItem(value: c, child: Text(BasketballStrategy.categoryLabel(c))),
+              ],
+              onChanged: (value) => setState(() => _category = value ?? _category),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _description,
+              minLines: 3,
+              maxLines: 6,
+              decoration: const InputDecoration(labelText: 'Description'),
+            ),
+          ],
+        ),
       ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: _save, child: const Text('Save')),
+      ],
     );
   }
 }

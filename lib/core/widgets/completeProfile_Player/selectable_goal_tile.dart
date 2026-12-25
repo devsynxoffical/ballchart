@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 class SelectableGoalTile extends StatelessWidget {
   final String title;
@@ -20,23 +21,23 @@ class SelectableGoalTile extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: selected ? Colors.blue.withOpacity(0.15) : Colors.white10,
+          color: selected ? AppColors.info.withOpacity(0.15) : AppColors.fg(0.08),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? Colors.blue : Colors.transparent,
+            color: selected ? AppColors.info : Colors.transparent,
           ),
         ),
         child: Row(
           children: [
             Icon(
               selected ? Icons.check_circle : Icons.circle_outlined,
-              color: selected ? Colors.blue : Colors.white54,
+              color: selected ? AppColors.info : AppColors.textMuted,
             ),
             const SizedBox(width: 12),
             Text(
               title,
               style: TextStyle(
-                color: selected ? Colors.blue : Colors.white70,
+                color: selected ? AppColors.info : AppColors.textSecondary,
               ),
             ),
           ],

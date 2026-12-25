@@ -1,4 +1,7 @@
+import 'package:ballchart/core/widgets/app_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/utils/text_format.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:provider/provider.dart';
 import 'package:ballchart/core/constants/relentless_program.dart';
 import 'package:ballchart/core/models/development_models.dart';
@@ -16,10 +19,10 @@ class PlayerStatsTab extends StatefulWidget {
 }
 
 class PlayerStatsTabState extends State<PlayerStatsTab> {
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color surfaceContainer = Color(0xFF201F1F);
-  static const Color surfaceHigh = Color(0xFF2A2A2A);
-  static const Color outlineColor = Color(0xFF9D8F79);
+  static Color get primaryColor => AppColors.primary;
+  static Color get surfaceContainer => AppColors.surface;
+  static Color get surfaceHigh => AppColors.surfaceAlt;
+  static Color get outlineColor => AppColors.textMuted;
 
   final DevelopmentRepository _devRepo = DevelopmentRepository();
 
@@ -112,7 +115,7 @@ class PlayerStatsTabState extends State<PlayerStatsTab> {
     return Consumer<AcademyProvider>(
       builder: (context, provider, child) {
         if (provider.isPlayerLoading) {
-          return const SizedBox(
+          return SizedBox(
             height: 400,
             child: Center(
               child: Column(
@@ -120,7 +123,7 @@ class PlayerStatsTabState extends State<PlayerStatsTab> {
                 children: [
                   CircularProgressIndicator(color: primaryColor),
                   SizedBox(height: 16),
-                  Text('Loading your dashboard…', style: TextStyle(color: Colors.white70)),
+                  Text('Loading your dashboard…', style: TextStyle(color: AppColors.textSecondary)),
                 ],
               ),
             ),
@@ -141,7 +144,7 @@ class PlayerStatsTabState extends State<PlayerStatsTab> {
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
                         color: surfaceHigh,
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: outlineColor.withOpacity(0.2)),
                       ),
                       child: Column(
@@ -149,25 +152,24 @@ class PlayerStatsTabState extends State<PlayerStatsTab> {
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: Colors.redAccent.withOpacity(0.1),
+                              color: AppColors.danger.withOpacity(0.1),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.error_outline, color: Colors.redAccent, size: 48),
+                            child: Icon(Icons.error_outline, color: AppColors.danger, size: 48),
                           ),
                           const SizedBox(height: 20),
-                          const Text(
+                          Text(
                             'Couldn\'t load dashboard',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               fontSize: 20,
-                              fontWeight: FontWeight.w900,
-                              fontFamily: 'Space Grotesk',
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 12),
                           Text(
                             err,
-                            style: const TextStyle(color: outlineColor, fontSize: 14),
+                            style: TextStyle(color: outlineColor, fontSize: 14),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 24),
@@ -178,15 +180,15 @@ class PlayerStatsTabState extends State<PlayerStatsTab> {
                               onPressed: () => _loadDataWithRetry(),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: primaryColor,
-                                foregroundColor: Colors.black,
+                                foregroundColor: AppColors.onPrimary,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                                 elevation: 0,
                               ),
                               child: const Text(
-                                'RETRY',
+                                'Retry',
                                 style: TextStyle(
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 2,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0,
                                   fontSize: 13,
                                 ),
                               ),
@@ -203,12 +205,12 @@ class PlayerStatsTabState extends State<PlayerStatsTab> {
         }
 
         if (provider.playerDashboard == null) {
-          return const SizedBox(
+          return SizedBox(
             height: 400,
             child: Center(
               child: Text(
                 'No dashboard data yet',
-                style: TextStyle(color: Colors.white70),
+                style: TextStyle(color: AppColors.textSecondary),
               ),
             ),
           );
@@ -226,28 +228,20 @@ class PlayerStatsTabState extends State<PlayerStatsTab> {
           },
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            padding: const EdgeInsets.fromLTRB(kPagePadding, 12, kPagePadding, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'PLAYER PERFORMANCE // ${DateTime.now().month.toString().padLeft(2, '0')}.${DateTime.now().day.toString().padLeft(2, '0')}',
-                  style: const TextStyle(color: outlineColor, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'PLAYER OVERVIEW',
-                  style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900, fontFamily: 'Space Grotesk'),
-                ),
-                const SizedBox(height: 24),
-                _buildPlayerIdentityRow(playerData),
-                const SizedBox(height: 24),
-                _buildTrainingAssignmentsCard(),
-                const SizedBox(height: 32),
+                const PageTitle('Your season'),
+                const SizedBox(height: 16),
                 _buildPlayerStatsRow(playerData),
-                const SizedBox(height: 24),
+                const SizedBox(height: 12),
                 _buildBattleSummary(battleStats),
                 const SizedBox(height: 24),
+                _buildTrainingAssignmentsCard(),
+                const SizedBox(height: 20),
+                const SectionHeader('Recent games'),
+                const SizedBox(height: 4),
                 _buildRecentGames(playerData, battleStats),
                 const SizedBox(height: 40),
               ],
@@ -259,178 +253,93 @@ class PlayerStatsTabState extends State<PlayerStatsTab> {
   }
 
   Widget _buildTrainingAssignmentsCard() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: surfaceHigh,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: primaryColor.withOpacity(0.35)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    final last = _lastCompletedTraining;
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: primaryColor.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.assignment_turned_in_rounded, color: primaryColor, size: 22),
-              ),
-              const SizedBox(width: 12),
+              const IconTile(Icons.fitness_center_rounded),
+              const SizedBox(width: 14),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'TRAINING & ASSIGNMENTS',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w900,
-                        fontFamily: 'Space Grotesk',
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      RelentlessProgram.subtitle,
-                      style: TextStyle(
-                        color: outlineColor.withOpacity(0.9),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  'Training',
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 17, fontWeight: FontWeight.w700),
                 ),
               ),
               if (_trainingLoading)
-                const SizedBox(
+                SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(strokeWidth: 2, color: primaryColor),
+                )
+              else
+                StatusPill(
+                  _pendingTraining == 0 ? 'All done' : '$_pendingTraining to do',
+                  color: _pendingTraining == 0 ? AppColors.success : null,
                 ),
             ],
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Development points',
-                      style: TextStyle(color: outlineColor.withOpacity(0.95), fontSize: 11, fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '$_trainingDevPoints',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 32,
-                        fontWeight: FontWeight.w900,
-                        fontFamily: 'Space Grotesk',
-                      ),
-                    ),
-                    Text(
-                      'From completed coach assignments',
-                      style: TextStyle(color: outlineColor.withOpacity(0.8), fontSize: 11),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: surfaceContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      '$_pendingTraining',
-                      style: const TextStyle(color: primaryColor, fontSize: 20, fontWeight: FontWeight.w900),
-                    ),
-                    Text(
-                      'pending',
-                      style: TextStyle(color: outlineColor.withOpacity(0.9), fontSize: 10, fontWeight: FontWeight.w600),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          Text(
+            '$_trainingDevPoints',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 32,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.8,
+              height: 1.1,
+            ),
           ),
-          if (_lastCompletedTraining != null) ...[
-            const SizedBox(height: 16),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.greenAccent.withOpacity(0.08),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.greenAccent.withOpacity(0.35)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.check_circle_outline, color: Colors.greenAccent, size: 18),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Last completed · +${_lastCompletedTraining!.pointsValue} pts',
-                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
-                        ),
+          Text(
+            'points from completed training',
+            style: TextStyle(color: AppColors.textMuted, fontSize: 14),
+          ),
+          if (last != null) ...[
+            const SizedBox(height: 14),
+            Divider(height: 1, color: AppColors.border),
+            InkWell(
+              onTap: () => _openReport(last),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(
+                  children: [
+                    Icon(Icons.check_circle_rounded, color: AppColors.success, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            last.drillName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: AppColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                          ),
+                          Text(
+                            '${last.focusArea}, +${last.pointsValue} points',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${_lastCompletedTraining!.focusArea} · ${_lastCompletedTraining!.drillName}',
-                    style: TextStyle(color: outlineColor.withOpacity(0.95), fontSize: 12),
-                  ),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: primaryColor,
-                        side: const BorderSide(color: primaryColor),
-                      ),
-                      onPressed: () => _openReport(_lastCompletedTraining!),
-                      icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                      label: const Text('View completion PDF'),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    Text(
+                      'View report',
+                      style: TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
-          const SizedBox(height: 16),
+          SizedBox(height: last == null ? 16 : 4),
           SizedBox(
             width: double.infinity,
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: primaryColor,
-                foregroundColor: Colors.black,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              onPressed: _openTraining,
-              icon: const Icon(Icons.fitness_center_rounded),
-              label: const Text('OPEN MY TRAINING', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.5)),
-            ),
+            child: ElevatedButton(onPressed: _openTraining, child: const Text('Open my training')),
           ),
         ],
       ),
@@ -443,162 +352,43 @@ class PlayerStatsTabState extends State<PlayerStatsTab> {
     return {};
   }
 
-  Widget _buildPlayerIdentityRow(Map<String, dynamic> playerData) {
-    final url = pickAvatarUrl(raw: playerData);
-    final name = (playerData['username'] ?? 'Player').toString();
-    final pos = (playerData['position'] ?? '').toString();
-
-    return Row(
-      children: [
-        UserAvatar(
-          name: name,
-          imageUrl: url,
-          size: 72,
-          borderColor: primaryColor.withOpacity(0.35),
-          borderWidth: 2,
-          usePersonIconFallback: true,
-          backgroundColor: surfaceHigh,
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name.toUpperCase(),
-                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, fontFamily: 'Space Grotesk'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (pos.isNotEmpty)
-                Text(
-                  pos.toUpperCase(),
-                  style: const TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildPlayerStatsRow(Map<String, dynamic> playerData) {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildStatCard('PPG', playerData['ppg']?.toString() ?? '0.0', primaryColor),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _buildStatCard('APG', playerData['apg']?.toString() ?? '0.0', const Color(0xFF28D8FF)),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _buildStatCard('RPG', playerData['rpg']?.toString() ?? '0.0', const Color(0xFF8B5CF6)),
-        ),
-      ],
-    );
-  }
+    final averages = _asStringMap(playerData['averages']);
+    final stats = _asStringMap(playerData['stats']);
+    String avg(String key) {
+      final v = playerData[key] ?? averages[key] ?? stats[key] ?? 0;
+      return v is num ? v.toStringAsFixed(1) : v.toString();
+    }
 
-  Widget _buildStatCard(String label, String value, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: surfaceHigh,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.3)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: TextStyle(
-              color: color,
-              fontSize: 24,
-              fontWeight: FontWeight.w900,
-              fontFamily: 'Space Grotesk',
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: const TextStyle(
-              color: outlineColor,
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1,
-            ),
-          ),
-        ],
-      ),
-    );
+    return StatStrip([
+      (avg('ppg'), 'Points'),
+      (avg('apg'), 'Assists'),
+      (avg('rpg'), 'Rebounds'),
+    ]);
   }
 
   Widget _buildBattleSummary(Map<String, dynamic> battleStats) {
-    final mp = battleStats['matchesPlayed'] ?? battleStats['matches'] ?? 0;
+    final mp = battleStats['matchesPlayed'] ?? battleStats['matches'] ?? battleStats['totalBattles'] ?? 0;
     final wins = battleStats['wins'] ?? 0;
     final pts = battleStats['points'] ?? battleStats['totalPoints'] ?? 0;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: surfaceHigh,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: outlineColor.withOpacity(0.12)),
-      ),
-      child: Row(
-        children: [
-          Expanded(child: _miniStat('Games', '$mp')),
-          Expanded(child: _miniStat('Wins', '$wins')),
-          Expanded(child: _miniStat('Game pts', '$pts')),
-        ],
-      ),
-    );
-  }
-
-  Widget _miniStat(String label, String value) {
-    return Column(
-      children: [
-        Text(value, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900, fontFamily: 'Space Grotesk')),
-        const SizedBox(height: 4),
-        Text(label, style: const TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.w600)),
-      ],
-    );
+    return StatStrip([('$mp', 'Games'), ('$wins', 'Wins'), ('$pts', 'Total points')]);
   }
 
   Widget _buildRecentGames(Map<String, dynamic> playerData, Map<String, dynamic> battleStats) {
     final raw = battleStats['recentGames'] ?? playerData['recentGames'];
     final List<dynamic> games = raw is List ? raw : const [];
 
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: surfaceHigh,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: outlineColor.withOpacity(0.1)),
-      ),
+    if (games.isEmpty) {
+      return const EmptyCard(
+        icon: Icons.sports_basketball_rounded,
+        title: 'No games played yet',
+        message: 'Your results show here after your first recorded game.',
+      );
+    }
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'RECENT GAMES',
-            style: TextStyle(color: primaryColor, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1),
-          ),
-          const SizedBox(height: 16),
-          if (games.isEmpty)
-            Text(
-              'No recent games yet. Stats will appear here after official games.',
-              style: TextStyle(color: outlineColor.withOpacity(0.95), fontSize: 14, height: 1.4),
-            )
-          else
-            ...games.take(8).map((g) => _buildGameRow(_asStringMap(g))),
-        ],
+        children: [for (final g in games.take(8)) _buildGameRow(_asStringMap(g))],
       ),
     );
   }
@@ -623,7 +413,7 @@ class PlayerStatsTabState extends State<PlayerStatsTab> {
                 color: won
                     ? primaryColor.withOpacity(0.2)
                     : lost
-                        ? Colors.red.withOpacity(0.2)
+                        ? AppColors.danger.withOpacity(0.2)
                         : surfaceContainer,
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -631,8 +421,8 @@ class PlayerStatsTabState extends State<PlayerStatsTab> {
                 child: Text(
                   result.length > 3 ? result.substring(0, 1) : result,
                   style: TextStyle(
-                    color: won ? primaryColor : (lost ? Colors.red : outlineColor),
-                    fontWeight: FontWeight.w900,
+                    color: won ? primaryColor : (lost ? AppColors.danger : outlineColor),
+                    fontWeight: FontWeight.w700,
                     fontSize: 12,
                   ),
                 ),
@@ -643,9 +433,9 @@ class PlayerStatsTabState extends State<PlayerStatsTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(opponent, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                Text(opponent, style: TextStyle(color: AppColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w600)),
                 if (line.isNotEmpty)
-                  Text(line, style: const TextStyle(color: outlineColor, fontSize: 12)),
+                  Text(line, style: TextStyle(color: outlineColor, fontSize: 12)),
               ],
             ),
           ),

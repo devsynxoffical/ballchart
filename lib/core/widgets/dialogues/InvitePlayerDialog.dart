@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 class InvitePlayerDialog extends StatefulWidget {
   const InvitePlayerDialog({super.key});
@@ -23,8 +24,8 @@ class _InvitePlayerDialogState extends State<InvitePlayerDialog> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF020617),
-          borderRadius: BorderRadius.circular(24),
+          color: AppColors.bg,
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -33,16 +34,16 @@ class _InvitePlayerDialogState extends State<InvitePlayerDialog> {
             /// Header
             Row(
               children: [
-                const CircleAvatar(
-                  backgroundColor: Color(0xFFFF6B00),
-                  child: Icon(Icons.add, color: Colors.black),
+                CircleAvatar(
+                  backgroundColor: AppColors.primary,
+                  child: Icon(Icons.add, color: AppColors.onPrimary),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Invite Player',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                     ),
@@ -50,23 +51,23 @@ class _InvitePlayerDialogState extends State<InvitePlayerDialog> {
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close, color: Colors.white),
+                  icon: Icon(Icons.close, color: AppColors.textPrimary),
                 ),
               ],
             ),
 
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Share team invitation link',
-              style: TextStyle(color: Colors.white60),
+              style: TextStyle(color: AppColors.textMuted),
             ),
 
             const SizedBox(height: 20),
 
             /// Select Team
-            const Text(
+            Text(
               'Select Team',
-              style: TextStyle(color: Colors.white),
+              style: TextStyle(color: AppColors.textPrimary),
             ),
             const SizedBox(height: 12),
 
@@ -87,11 +88,11 @@ class _InvitePlayerDialogState extends State<InvitePlayerDialog> {
                       vertical: 14,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(14),
                       border: isSelected
                           ? Border.all(
-                        color: const Color(0xFFFF6B00),
+                        color: AppColors.primary,
                         width: 1.5,
                       )
                           : null,
@@ -101,16 +102,16 @@ class _InvitePlayerDialogState extends State<InvitePlayerDialog> {
                         Expanded(
                           child: Text(
                             team,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
                               fontSize: 14,
                             ),
                           ),
                         ),
                         if (isSelected)
-                          const Icon(
+                          Icon(
                             Icons.check,
-                            color: Color(0xFFFF6B00),
+                            color: AppColors.primary,
                           ),
                       ],
                     ),
@@ -122,21 +123,21 @@ class _InvitePlayerDialogState extends State<InvitePlayerDialog> {
             const SizedBox(height: 16),
 
             /// Invitation Link
-            const Text(
+            Text(
               'Invitation Link',
-              style: TextStyle(color: Colors.white),
+              style: TextStyle(color: AppColors.textPrimary),
             ),
             const SizedBox(height: 8),
 
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: const Text(
+              child: Text(
                 'https://ballchart.com/join/1',
-                style: TextStyle(color: Colors.white70),
+                style: TextStyle(color: AppColors.textSecondary),
               ),
             ),
 
@@ -147,17 +148,17 @@ class _InvitePlayerDialogState extends State<InvitePlayerDialog> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.copy, color: Colors.white),
+                  Icon(Icons.copy, color: AppColors.textPrimary),
                   SizedBox(width: 8),
                   Text(
                     'Copy Link',
-                    style: TextStyle(color: Colors.white),
+                    style: TextStyle(color: AppColors.textPrimary),
                   ),
                 ],
               ),
@@ -171,21 +172,21 @@ class _InvitePlayerDialogState extends State<InvitePlayerDialog> {
               child: ElevatedButton(
                 onPressed: () {},
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFFF6B00),
+                  backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.share, color: Colors.black),
+                    Icon(Icons.share, color: AppColors.onPrimary),
                     SizedBox(width: 8),
                     Text(
                       'Share via...',
                       style: TextStyle(
-                        color: Colors.black,
+                        color: AppColors.onPrimary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

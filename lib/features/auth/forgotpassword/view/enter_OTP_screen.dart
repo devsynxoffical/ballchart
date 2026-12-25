@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/features/auth/forgotpassword/viewmodel/otp_viewmodel.dart';
 
 class EnterOtpScreen extends StatelessWidget {
@@ -6,10 +7,10 @@ class EnterOtpScreen extends StatelessWidget {
   const EnterOtpScreen({super.key, required this.role});
 
   // BallChart Design Colors
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color bgColor = Color(0xFF0A0C10);
-  static const Color fieldBgColor = Color(0x801E293B); 
-  static const Color fieldBorderColor = Color(0xFF334155);
+  static Color get primaryColor => AppColors.primary;
+  static Color get bgColor => AppColors.bg;
+  static Color get fieldBgColor => AppColors.surfaceAlt; 
+  static Color get fieldBorderColor => AppColors.border;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +30,7 @@ class EnterOtpScreen extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: primaryColor.withOpacity(0.03),
                 boxShadow: [
-                  BoxShadow(color: primaryColor.withOpacity(0.04), blurRadius: 150, spreadRadius: 80),
+                  BoxShadow(color: AppColors.cardShadow, blurRadius: 150, spreadRadius: 80),
                 ],
               ),
             ),
@@ -44,7 +45,7 @@ class EnterOtpScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(height: 32),
@@ -58,13 +59,13 @@ class EnterOtpScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: primaryColor.withOpacity(0.3),
+                          color: AppColors.cardShadow,
                           blurRadius: 20,
                         ),
                       ],
                     ),
                     alignment: Alignment.center,
-                    child: const Icon(
+                    child: Icon(
                       Icons.mark_email_read_rounded,
                       color: bgColor,
                       size: 38,
@@ -72,12 +73,12 @@ class EnterOtpScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 32),
 
-                  const Text(
+                  Text(
                     'Verify Code',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 36,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       fontStyle: FontStyle.italic,
                       letterSpacing: -1,
                     ),
@@ -86,7 +87,7 @@ class EnterOtpScreen extends StatelessWidget {
                   Text(
                     'We\'ve sent a 6-digit verification code to your email address. Please enter it below to proceed.',
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.7),
+                      color: AppColors.textPrimary.withOpacity(0.7),
                       fontSize: 16,
                       height: 1.5,
                     ),
@@ -118,8 +119,8 @@ class EnterOtpScreen extends StatelessWidget {
                         OTPViewmodel.goToEnterNewPass(context, role);
                       },
                       child: const Text(
-                        'VERIFY CODE',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 0.5),
+                        'Verify code',
+                        style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, letterSpacing: 0),
                       ),
                     ),
                   ),
@@ -132,13 +133,13 @@ class EnterOtpScreen extends StatelessWidget {
                         // Resend logic
                       },
                       child: RichText(
-                        text: const TextSpan(
+                        text: TextSpan(
                           text: 'Didn\'t receive the code? ',
-                          style: TextStyle(color: Colors.grey, fontSize: 14),
+                          style: TextStyle(color: AppColors.textMuted, fontSize: 14),
                           children: [
                             TextSpan(
                               text: 'Resend',
-                              style: TextStyle(color: primaryColor, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: primaryColor, fontWeight: FontWeight.w600),
                             ),
                           ],
                         ),
@@ -148,15 +149,15 @@ class EnterOtpScreen extends StatelessWidget {
                   
                   const SizedBox(height: 48),
                   // Branding Icons
-                  const Center(
+                  Center(
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.sports_basketball_rounded, color: Colors.white12, size: 28),
+                        Icon(Icons.sports_basketball_rounded, color: AppColors.fg(0.10), size: 28),
                         SizedBox(width: 32),
-                        Icon(Icons.insights_rounded, color: Colors.white12, size: 28),
+                        Icon(Icons.insights_rounded, color: AppColors.fg(0.10), size: 28),
                         SizedBox(width: 32),
-                        Icon(Icons.emoji_events_rounded, color: Colors.white12, size: 28),
+                        Icon(Icons.emoji_events_rounded, color: AppColors.fg(0.10), size: 28),
                       ],
                     ),
                   ),
@@ -181,10 +182,10 @@ class EnterOtpScreen extends StatelessWidget {
         border: Border.all(color: fieldBorderColor),
       ),
       alignment: Alignment.center,
-      child: const TextField(
+      child: TextField(
         textAlign: TextAlign.center,
         keyboardType: TextInputType.number,
-        style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+        style: TextStyle(color: AppColors.textPrimary, fontSize: 24, fontWeight: FontWeight.w600),
         decoration: InputDecoration(border: InputBorder.none),
       ),
     );

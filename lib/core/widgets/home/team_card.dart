@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/utils/text_format.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 class TeamCard extends StatelessWidget {
   final String title;
@@ -15,8 +17,8 @@ class TeamCard extends StatelessWidget {
   });
 
   // BallChart Design Tokens
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color cardColor = Color(0xFF1A1A1A);
+  static Color get primaryColor => AppColors.primary;
+  static Color get cardColor => AppColors.surface;
 
   @override
   Widget build(BuildContext context) {
@@ -24,8 +26,8 @@ class TeamCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.05)),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.textPrimary.withOpacity(0.05)),
       ),
       child: Row(
         children: [
@@ -46,28 +48,28 @@ class TeamCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  members.toUpperCase(),
+                  members.displayCase,
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.4),
+                    color: AppColors.textPrimary.withOpacity(0.4),
                     fontSize: 11,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: Colors.white24),
+          Icon(Icons.chevron_right_rounded, color: AppColors.fg(0.22)),
         ],
       ),
     );

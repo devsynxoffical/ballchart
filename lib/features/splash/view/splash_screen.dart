@@ -87,28 +87,28 @@ class _SplashScreenState extends State<SplashScreen> {
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.sports_basketball_rounded,
                             size: 14, color: AppColors.primary),
                         SizedBox(width: 6),
                         Text(
-                          'COACHING SUITE',
+                          'Coaching suite',
                           style: TextStyle(
                             color: AppColors.inkPrimary,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.0,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const Text(
+                  Text(
                     'v2.0',
                     style: TextStyle(
                       color: AppColors.inkMuted,
@@ -128,18 +128,18 @@ class _SplashScreenState extends State<SplashScreen> {
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(28),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppColors.border, width: 1.5),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.carbon.withValues(alpha: 0.08),
+                      color: AppColors.cardShadow,
                       blurRadius: 30,
                       offset: const Offset(0, 14),
                     ),
                   ],
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(16),
                   child: Image.asset(
                     'basketball_icon.png',
                     fit: BoxFit.cover,
@@ -151,12 +151,12 @@ class _SplashScreenState extends State<SplashScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     'BallChart',
                     style: TextStyle(
                       color: AppColors.inkPrimary,
                       fontSize: 34,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: -1.0,
                     ),
                   ),
@@ -168,20 +168,20 @@ class _SplashScreenState extends State<SplashScreen> {
                       color: AppColors.primary,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Text(
-                      'PRO',
+                    child: Text(
+                      'Pro',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontSize: 12,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.0,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0,
                       ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Basketball Playbooks, Timers & Academy Operations',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -196,7 +196,7 @@ class _SplashScreenState extends State<SplashScreen> {
               // Subtle Loading Bar
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
-                child: const SizedBox(
+                child: SizedBox(
                   width: 140,
                   height: 4,
                   child: LinearProgressIndicator(
@@ -207,13 +207,13 @@ class _SplashScreenState extends State<SplashScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'DEVSYNX SPORTS TECHNOLOGY',
+              Text(
+                'Devsynx sports technology',
                 style: TextStyle(
                   color: AppColors.inkMuted,
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 1.6,
+                  letterSpacing: 0,
                 ),
               ),
             ],

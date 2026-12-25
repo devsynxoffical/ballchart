@@ -50,13 +50,13 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
     'manageStrategy': false,
   };
 
-  static const Color primaryGold = Color(0xFFFFDCA3);
-  static const Color primaryContainer = Color(0xFFFDB927);
-  static const Color surfaceDim = Color(0xFF131313);
-  static const Color surfaceContainer = Color(0xFF201F1F);
-  static const Color surfaceHigh = Color(0xFF2A2A2A);
-  static const Color surfaceHighest = Color(0xFF353534);
-  static const Color outline = Color(0xFF9D8F79);
+  static Color get primaryGold => AppColors.primary;
+  static Color get primaryContainer => AppColors.primary;
+  static Color get surfaceDim => AppColors.bg;
+  static Color get surfaceContainer => AppColors.surface;
+  static Color get surfaceHigh => AppColors.surfaceAlt;
+  static Color get surfaceHighest => AppColors.surfaceRaised;
+  static Color get outline => AppColors.textMuted;
 
   @override
   void initState() {
@@ -114,7 +114,7 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
     final password = _passwordController.text.trim();
 
     if (name.isEmpty || email.isEmpty || password.isEmpty) {
-      setState(() => _errorMessage = 'PLEASE FILL ALL CREDENTIALS');
+      setState(() => _errorMessage = 'Please fill in every field');
       return;
     }
 
@@ -123,7 +123,7 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
       final existingStaff = await _staffService.getStaffCredentials();
       final emailExists = existingStaff.any((staff) => staff['email'] == email);
       if (emailExists) {
-        setState(() => _errorMessage = 'EMAIL ALREADY REGISTERED');
+        setState(() => _errorMessage = 'This email is already registered');
         return;
       }
     } catch (e) {
@@ -173,11 +173,11 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
         width: 450,
         decoration: BoxDecoration(
           color: surfaceDim,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white10),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.fg(0.08)),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -193,19 +193,19 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
   Widget _buildAppBar() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: surfaceContainer,
-        border: Border(bottom: BorderSide(color: Colors.white10)),
+        border: Border(bottom: BorderSide(color: AppColors.fg(0.08))),
       ),
       child: Row(
         children: [
-          const Icon(Icons.admin_panel_settings_rounded, color: primaryContainer, size: 24),
+          Icon(Icons.admin_panel_settings_rounded, color: primaryContainer, size: 24),
           const SizedBox(width: 16),
-          const Text('INITIALIZE PERSONNEL', style: TextStyle(color: primaryGold, fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: 1.5, fontFamily: 'Space Grotesk')),
+          Text('Initialize personnel', style: TextStyle(color: primaryGold, fontWeight: FontWeight.w600, fontSize: 13, letterSpacing: 0)),
           const Spacer(),
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.close, color: Colors.white38, size: 20),
+            icon: Icon(Icons.close, color: AppColors.textHint, size: 20),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
           ),
@@ -222,22 +222,22 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
         children: [
           _buildProgressIndicator(),
           const SizedBox(height: 32),
-          _buildSectionHeader('CORE CREDENTIALS'),
+          _buildSectionHeader('Details'),
           const SizedBox(height: 16),
           _buildProfilePhotoSection(),
           const SizedBox(height: 16),
-          _buildTextField('FULL NAME', 'e.g. MARCUS STERLING', _nameController),
+          _buildTextField('Full name', 'e.g. Marcus Sterling', _nameController),
           const SizedBox(height: 12),
-          _buildTextField('LOGIN EMAIL', 'name@academy.pro', _emailController),
+          _buildTextField('Login email', 'name@academy.pro', _emailController),
           const SizedBox(height: 12),
-          _buildTextField('SECURED PASSWORD', '••••••••', _passwordController, isPassword: true),
+          _buildTextField('Password', '••••••••', _passwordController, isPassword: true),
           const SizedBox(height: 32),
-          _buildSectionHeader('SELECT DESIGNATION'),
+          _buildSectionHeader('Role'),
           const SizedBox(height: 16),
           ..._roles.map((role) => _buildRoleCard(role)),
           if (_selectedRole == 'Other role') ...[
             const SizedBox(height: 16),
-            _buildTextField('ROLE TITLE', 'e.g. Skills coach', _customRoleController),
+            _buildTextField('Role title', 'e.g. Skills coach', _customRoleController),
           ],
           const SizedBox(height: 32),
           _buildTacticalPermissions(),
@@ -245,7 +245,7 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
           if (_errorMessage != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
-              child: Text(_errorMessage!, style: const TextStyle(color: Colors.redAccent, fontSize: 10, fontWeight: FontWeight.bold)),
+              child: Text(_errorMessage!, style: TextStyle(color: AppColors.danger, fontSize: 11, fontWeight: FontWeight.w600)),
             ),
           _buildSubmitButton(),
         ],
@@ -261,16 +261,16 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(color: primaryContainer.withOpacity(0.1), shape: BoxShape.circle),
-            child: const Icon(Icons.check_circle_rounded, color: primaryContainer, size: 48),
+            child: Icon(Icons.check_circle_rounded, color: primaryContainer, size: 48),
           ),
           const SizedBox(height: 24),
-          const Text('ONBOARDING SUCCESS', style: TextStyle(color: primaryContainer, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2)),
+          Text('Onboarding success', style: TextStyle(color: primaryContainer, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
           const SizedBox(height: 8),
-          const Text('Personnel Record Created', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk')),
+          Text('Personnel Record Created', style: TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w600)),
           const SizedBox(height: 32),
           _buildCredentialCard(),
           const SizedBox(height: 32),
-          const Text('Share these credentials with the staff member. They can sign in immediately to the performance portal.', textAlign: TextAlign.center, style: TextStyle(color: outline, fontSize: 12)),
+          Text('Share these credentials with the staff member. They can sign in immediately to the performance portal.', textAlign: TextAlign.center, style: TextStyle(color: outline, fontSize: 12)),
           const SizedBox(height: 32),
           SizedBox(
             width: double.infinity,
@@ -279,10 +279,10 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
               onPressed: () => Navigator.pop(context),
               style: ElevatedButton.styleFrom(
                 backgroundColor: primaryContainer,
-                foregroundColor: Colors.black,
+                foregroundColor: AppColors.onPrimary,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
-              child: const Text('RETURN TO PORTAL', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+              child: const Text('Return to portal', style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0)),
             ),
           ),
         ],
@@ -295,30 +295,30 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: surfaceContainer,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: primaryContainer.withOpacity(0.2)),
         gradient: LinearGradient(colors: [surfaceContainer, surfaceHigh.withOpacity(0.5)], begin: Alignment.topLeft, end: Alignment.bottomRight),
       ),
       child: Column(
         children: [
-          _buildHandoverRow('GENERATED EMAIL', _emailController.text),
-          const Divider(color: Colors.white10, height: 32),
-          _buildHandoverRow('ACCESS KEY', _passwordController.text),
+          _buildHandoverRow('Login email', _emailController.text),
+          Divider(color: AppColors.fg(0.08), height: 32),
+          _buildHandoverRow('Password', _passwordController.text),
           const SizedBox(height: 24),
           GestureDetector(
             onTap: () {
               Clipboard.setData(ClipboardData(text: 'Email: ${_emailController.text}\nPassword: ${_passwordController.text}'));
-              AppMessenger.showSnackBar(context, const SnackBar(content: Text('CREDENTIALS COPIED')));
+              AppMessenger.showSnackBar(context, const SnackBar(content: Text('Credentials copied')));
             },
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(color: surfaceHighest, borderRadius: BorderRadius.circular(12)),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.content_copy_rounded, color: primaryGold, size: 16),
                   SizedBox(width: 8),
-                  Text('SMART COPY CREDENTIALS', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                  Text('Smart copy credentials', style: TextStyle(color: AppColors.textPrimary, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
                 ],
               ),
             ),
@@ -332,8 +332,8 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(color: outline, fontSize: 9, fontWeight: FontWeight.bold)),
-        Text(value, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600, fontFamily: 'monospace')),
+        Text(label, style: TextStyle(color: outline, fontSize: 11, fontWeight: FontWeight.w600)),
+        Text(value, style: TextStyle(color: AppColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w600, fontFamily: 'monospace')),
       ],
     );
   }
@@ -344,8 +344,8 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('PROGRESS PHASE', style: TextStyle(color: outline, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1)),
-            Text('1 / 2', style: TextStyle(color: primaryContainer, fontSize: 14, fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk')),
+            Text('Progress phase', style: TextStyle(color: outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
+            Text('1 / 2', style: TextStyle(color: primaryContainer, fontSize: 14, fontWeight: FontWeight.w600)),
           ],
         ),
         const SizedBox(height: 8),
@@ -367,12 +367,12 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
   Widget _buildSectionHeader(String title) {
     return Row(
       children: [
-        Expanded(child: Container(height: 1, color: Colors.white.withOpacity(0.05))),
+        Expanded(child: Container(height: 1, color: AppColors.textPrimary.withOpacity(0.05))),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(title, style: const TextStyle(color: primaryGold, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
+          child: Text(title, style: TextStyle(color: primaryGold, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
         ),
-        Expanded(child: Container(height: 1, color: Colors.white.withOpacity(0.05))),
+        Expanded(child: Container(height: 1, color: AppColors.textPrimary.withOpacity(0.05))),
       ],
     );
   }
@@ -381,20 +381,20 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: outline, fontSize: 9, fontWeight: FontWeight.bold)),
+        Text(label, style: TextStyle(color: outline, fontSize: 11, fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         TextField(
           controller: controller,
           obscureText: isPassword && !_isPasswordVisible,
-          style: const TextStyle(color: Colors.white, fontSize: 14),
+          style: TextStyle(color: AppColors.textPrimary, fontSize: 14),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: Colors.white10),
+            hintStyle: TextStyle(color: AppColors.fg(0.08)),
             filled: true,
             fillColor: surfaceContainer,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
             suffixIcon: isPassword ? IconButton(
-              icon: Icon(_isPasswordVisible ? Icons.visibility_off : Icons.visibility, color: Colors.white38, size: 18),
+              icon: Icon(_isPasswordVisible ? Icons.visibility_off : Icons.visibility, color: AppColors.textHint, size: 18),
               onPressed: () => setState(() => _isPasswordVisible = !_isPasswordVisible),
             ) : null,
           ),
@@ -405,7 +405,7 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
 
   Widget _buildRoleCard(String role) {
     final bool isSelected = _selectedRole == role;
-    final Color roleColor = role == 'Coach' ? const Color(0xFF14D7FF) : (role == 'Assistant Coach' ? const Color(0xFFA855F7) : primaryGold);
+    final Color roleColor = role == 'Coach' ? AppColors.info : (role == 'Assistant Coach' ? const Color(0xFFA855F7) : primaryGold);
     
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -420,7 +420,7 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
           decoration: BoxDecoration(
             color: isSelected ? roleColor.withOpacity(0.05) : surfaceContainer,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: isSelected ? roleColor.withOpacity(0.3) : Colors.white.withOpacity(0.05)),
+            border: Border.all(color: isSelected ? roleColor.withOpacity(0.3) : AppColors.textPrimary.withOpacity(0.05)),
           ),
           child: Row(
             children: [
@@ -434,12 +434,12 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(role, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                    Text(role, style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600, fontSize: 14)),
                     Text(
                       role == 'Coach'
                           ? 'Head coaching role'
                           : (role == 'Assistant Coach' ? 'Assistant coaching role' : 'Set a role title and access rights'),
-                      style: const TextStyle(color: outline, fontSize: 9),
+                      style: TextStyle(color: outline, fontSize: 11),
                     ),
                   ],
                 ),
@@ -447,7 +447,7 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
               if (isSelected) 
                 Icon(Icons.check_circle_rounded, color: roleColor, size: 20)
               else 
-                Container(width: 20, height: 20, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white10, width: 2))),
+                Container(width: 20, height: 20, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.fg(0.08), width: 2))),
             ],
           ),
         ),
@@ -461,30 +461,30 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('ACCESS RIGHTS', style: TextStyle(color: primaryGold, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1)),
+            Text('Access rights', style: TextStyle(color: primaryGold, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
           ],
         ),
         const SizedBox(height: 16),
         Container(
-          decoration: BoxDecoration(color: surfaceContainer, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white.withOpacity(0.05))),
+          decoration: BoxDecoration(color: surfaceContainer, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.textPrimary.withOpacity(0.05))),
           child: Column(
             children: [
               _buildPermissionToggle('Create Player', 'Add new players to roster', 'createPlayer'),
-              const Divider(color: Colors.white10, height: 1),
+              Divider(color: AppColors.fg(0.08), height: 1),
               _buildPermissionToggle('Modify Profile', 'Edit stats and bio data', 'updatePlayer'),
-              const Divider(color: Colors.white10, height: 1),
+              Divider(color: AppColors.fg(0.08), height: 1),
               _buildPermissionToggle('Delete Profile', 'Permanent removal of entities', 'deletePlayer'),
-              const Divider(color: Colors.white10, height: 1),
+              Divider(color: AppColors.fg(0.08), height: 1),
               _buildPermissionToggle('Manage Teams', 'Shift personnel between teams', 'createTeam'),
-              const Divider(color: Colors.white10, height: 1),
+              Divider(color: AppColors.fg(0.08), height: 1),
               _buildPermissionToggle('Manage Staff', 'Control academy personnel', 'manageStaff'),
-              const Divider(color: Colors.white10, height: 1),
+              Divider(color: AppColors.fg(0.08), height: 1),
               _buildPermissionToggle('Create Game', 'Schedule games and scrimmages', 'createBattle'),
-              const Divider(color: Colors.white10, height: 1),
+              Divider(color: AppColors.fg(0.08), height: 1),
               _buildPermissionToggle('Manage Game', 'Edit and oversee scheduled games', 'manageBattle'),
-              const Divider(color: Colors.white10, height: 1),
+              Divider(color: AppColors.fg(0.08), height: 1),
               _buildPermissionToggle('Create Strategy', 'Author strategic plays', 'createStrategy'),
-              const Divider(color: Colors.white10, height: 1),
+              Divider(color: AppColors.fg(0.08), height: 1),
               _buildPermissionToggle('Manage Strategy', 'Implement academy strategy', 'manageStrategy'),
             ],
           ),
@@ -502,8 +502,8 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
-              Text(sub, style: const TextStyle(color: outline, fontSize: 10)),
+              Text(title, style: TextStyle(color: AppColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+              Text(sub, style: TextStyle(color: outline, fontSize: 11)),
             ],
           ),
           Switch(
@@ -529,13 +529,13 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
         onPressed: _isLoading ? null : _createStaff,
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryContainer,
-          foregroundColor: Colors.black,
+          foregroundColor: AppColors.onPrimary,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           elevation: 0,
         ),
         child: _isLoading 
-          ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
-          : const Text('CREATE ACCOUNT', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, fontSize: 13)),
+          ? SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary))
+          : const Text('Create account', style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0, fontSize: 13)),
       ),
     );
   }
@@ -559,30 +559,30 @@ class _CreateStaffDialogState extends State<CreateStaffDialog> {
               height: 80,
               decoration: BoxDecoration(
                 color: surfaceHigh,
-                borderRadius: BorderRadius.circular(40),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: primaryContainer.withOpacity(0.3), width: 2),
               ),
               child: _profileImagePath != null
                   ? ClipRRect(
-                      borderRadius: BorderRadius.circular(40),
+                      borderRadius: BorderRadius.circular(16),
                       child: Image.file(
                         File(_profileImagePath!),
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) {
-                          return const Icon(Icons.person, color: outline, size: 32);
+                          return Icon(Icons.person, color: outline, size: 32);
                         },
                       ),
                     )
-                  : const Icon(Icons.add_a_photo, color: outline, size: 32),
+                  : Icon(Icons.add_a_photo, color: outline, size: 32),
             ),
           ),
           const SizedBox(height: 12),
           Text(
             'Profile Photo',
             style: TextStyle(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontSize: 14,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 4),

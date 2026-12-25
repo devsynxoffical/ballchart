@@ -1,4 +1,8 @@
+import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:ballchart/core/widgets/inbox_header_icons.dart';
 import 'dart:io';
+import 'package:ballchart/core/utils/text_format.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 import 'package:flutter/material.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
@@ -136,11 +140,11 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
             AppMessenger.showSnackBar(context, 
               SnackBar(
                 content: Text('Failed to load player data: ${e.toString().replaceAll('Exception: ', '')}'),
-                backgroundColor: Colors.red,
+                backgroundColor: AppColors.danger,
                 duration: const Duration(seconds: 5),
                 action: SnackBarAction(
                   label: 'Retry',
-                  textColor: Colors.white,
+                  textColor: AppColors.textPrimary,
                   onPressed: () => _loadDataWithRetry(),
                 ),
               ),
@@ -154,17 +158,17 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
     }
   }
 
-  static const Color primaryContainer = Color(0xFFFDB927);
-  static const Color background = Color(0xFF131313);
-  static const Color surfaceDim = Color(0xFF131313);
-  static const Color surfaceHigh = Color(0xFF2A2A2A);
-  static const Color surfaceContainer = Color(0xFF201F1F);
-  static const Color surfaceHighest = Color(0xFF353534);
-  static const Color outline = Color(0xFF9D8F79);
-  static const Color tertiaryContainer = Color(0xFF14D7FF);
-  static const Color tertiary = Color(0xFFADEBFF);
-  static const Color secondaryFixedDim = Color(0xFFE9C400);
-  static const Color error = Color(0xFFFFB4AB);
+  static Color get primaryContainer => AppColors.primary;
+  static Color get background => AppColors.bg;
+  static Color get surfaceDim => AppColors.bg;
+  static Color get surfaceHigh => AppColors.surfaceAlt;
+  static Color get surfaceContainer => AppColors.surface;
+  static Color get surfaceHighest => AppColors.surfaceRaised;
+  static Color get outline => AppColors.textMuted;
+  static Color get tertiaryContainer => AppColors.info;
+  static Color get tertiary => AppColors.info;
+  static Color get secondaryFixedDim => AppColors.primary;
+  static Color get error => AppColors.danger;
 
   static const String headlineFont = 'Space Grotesk';
   static const String bodyFont = 'Inter';
@@ -198,9 +202,8 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
         _buildPerformanceStats(),
         _buildBattleStats(),
         _buildScoutingNotes(),
-        _buildLegalAndDeleteSection(context),
-        _buildLogoutSection(context),
-        const SizedBox(height: 100),
+        _buildAccountSection(context),
+        const SizedBox(height: 32),
       ],
     );
   }
@@ -213,111 +216,46 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
 
   Widget _sectionLabel(String title, {String? trailing}) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+      padding: const EdgeInsets.symmetric(horizontal: kPagePadding),
       child: Row(
         children: [
-          Container(
-            width: 3,
-            height: 14,
-            decoration: BoxDecoration(
-              color: primaryContainer,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.4,
-                fontFamily: headlineFont,
-              ),
-            ),
-          ),
+          Expanded(child: SectionHeader(title)),
           if (trailing != null && trailing.isNotEmpty)
-            Text(
-              trailing,
-              style: TextStyle(
-                color: primaryContainer.withValues(alpha: 0.9),
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
-                fontFamily: bodyFont,
-              ),
-            ),
+            Text(trailing, style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
         ],
       ),
     );
   }
 
-  Widget _buildLegalAndDeleteSection(BuildContext context) {
+  Widget _buildAccountSection(BuildContext context) {
     return Consumer<AcademyProvider>(
       builder: (context, provider, _) {
         if (!_isOwnProfile(provider)) return const SizedBox.shrink();
         return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+          padding: const EdgeInsets.fromLTRB(kPagePadding, 20, kPagePadding, 0),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const SectionHeader('Appearance'),
+              const SizedBox(height: 4),
+              const ThemeModeSelector(),
+              const SizedBox(height: 24),
+              SettingsGroup(children: [
+                SettingsRow(
+                  icon: Icons.logout_rounded,
+                  title: 'Log out',
+                  onTap: () => context.read<AuthViewmodel>().logout(context),
+                ),
+                SettingsRow(
+                  icon: Icons.delete_outline_rounded,
+                  title: 'Delete account',
+                  destructive: true,
+                  onTap: () => showDeleteAccountDialog(context),
+                ),
+              ]),
+              const SizedBox(height: 16),
               Center(child: AppLegalUrls.inlineTextButtons(context)),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: () => showDeleteAccountDialog(context),
-                icon: const Icon(Icons.delete_forever_outlined, color: Colors.white54, size: 18),
-                label: const Text(
-                  'DELETE ACCOUNT',
-                  style: TextStyle(color: Colors.white54, fontWeight: FontWeight.w700, letterSpacing: 0.6, fontSize: 12),
-                ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white54,
-                  side: const BorderSide(color: Colors.white12),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-              ),
             ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildLogoutSection(BuildContext context) {
-    return Consumer<AcademyProvider>(
-      builder: (context, provider, _) {
-        if (!_isOwnProfile(provider)) return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 28, 20, 8),
-          child: GestureDetector(
-            onTap: () => context.read<AuthViewmodel>().logout(context),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 15),
-              decoration: BoxDecoration(
-                color: Colors.redAccent.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.redAccent.withValues(alpha: 0.28)),
-              ),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.logout_rounded, color: Colors.redAccent, size: 18),
-                  SizedBox(width: 8),
-                  Text(
-                    'LOG OUT',
-                    style: TextStyle(
-                      color: Colors.redAccent,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.0,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ),
         );
       },
@@ -336,7 +274,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
               height: 120,
               alignment: Alignment.center,
               decoration: BoxDecoration(color: surfaceHigh, borderRadius: BorderRadius.circular(18)),
-              child: const CircularProgressIndicator(color: primaryContainer, strokeWidth: 2),
+              child: CircularProgressIndicator(color: primaryContainer, strokeWidth: 2),
             ),
           );
         }
@@ -368,21 +306,21 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _sectionLabel('ACCOUNT'),
+            _sectionLabel('Account'),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Container(
                 decoration: BoxDecoration(
                   color: surfaceHigh,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                  border: Border.all(color: AppColors.textPrimary.withValues(alpha: 0.06)),
                 ),
                 child: Column(
                   children: [
-                    _credentialTile('LOGIN EMAIL', safeEmail, Icons.mail_outline_rounded),
-                    Divider(height: 1, color: Colors.white.withValues(alpha: 0.06)),
+                    _credentialTile('Login email', safeEmail, Icons.mail_outline_rounded),
+                    Divider(height: 1, color: AppColors.textPrimary.withValues(alpha: 0.06)),
                     _credentialTile(
-                      'PASSWORD',
+                      'Password',
                       safePassword,
                       Icons.lock_outline_rounded,
                       isPassword: true,
@@ -420,8 +358,8 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   label,
                   style: TextStyle(
                     color: outline.withValues(alpha: 0.95),
-                    fontSize: 10,
-                    letterSpacing: 1.1,
+                    fontSize: 11,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.w700,
                     fontFamily: bodyFont,
                   ),
@@ -429,8 +367,8 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                 const SizedBox(height: 3),
                 Text(
                   isPassword && !_isPasswordVisible ? '••••••••' : value,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     fontFamily: bodyFont,
@@ -449,12 +387,12 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
             ),
           IconButton(
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.copy_rounded, color: outline, size: 18),
+            icon: Icon(Icons.copy_rounded, color: outline, size: 18),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: value));
               AppMessenger.showSnackBar(
                 context,
-                const SnackBar(content: Text('Copied', style: TextStyle(fontWeight: FontWeight.bold))),
+                const SnackBar(content: Text('Copied', style: TextStyle(fontWeight: FontWeight.w600))),
               );
             },
           ),
@@ -486,27 +424,20 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
           const SizedBox(width: 12),
           Consumer<AcademyProvider>(
             builder: (context, provider, _) => Text(
-              provider.academy.name.toUpperCase(),
+              provider.academy.name.displayCase,
               style: TextStyle(
                 color: primaryContainer,
                 fontFamily: headlineFont,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 fontSize: 16,
-                letterSpacing: 1.5,
+                letterSpacing: 0,
               ),
             ),
           ),
         ],
       ),
       actions: [
-        Consumer<AcademyProvider>(
-          builder: (context, provider, _) {
-            return IconButton(
-              icon: Icon(Icons.notifications_none_rounded, color: primaryContainer),
-              onPressed: () {},
-            );
-          },
-        ),
+        NotificationBellButton(iconColor: AppColors.textPrimary),
       ],
     );
   }
@@ -521,7 +452,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
         // Admin/coach: live data from GET /auth/player/:id
         if (!isOwnProfile) {
           if (_staffPlayerLoading && _staffPlayerJson == null) {
-            return const Padding(
+            return Padding(
               padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
               child: Center(child: CircularProgressIndicator(color: primaryContainer, strokeWidth: 2)),
             );
@@ -542,7 +473,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
         
         // For players viewing their own profile
         if (provider.isPlayerLoading) {
-          return const Padding(
+          return Padding(
             padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             child: Center(child: CircularProgressIndicator(color: primaryContainer, strokeWidth: 2)),
           );
@@ -557,20 +488,20 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
               decoration: BoxDecoration(
                 color: surfaceHigh,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Colors.redAccent.withValues(alpha: 0.25)),
+                border: Border.all(color: AppColors.danger.withValues(alpha: 0.25)),
               ),
               child: Column(
                 children: [
-                  const Icon(Icons.error_outline, color: Colors.redAccent, size: 32),
+                  Icon(Icons.error_outline, color: AppColors.danger, size: 32),
                   const SizedBox(height: 10),
-                  const Text(
+                  Text(
                     'Could not load profile',
-                    style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     error,
-                    style: const TextStyle(color: Colors.white60, fontSize: 12),
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 14),
@@ -578,9 +509,9 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                     onPressed: () => _loadDataWithRetry(),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: primaryContainer,
-                      foregroundColor: Colors.black,
+                      foregroundColor: AppColors.onPrimary,
                     ),
-                    child: const Text('RETRY'),
+                    child: const Text('Retry'),
                   ),
                 ],
               ),
@@ -630,12 +561,12 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
             ),
             ListTile(
               leading: Icon(Icons.photo_library_outlined, color: primaryContainer),
-              title: const Text('Change profile photo', style: TextStyle(color: Colors.white)),
+              title: Text('Change profile photo', style: TextStyle(color: AppColors.textPrimary)),
               onTap: () => Navigator.pop(ctx, 'photo'),
             ),
             ListTile(
               leading: Icon(Icons.edit_outlined, color: primaryContainer),
-              title: const Text('Edit full profile', style: TextStyle(color: Colors.white)),
+              title: Text('Edit full profile', style: TextStyle(color: AppColors.textPrimary)),
               onTap: () => Navigator.pop(ctx, 'edit'),
             ),
             const SizedBox(height: 8),
@@ -718,8 +649,8 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: surfaceHigh,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.textPrimary.withValues(alpha: 0.06)),
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -773,7 +704,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                           shape: BoxShape.circle,
                           border: Border.all(color: surfaceHigh, width: 2),
                         ),
-                        child: const Icon(Icons.camera_alt_rounded, size: 14, color: Colors.black),
+                        child: Icon(Icons.camera_alt_rounded, size: 14, color: AppColors.onPrimary),
                       ),
                     ),
                 ],
@@ -798,13 +729,13 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                                 color: primaryContainer,
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: const Text(
-                                'ELITE',
+                              child: Text(
+                                'Elite',
                                 style: TextStyle(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 9,
-                                  letterSpacing: 0.6,
+                                  color: AppColors.onPrimary,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11,
+                                  letterSpacing: 0,
                                 ),
                               ),
                             ),
@@ -812,17 +743,17 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.06),
+                                color: AppColors.textPrimary.withValues(alpha: 0.06),
                                 borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: Colors.white12),
+                                border: Border.all(color: AppColors.fg(0.10)),
                               ),
                               child: Text(
-                                year.toUpperCase(),
-                                style: const TextStyle(
-                                  color: Colors.white70,
+                                year.displayCase,
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
                                   fontWeight: FontWeight.w600,
-                                  fontSize: 9,
-                                  letterSpacing: 0.6,
+                                  fontSize: 11,
+                                  letterSpacing: 0,
                                 ),
                               ),
                             ),
@@ -831,10 +762,10 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                     ),
                   Text(
                     name,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
                       fontSize: 22,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       height: 1.15,
                       fontFamily: headlineFont,
                     ),
@@ -859,7 +790,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                           color: primaryContainer.withValues(alpha: 0.95),
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 0.3,
+                          letterSpacing: 0,
                         ),
                       ),
                     ),
@@ -877,7 +808,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
     return Container(
       color: surfaceHighest,
       alignment: Alignment.center,
-      child: const Icon(Icons.person_outline_rounded, color: primaryContainer, size: 36),
+      child: Icon(Icons.person_outline_rounded, color: primaryContainer, size: 36),
     );
   }
 
@@ -885,16 +816,16 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: accent ? primaryContainer.withValues(alpha: 0.14) : Colors.white.withValues(alpha: 0.05),
+        color: accent ? primaryContainer.withValues(alpha: 0.14) : AppColors.textPrimary.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: accent ? primaryContainer.withValues(alpha: 0.35) : Colors.white12,
+          color: accent ? primaryContainer.withValues(alpha: 0.35) : AppColors.fg(0.10),
         ),
       ),
       child: Text(
         text,
         style: TextStyle(
-          color: accent ? primaryContainer : Colors.white,
+          color: accent ? primaryContainer : AppColors.textPrimary,
           fontSize: 12,
           fontWeight: FontWeight.w700,
           fontFamily: bodyFont,
@@ -910,7 +841,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
         
         if (!isOwnProfile) {
           if (_staffPlayerLoading && _staffPlayerJson == null) {
-            return const Padding(
+            return Padding(
               padding: EdgeInsets.all(24),
               child: Center(child: CircularProgressIndicator(color: primaryContainer)),
             );
@@ -926,7 +857,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
         
         // For players viewing their own profile
         if (provider.isPlayerLoading) {
-          return const Padding(
+          return Padding(
             padding: EdgeInsets.all(24),
             child: Center(child: CircularProgressIndicator(color: primaryContainer)),
           );
@@ -959,7 +890,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionLabel('BIOMETRICS', trailing: isOwnProfile ? 'TAP TO EDIT' : null),
+        _sectionLabel('Measurements', trailing: isOwnProfile ? 'Tap to edit' : null),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Container(
@@ -967,7 +898,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
             decoration: BoxDecoration(
               color: surfaceHigh,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+              border: Border.all(color: AppColors.textPrimary.withValues(alpha: 0.06)),
             ),
             child: Row(
               children: [
@@ -986,7 +917,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                         : null,
                   ),
                 ),
-                Container(width: 1, height: 52, color: Colors.white.withValues(alpha: 0.08)),
+                Container(width: 1, height: 52, color: AppColors.textPrimary.withValues(alpha: 0.08)),
                 Expanded(
                   child: _biometricBit(
                     Icons.monitor_weight_outlined,
@@ -1002,7 +933,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                         : null,
                   ),
                 ),
-                Container(width: 1, height: 52, color: Colors.white.withValues(alpha: 0.08)),
+                Container(width: 1, height: 52, color: AppColors.textPrimary.withValues(alpha: 0.08)),
                 Expanded(
                   child: _biometricBit(
                     Icons.straighten_rounded,
@@ -1039,11 +970,11 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
               Icon(icon, color: primaryContainer, size: 20),
               const SizedBox(height: 8),
               Text(
-                label.toUpperCase(),
+                label.displayCase,
                 style: TextStyle(
                   color: outline.withValues(alpha: 0.95),
-                  fontSize: 9,
-                  letterSpacing: 0.8,
+                  fontSize: 11,
+                  letterSpacing: 0,
                   fontWeight: FontWeight.w700,
                   fontFamily: bodyFont,
                 ),
@@ -1051,10 +982,10 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
               const SizedBox(height: 4),
               Text(
                 value,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
                   fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   fontFamily: headlineFont,
                 ),
                 maxLines: 1,
@@ -1078,10 +1009,10 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: surfaceContainer,
-        title: Text(title, style: const TextStyle(color: Colors.white, fontFamily: headlineFont)),
+        title: Text(title, style: TextStyle(color: AppColors.textPrimary, fontFamily: headlineFont)),
         content: TextField(
           controller: controller,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: AppColors.textPrimary),
           decoration: InputDecoration(
             hintText: 'Enter value',
             hintStyle: TextStyle(color: outline),
@@ -1090,11 +1021,11 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel', style: TextStyle(color: outline))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel', style: TextStyle(color: outline))),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: primaryContainer),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Save', style: TextStyle(color: Colors.black)),
+            child: Text('Save', style: TextStyle(color: AppColors.onPrimary)),
           ),
         ],
       ),
@@ -1133,7 +1064,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
         
         // For players viewing their own profile
         if (provider.isPlayerLoading) {
-          return const Padding(
+          return Padding(
             padding: EdgeInsets.all(24),
             child: Center(child: CircularProgressIndicator(color: primaryContainer)),
           );
@@ -1169,7 +1100,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 20),
-        _sectionLabel('SEASON', trailing: 'AVERAGES'),
+        _sectionLabel('Season', trailing: 'Averages'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(
@@ -1192,7 +1123,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
       decoration: BoxDecoration(
         color: surfaceHigh,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: AppColors.textPrimary.withValues(alpha: 0.06)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1201,8 +1132,8 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
             label,
             style: TextStyle(
               color: outline.withValues(alpha: 0.95),
-              fontSize: 10,
-              letterSpacing: 1.2,
+              fontSize: 11,
+              letterSpacing: 0,
               fontWeight: FontWeight.w700,
               fontFamily: bodyFont,
             ),
@@ -1210,10 +1141,10 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
           const SizedBox(height: 6),
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppColors.textPrimary,
               fontSize: 26,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
               fontFamily: headlineFont,
               height: 1,
             ),
@@ -1230,17 +1161,17 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
         
         if (!isOwnProfile) {
           if (_staffPlayerLoading) {
-            return const Padding(
+            return Padding(
               padding: EdgeInsets.fromLTRB(24, 32, 24, 16),
               child: Center(child: CircularProgressIndicator(color: primaryContainer)),
             );
           }
-          final teamLabel = _staffStr('teamName', 'UNASSIGNED');
+          final teamLabel = _staffStr('teamName', 'Unassigned');
           return _buildBattleContent(
             totalBattles: _staffStatInt('matchesPlayed', widget.player.matchesPlayed),
             wins: _staffStatInt('wins', widget.player.wins),
             points: _staffStatInt('points', widget.player.points),
-            teamName: teamLabel.isEmpty ? 'UNASSIGNED' : teamLabel,
+            teamName: teamLabel.isEmpty ? 'Unassigned' : teamLabel,
             isOwnProfile: false,
             battleStats: null,
           );
@@ -1248,7 +1179,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
         
         // For players viewing their own profile
         if (provider.isPlayerLoading) {
-          return const Padding(
+          return Padding(
             padding: EdgeInsets.all(24),
             child: Center(child: CircularProgressIndicator(color: primaryContainer)),
           );
@@ -1263,12 +1194,12 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
         final stats = _asStringMap(playerData['stats']).isNotEmpty ? _asStringMap(playerData['stats']) : playerData;
         final battleStats = _asStringMap(playerData['battleStats']);
         final teamObj = dashboard['team'];
-        var resolvedTeam = 'UNASSIGNED';
+        var resolvedTeam = 'Unassigned';
         if (teamObj is Map) {
           final n = _asStringMap(teamObj)['name']?.toString().trim();
           if (n != null && n.isNotEmpty) resolvedTeam = n;
         }
-        if (resolvedTeam == 'UNASSIGNED') {
+        if (resolvedTeam == 'Unassigned') {
           final pn = playerData['teamName']?.toString().trim();
           if (pn != null && pn.isNotEmpty) resolvedTeam = pn;
         }
@@ -1301,7 +1232,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 28),
-        _sectionLabel('GAMES', trailing: 'CAREER'),
+        _sectionLabel('Games', trailing: 'Career'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Container(
@@ -1309,7 +1240,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
             decoration: BoxDecoration(
               color: surfaceHigh,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+              border: Border.all(color: AppColors.textPrimary.withValues(alpha: 0.06)),
             ),
             child: Column(
               children: [
@@ -1322,7 +1253,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                         color: primaryContainer.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(Icons.groups_rounded, color: primaryContainer, size: 22),
+                      child: Icon(Icons.groups_rounded, color: primaryContainer, size: 22),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -1330,21 +1261,21 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'TEAM',
+                            'Team',
                             style: TextStyle(
                               color: outline.withValues(alpha: 0.95),
-                              fontSize: 10,
-                              letterSpacing: 1.1,
+                              fontSize: 11,
+                              letterSpacing: 0,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             teamName,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
                               fontSize: 16,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               fontFamily: headlineFont,
                             ),
                             maxLines: 1,
@@ -1355,10 +1286,10 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                     ),
                     Text(
                       '$winRate% WR',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: primaryContainer,
                         fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
@@ -1388,17 +1319,17 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
             decoration: BoxDecoration(
               color: surfaceHigh,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+              border: Border.all(color: AppColors.textPrimary.withValues(alpha: 0.06)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'RECENT',
+                  'Recent',
                   style: TextStyle(
                     color: outline.withValues(alpha: 0.95),
-                    fontSize: 10,
-                    letterSpacing: 1.1,
+                    fontSize: 11,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1427,7 +1358,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
         color: accent ? primaryContainer.withValues(alpha: 0.1) : background,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: accent ? primaryContainer.withValues(alpha: 0.28) : Colors.white.withValues(alpha: 0.05),
+          color: accent ? primaryContainer.withValues(alpha: 0.28) : AppColors.textPrimary.withValues(alpha: 0.05),
         ),
       ),
       child: Column(
@@ -1436,18 +1367,18 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
             label,
             style: TextStyle(
               color: outline.withValues(alpha: 0.95),
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
+              letterSpacing: 0,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             value,
             style: TextStyle(
-              color: accent ? primaryContainer : Colors.white,
+              color: accent ? primaryContainer : AppColors.textPrimary,
               fontSize: 18,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
               fontFamily: headlineFont,
             ),
           ),
@@ -1469,14 +1400,14 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
         color: background,
         borderRadius: BorderRadius.circular(12),
         border: Border(
-          left: BorderSide(color: isWin ? primaryContainer : Colors.redAccent, width: 3),
+          left: BorderSide(color: isWin ? primaryContainer : AppColors.danger, width: 3),
         ),
       ),
       child: Row(
         children: [
           Icon(
             isWin ? Icons.emoji_events_rounded : Icons.close_rounded,
-            color: isWin ? primaryContainer : Colors.redAccent,
+            color: isWin ? primaryContainer : AppColors.danger,
             size: 18,
           ),
           const SizedBox(width: 10),
@@ -1486,7 +1417,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
               children: [
                 Text(
                   'vs $opponent',
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w700),
                 ),
                 Text('$date', style: TextStyle(color: outline, fontSize: 11)),
               ],
@@ -1495,9 +1426,9 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
           Text(
             isWin ? 'W' : 'L',
             style: TextStyle(
-              color: isWin ? primaryContainer : Colors.redAccent,
+              color: isWin ? primaryContainer : AppColors.danger,
               fontSize: 12,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(width: 8),
@@ -1513,7 +1444,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
         final isOwnProfile = _isOwnProfile(provider);
         
         if (isOwnProfile && (provider.isPlayerLoading || provider.playerDashboard == null)) {
-          return const Padding(
+          return Padding(
             padding: EdgeInsets.all(24),
             child: Center(child: CircularProgressIndicator(color: primaryContainer)),
           );
@@ -1535,7 +1466,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _sectionLabel('SCOUTING'),
+              _sectionLabel('Scouting'),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Container(
@@ -1544,7 +1475,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   decoration: BoxDecoration(
                     color: surfaceHigh,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                    border: Border.all(color: AppColors.textPrimary.withValues(alpha: 0.06)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1554,7 +1485,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                             ? 'No scouting notes yet.'
                             : displayNotes,
                         style: TextStyle(
-                          color: displayNotes.isEmpty ? outline : Colors.white70,
+                          color: displayNotes.isEmpty ? outline : AppColors.textSecondary,
                           fontSize: 14,
                           height: 1.55,
                           fontStyle: displayNotes.isEmpty ? FontStyle.normal : FontStyle.italic,
@@ -1567,12 +1498,12 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                           Icon(Icons.verified_rounded, color: primaryContainer.withValues(alpha: 0.9), size: 14),
                           const SizedBox(width: 6),
                           Text(
-                            'HEAD COACH',
+                            'Head coach',
                             style: TextStyle(
                               color: outline.withValues(alpha: 0.95),
-                              fontSize: 10,
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
-                              letterSpacing: 1.1,
+                              letterSpacing: 0,
                             ),
                           ),
                         ],
@@ -1604,7 +1535,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: surfaceContainer,
-        title: const Text('Edit Profile', style: TextStyle(color: Colors.white, fontFamily: headlineFont)),
+        title: Text('Edit Profile', style: TextStyle(color: AppColors.textPrimary, fontFamily: headlineFont)),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1617,7 +1548,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
                   focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
                 ),
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 16),
@@ -1629,7 +1560,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
                   focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
                 ),
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 16),
@@ -1641,7 +1572,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
                   focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
                 ),
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 16),
@@ -1653,7 +1584,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
                   focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
                 ),
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
               ),
               const SizedBox(height: 16),
               TextField(
@@ -1664,7 +1595,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
                   focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
                 ),
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
                 keyboardType: TextInputType.number,
                 maxLength: 2,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -1678,7 +1609,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
                   focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
                 ),
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
               ),
               const SizedBox(height: 16),
               TextField(
@@ -1690,7 +1621,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
                   focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
                 ),
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
               ),
               const SizedBox(height: 16),
               TextField(
@@ -1701,7 +1632,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
                   focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
                 ),
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
               ),
               const SizedBox(height: 16),
               TextField(
@@ -1712,7 +1643,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
                   focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
                 ),
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
                 keyboardType: TextInputType.emailAddress,
               ),
               const SizedBox(height: 16),
@@ -1725,7 +1656,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
                   enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: outline)),
                   focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: primaryContainer)),
                 ),
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.textPrimary),
               ),
             ],
           ),
@@ -1733,14 +1664,14 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: outline)),
+            child: Text('Cancel', style: TextStyle(color: outline)),
           ),
           ElevatedButton(
             onPressed: () async {
               final jersey = jerseyController.text.trim();
               if (jersey.isNotEmpty && (jersey.length > 2 || int.tryParse(jersey) == null)) {
                 AppMessenger.showSnackBar(context, 
-                  const SnackBar(content: Text('Jersey number must be 1–2 digits (00–99).'), backgroundColor: Colors.redAccent),
+                  SnackBar(content: Text('Jersey number must be 1–2 digits (00–99).'), backgroundColor: AppColors.danger),
                 );
                 return;
               }
@@ -1793,7 +1724,7 @@ class _PlayerDetailScreenState extends State<PlayerDetailScreen> {
               }
             },
             style: ElevatedButton.styleFrom(backgroundColor: primaryContainer),
-            child: const Text('Save', style: TextStyle(color: Colors.black)),
+            child: Text('Save', style: TextStyle(color: AppColors.onPrimary)),
           ),
         ],
       ),

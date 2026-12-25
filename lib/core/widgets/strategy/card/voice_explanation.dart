@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 import '../../../constants/colors.dart';
 
@@ -14,21 +15,21 @@ class VoiceExplanation extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white10,
+          color: AppColors.fg(0.08),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
           children: [
             CircleAvatar(
               backgroundColor: AppColors.yellow,
-              child: const Icon(Icons.play_arrow, color: Colors.black),
+              child: Icon(Icons.play_arrow, color: AppColors.onPrimary),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Container(
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: AppColors.fg(0.22),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -36,7 +37,7 @@ class VoiceExplanation extends StatelessWidget {
             const SizedBox(width: 10),
             Text(
               duration,
-              style: const TextStyle(color: Colors.white60),
+              style: TextStyle(color: AppColors.textMuted),
             ),
           ],
         ),

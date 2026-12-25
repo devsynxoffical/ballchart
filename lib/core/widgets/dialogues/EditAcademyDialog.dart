@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
 import 'package:provider/provider.dart';
@@ -24,10 +25,10 @@ class EditAcademyDialog extends StatefulWidget {
 }
 
 class _AcademyTheme {
-  static const Color primaryContainer = Color(0xFFFDB927);
-  static const Color surfaceDim = Color(0xFF131313);
-  static const Color surfaceContainer = Color(0xFF201F1F);
-  static const Color outline = Color(0xFF9D8F79);
+  static Color get primaryContainer => AppColors.primary;
+  static Color get surfaceDim => AppColors.bg;
+  static Color get surfaceContainer => AppColors.surface;
+  static Color get outline => AppColors.textMuted;
 }
 
 class _EditAcademyDialogState extends State<EditAcademyDialog> {
@@ -106,7 +107,7 @@ class _EditAcademyDialogState extends State<EditAcademyDialog> {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: _AcademyTheme.surfaceDim,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: SingleChildScrollView(
         child: Container(
           padding: const EdgeInsets.all(24),
@@ -114,32 +115,32 @@ class _EditAcademyDialogState extends State<EditAcademyDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'ACADEMY PROFILE',
+              Text(
+                'Academy profile',
                 style: TextStyle(
                   color: _AcademyTheme.primaryContainer,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 2,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Update Information',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 24,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 32),
             _buildLogoPicker(),
             const SizedBox(height: 32),
-            _buildField('OFFICIAL NAME', _nameController),
+            _buildField('Official name', _nameController),
               const SizedBox(height: 24),
-              _buildField('DIRECTOR NAME', _ownerController),
+              _buildField('Director name', _ownerController),
               const SizedBox(height: 24),
-              _buildField('CONTACT EMAIL', _emailController),
+              _buildField('Contact email', _emailController),
               const SizedBox(height: 48),
               SizedBox(
                 width: double.infinity,
@@ -148,18 +149,18 @@ class _EditAcademyDialogState extends State<EditAcademyDialog> {
                   onPressed: _isLoading ? null : _updateAcademy,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _AcademyTheme.primaryContainer,
-                    foregroundColor: Colors.black,
+                    foregroundColor: AppColors.onPrimary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
                   child: _isLoading
-                      ? const CircularProgressIndicator(color: Colors.black)
+                      ? CircularProgressIndicator(color: AppColors.onPrimary)
                       : const Text(
-                          'SAVE CHANGES',
+                          'Save changes',
                           style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0,
                           ),
                         ),
                 ),
@@ -167,9 +168,9 @@ class _EditAcademyDialogState extends State<EditAcademyDialog> {
               const SizedBox(height: 12),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Center(
+                child: Center(
                   child: Text(
-                    'CANCEL',
+                    'Cancel',
                     style: TextStyle(color: _AcademyTheme.outline, fontSize: 11),
                   ),
                 ),
@@ -208,8 +209,8 @@ class _EditAcademyDialogState extends State<EditAcademyDialog> {
               bottom: 0,
               child: Container(
                 padding: const EdgeInsets.all(6),
-                decoration: const BoxDecoration(color: _AcademyTheme.primaryContainer, shape: BoxShape.circle),
-                child: const Icon(Icons.camera_alt_rounded, color: Colors.black, size: 14),
+                decoration: BoxDecoration(color: _AcademyTheme.primaryContainer, shape: BoxShape.circle),
+                child: Icon(Icons.camera_alt_rounded, color: AppColors.onPrimary, size: 14),
               ),
             ),
           ],
@@ -233,19 +234,19 @@ class _EditAcademyDialogState extends State<EditAcademyDialog> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: _AcademyTheme.outline,
-            fontSize: 9,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.5,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0,
           ),
         ),
         TextField(
           controller: controller,
-          style: const TextStyle(color: Colors.white, fontSize: 18),
-          decoration: const InputDecoration(
+          style: TextStyle(color: AppColors.textPrimary, fontSize: 18),
+          decoration: InputDecoration(
             enabledBorder: UnderlineInputBorder(
-              borderSide: BorderSide(color: Colors.white24),
+              borderSide: BorderSide(color: AppColors.fg(0.22)),
             ),
             focusedBorder: UnderlineInputBorder(
               borderSide: BorderSide(color: _AcademyTheme.primaryContainer),

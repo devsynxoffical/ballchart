@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 class FeatureCardSelectingrole extends StatelessWidget {
   final IconData icon;
@@ -25,10 +26,10 @@ class FeatureCardSelectingrole extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E293B),
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: isSelected ? iconColor : Colors.white10,
+            color: isSelected ? iconColor : AppColors.fg(0.08),
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -39,7 +40,7 @@ class FeatureCardSelectingrole extends StatelessWidget {
               backgroundColor: iconColor,
               child: Icon(
                 icon,
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 size: 24,
               ),
             ),
@@ -50,18 +51,18 @@ class FeatureCardSelectingrole extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
-                      color: Colors.white60,
+                      color: AppColors.textMuted,
                       height: 1.3,
                     ),
                   ),

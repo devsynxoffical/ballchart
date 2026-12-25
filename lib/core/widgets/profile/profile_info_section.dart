@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import '../../models/user_model.dart';
 import '../../constants/colors.dart';
 
@@ -48,16 +49,16 @@ class ProfileInfoSection extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
-            color: Colors.white60,
+          style: TextStyle(
+            color: AppColors.textMuted,
             fontSize: 14,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: AppColors.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w500,
           ),
@@ -72,8 +73,8 @@ class ProfileInfoSection extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
-            color: Colors.white60,
+          style: TextStyle(
+            color: AppColors.textMuted,
             fontSize: 14,
           ),
         ),
@@ -86,11 +87,11 @@ class ProfileInfoSection extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.yellow.withOpacity(0.1),
               border: Border.all(color: AppColors.yellow.withOpacity(0.3)),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Text(
               item,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.yellow,
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
@@ -99,9 +100,9 @@ class ProfileInfoSection extends StatelessWidget {
           )).toList(),
         ),
         if (items.isEmpty)
-          const Text(
+          Text(
             'None specified',
-            style: TextStyle(color: Colors.white38, fontSize: 13),
+            style: TextStyle(color: AppColors.textHint, fontSize: 13),
           ),
       ],
     );

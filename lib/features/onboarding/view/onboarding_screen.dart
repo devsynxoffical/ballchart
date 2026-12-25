@@ -15,7 +15,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   static const List<_OnboardingSlide> _slides = [
     _OnboardingSlide(
-      eyebrow: 'TACTICAL STUDIO',
+      eyebrow: 'Tactical studio',
       title: 'Diagram Plays.\nCoach With Clarity.',
       subtitle:
           'Build half-court and full-court sets, record voice breakdowns, and share animated playbooks with your entire roster.',
@@ -25,7 +25,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       metricCaption: 'Smooth court drawing',
     ),
     _OnboardingSlide(
-      eyebrow: 'COURT CLOCK & DRILLS',
+      eyebrow: 'Court clock & drills',
       title: 'Run Practices\nLike a Pro Staff.',
       subtitle:
           'Built-in 24s / 14s shot clock, customizable drill interval timers, and live scrimmage scorekeeping right from the sideline.',
@@ -35,7 +35,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       metricCaption: 'Official shot-clock presets',
     ),
     _OnboardingSlide(
-      eyebrow: 'ACADEMY OPERATIONS',
+      eyebrow: 'Academy operations',
       title: 'Every Team & Athlete\nin One Workspace.',
       subtitle:
           'Dedicated portals for academy directors, head coaches, and players—track development goals, rosters, and team messages.',
@@ -95,12 +95,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      const Text(
+                      Text(
                         'BallChart',
                         style: TextStyle(
                           color: AppColors.inkPrimary,
                           fontSize: 18,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.5,
                         ),
                       ),
@@ -112,13 +112,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           color: AppColors.carbon,
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Text(
-                          'PRO',
+                        child: Text(
+                          'Pro',
                           style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.8,
+                            color: AppColors.textPrimary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0,
                           ),
                         ),
                       ),
@@ -126,7 +126,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   TextButton(
                     onPressed: _goToLogin,
-                    child: const Text(
+                    child: Text(
                       'Skip',
                       style: TextStyle(
                         color: AppColors.inkMuted,
@@ -159,10 +159,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           padding: const EdgeInsets.all(24),
                           decoration: BoxDecoration(
                             color: AppColors.carbon,
-                            borderRadius: BorderRadius.circular(26),
+                            borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.carbon.withValues(alpha: 0.14),
+                                color: AppColors.cardShadow,
                                 blurRadius: 28,
                                 offset: const Offset(0, 14),
                               ),
@@ -184,7 +184,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     ),
                                     child: Icon(
                                       slide.icon,
-                                      color: Colors.white,
+                                      color: AppColors.textPrimary,
                                       size: 28,
                                     ),
                                   ),
@@ -194,16 +194,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                       vertical: 6,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.1),
-                                      borderRadius: BorderRadius.circular(20),
+                                      color: AppColors.textPrimary.withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(16),
                                     ),
                                     child: Text(
                                       slide.eyebrow,
-                                      style: const TextStyle(
-                                        color: Color(0xFFFFB284),
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: 1.0,
+                                      style: TextStyle(
+                                        color: AppColors.primary,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0,
                                       ),
                                     ),
                                   ),
@@ -221,10 +221,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     children: [
                                       Text(
                                         slide.metricValue,
-                                        style: const TextStyle(
-                                          color: Colors.white,
+                                        style: TextStyle(
+                                          color: AppColors.textPrimary,
                                           fontSize: 30,
-                                          fontWeight: FontWeight.w900,
+                                          fontWeight: FontWeight.w700,
                                           letterSpacing: -0.8,
                                         ),
                                       ),
@@ -232,7 +232,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                       Text(
                                         slide.metricCaption,
                                         style: TextStyle(
-                                          color: Colors.white
+                                          color: AppColors.textPrimary
                                               .withValues(alpha: 0.65),
                                           fontSize: 12,
                                           fontWeight: FontWeight.w500,
@@ -256,8 +256,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     ),
                                     child: Text(
                                       slide.accentLabel,
-                                      style: const TextStyle(
-                                        color: Colors.white,
+                                      style: TextStyle(
+                                        color: AppColors.textPrimary,
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -273,10 +273,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         // Editorial Headline
                         Text(
                           slide.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.inkPrimary,
                             fontSize: 30,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             height: 1.12,
                             letterSpacing: -0.8,
                           ),
@@ -284,7 +284,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const SizedBox(height: 12),
                         Text(
                           slide.subtitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.inkSecondary,
                             fontSize: 15,
                             height: 1.5,
@@ -335,7 +335,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppColors.onPrimary,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -344,7 +344,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         isLast ? 'Sign In to Workspace' : 'Continue',
                         style: const TextStyle(
                           fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -357,7 +357,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       onPressed: _goToRegister,
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.inkPrimary,
-                        side: const BorderSide(color: AppColors.border),
+                        side: BorderSide(color: AppColors.border),
                         backgroundColor: AppColors.surface,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),

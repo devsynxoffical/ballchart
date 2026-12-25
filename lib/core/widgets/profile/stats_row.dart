@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 class StatsRow extends StatelessWidget {
   const StatsRow();
@@ -29,19 +30,19 @@ class _StatCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white10,
+          color: AppColors.fg(0.08),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
           children: [
             Text(value,
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
+                style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
                     fontSize: 18)),
             const SizedBox(height: 4),
             Text(title,
-                style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
           ],
         ),
       ),

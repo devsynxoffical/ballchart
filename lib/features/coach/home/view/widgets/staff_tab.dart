@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/utils/text_format.dart';
 import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/features/staff/service/staff_service.dart';
 import 'package:provider/provider.dart';
@@ -22,9 +23,9 @@ class _StaffTabState extends State<StaffTab> {
   String? _error;
 
   // BallChart Design Tokens
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color bgColor = Color(0xFF111111);
-  static const Color cardColor = Color(0xFF1A1A1A);
+  static Color get primaryColor => AppColors.primary;
+  static Color get bgColor => AppColors.bg;
+  static Color get cardColor => AppColors.surface;
 
   @override
   void initState() {
@@ -63,8 +64,8 @@ class _StaffTabState extends State<StaffTab> {
     switch (role) {
       case 'head_coach': return primaryColor;
       case 'assistant_coach': return const Color(0xFF8B5CF6);
-      case 'coach': return const Color(0xFF3B82F6);
-      default: return Colors.grey;
+      case 'coach': return AppColors.info;
+      default: return AppColors.textMuted;
     }
   }
 
@@ -74,7 +75,7 @@ class _StaffTabState extends State<StaffTab> {
     final role = user?.role ?? 'coach';
 
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: primaryColor));
+      return Center(child: CircularProgressIndicator(color: primaryColor));
     }
 
     if (_error != null) {
@@ -84,13 +85,13 @@ class _StaffTabState extends State<StaffTab> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.error_outline, color: Colors.white24, size: 64),
+              Icon(Icons.error_outline, color: AppColors.fg(0.22), size: 64),
               const SizedBox(height: 16),
               Text(
                 _error!.contains('Exception:') 
                   ? _error!.replaceAll('Exception: ', '')
                   : _error!,
-                style: const TextStyle(color: Colors.white60), 
+                style: TextStyle(color: AppColors.textMuted), 
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
@@ -98,10 +99,10 @@ class _StaffTabState extends State<StaffTab> {
                 onPressed: _loadStaff,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryColor,
-                  foregroundColor: Colors.black,
+                  foregroundColor: AppColors.onPrimary,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text('RETRY', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
+                child: const Text('Retry', style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0)),
               ),
             ],
           ),
@@ -115,19 +116,19 @@ class _StaffTabState extends State<StaffTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header Section
-          const Text(
-            'STAFF DIRECTORY',
+          Text(
+            'Staff directory',
             style: TextStyle(
               color: primaryColor,
               fontSize: 12,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Manage your elite coaching and analytical team.',
-            style: TextStyle(color: Colors.white60, fontSize: 14),
+            style: TextStyle(color: AppColors.textMuted, fontSize: 14),
           ),
           const SizedBox(height: 32),
 
@@ -138,7 +139,7 @@ class _StaffTabState extends State<StaffTab> {
                 Expanded(
                   child: _buildActionButton(
                     icon: Icons.person_add_rounded,
-                    label: 'ADD STAFF',
+                    label: 'Add staff',
                     color: const Color(0xFF8B5CF6),
                     onTap: () => _showCreateStaffDialog(context),
                   ),
@@ -147,8 +148,8 @@ class _StaffTabState extends State<StaffTab> {
                 Expanded(
                   child: _buildActionButton(
                     icon: Icons.sports_basketball_rounded,
-                    label: 'ADD PLAYER',
-                    color: const Color(0xFF3B82F6),
+                    label: 'Add player',
+                    color: AppColors.info,
                     onTap: () => _showCreatePlayerDialog(context),
                   ),
                 ),
@@ -172,19 +173,19 @@ class _StaffTabState extends State<StaffTab> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'ACADEMY STAFF',
-                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                Text(
+                  'Academy staff',
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.05),
-                    borderRadius: BorderRadius.circular(20),
+                    color: AppColors.textPrimary.withOpacity(0.05),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
                     '${_staffList.length}',
-                    style: const TextStyle(color: primaryColor, fontSize: 12, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: primaryColor, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
@@ -211,16 +212,16 @@ class _StaffTabState extends State<StaffTab> {
               padding: const EdgeInsets.symmetric(vertical: 48),
               decoration: BoxDecoration(
                 color: cardColor,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white.withOpacity(0.05)),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.textPrimary.withOpacity(0.05)),
               ),
               child: Column(
                 children: [
-                  Icon(Icons.badge_outlined, color: Colors.white.withOpacity(0.1), size: 64),
+                  Icon(Icons.badge_outlined, color: AppColors.textPrimary.withOpacity(0.1), size: 64),
                   const SizedBox(height: 16),
-                  const Text('No staff members registered', style: TextStyle(color: Colors.white54, fontSize: 15)),
+                  Text('No staff members registered', style: TextStyle(color: AppColors.textMuted, fontSize: 15)),
                   const SizedBox(height: 4),
-                  const Text('Invite coaches to start tracking', style: TextStyle(color: Colors.white24, fontSize: 13)),
+                  Text('Invite coaches to start tracking', style: TextStyle(color: AppColors.fg(0.22), fontSize: 13)),
                 ],
               ),
             ),
@@ -250,7 +251,7 @@ class _StaffTabState extends State<StaffTab> {
           children: [
             Icon(icon, color: color, size: 24),
             const SizedBox(height: 8),
-            Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 12, letterSpacing: 0.5)),
+            Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12, letterSpacing: 0)),
           ],
         ),
       ),
@@ -268,9 +269,9 @@ class _StaffTabState extends State<StaffTab> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isYou ? roleColor.withOpacity(0.2) : Colors.white.withOpacity(0.05),
+          color: isYou ? roleColor.withOpacity(0.2) : AppColors.textPrimary.withOpacity(0.05),
           width: isYou ? 1.5 : 1,
         ),
       ),
@@ -285,8 +286,8 @@ class _StaffTabState extends State<StaffTab> {
             ),
             alignment: Alignment.center,
             child: Text(
-              name.isNotEmpty ? name[0].toUpperCase() : '?',
-              style: TextStyle(color: roleColor, fontSize: 20, fontWeight: FontWeight.w900),
+              name.isNotEmpty ? name[0].displayCase : '?',
+              style: TextStyle(color: roleColor, fontSize: 20, fontWeight: FontWeight.w700),
             ),
           ),
           const SizedBox(width: 16),
@@ -299,7 +300,7 @@ class _StaffTabState extends State<StaffTab> {
                     Flexible(
                       child: Text(
                         name,
-                        style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: AppColors.textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -311,7 +312,7 @@ class _StaffTabState extends State<StaffTab> {
                           color: primaryColor.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Text('OWNER', style: TextStyle(color: primaryColor, fontSize: 9, fontWeight: FontWeight.bold)),
+                        child: Text('Owner', style: TextStyle(color: primaryColor, fontSize: 11, fontWeight: FontWeight.w600)),
                       ),
                     ],
                   ],
@@ -320,17 +321,17 @@ class _StaffTabState extends State<StaffTab> {
                 Row(
                   children: [
                     Text(
-                      role.toUpperCase(),
-                      style: TextStyle(color: roleColor, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 0.5),
+                      role.displayCase,
+                      style: TextStyle(color: roleColor, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0),
                     ),
                     if (email.isNotEmpty && !isYou) ...[
                       const SizedBox(width: 8),
-                      const Text('•', style: TextStyle(color: Colors.white24)),
+                      Text('•', style: TextStyle(color: AppColors.fg(0.22))),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
                           email,
-                          style: const TextStyle(color: Colors.white38, fontSize: 12),
+                          style: TextStyle(color: AppColors.textHint, fontSize: 12),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -340,7 +341,7 @@ class _StaffTabState extends State<StaffTab> {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: Colors.white24),
+          Icon(Icons.chevron_right_rounded, color: AppColors.fg(0.22)),
         ],
       ),
     );

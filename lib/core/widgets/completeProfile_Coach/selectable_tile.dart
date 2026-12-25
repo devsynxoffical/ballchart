@@ -21,7 +21,7 @@ class SelectableTile extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: selected ? AppColors.yellow.withOpacity(0.15) : Colors.white10,
+          color: selected ? AppColors.yellow.withOpacity(0.15) : AppColors.fg(0.08),
           borderRadius: BorderRadius.circular(14),
           border: selected
               ? Border.all(color: AppColors.yellow)
@@ -31,13 +31,13 @@ class SelectableTile extends StatelessWidget {
           children: [
             Icon(
               selected ? Icons.check_box : Icons.check_box_outline_blank,
-              color: selected ? AppColors.yellow : Colors.white54,
+              color: selected ? AppColors.yellow : AppColors.textMuted,
             ),
             const SizedBox(width: 12),
             Text(
               title,
               style: TextStyle(
-                color: selected ? AppColors.yellow : Colors.white70,
+                color: selected ? AppColors.yellow : AppColors.textSecondary,
               ),
             ),
           ],

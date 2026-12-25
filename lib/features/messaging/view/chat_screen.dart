@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:ballchart/core/utils/text_format.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 import 'package:flutter/material.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
@@ -43,11 +45,11 @@ class ChatScreen extends StatefulWidget {
   /// Whole-team thread (players + coaches); titles use [otherName] as team label.
   final bool isTeamGroup;
 
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color bgColor = Color(0xFF131313);
-  static const Color bubbleOther = Color(0xFF1F2C33);
-  static const Color bubbleMine = Color(0xFF2A3942);
-  static const Color outlineColor = Color(0xFF9D8F79);
+  static Color get primaryColor => AppColors.primary;
+  static Color get bgColor => AppColors.bg;
+  static Color get bubbleOther => AppColors.surfaceAlt;
+  static Color get bubbleMine => AppColors.surfaceRaised;
+  static Color get outlineColor => AppColors.textMuted;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -382,7 +384,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     AppMessenger.showSnackBar(context, 
       SnackBar(
         content: Text(message),
-        backgroundColor: const Color(0xFFB3261E),
+        backgroundColor: AppColors.danger,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -469,11 +471,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         AppMessenger.showSnackBar(context, 
           SnackBar(
             content: Text(permission.message ?? 'Microphone permission denied'),
-            backgroundColor: Colors.redAccent,
+            backgroundColor: AppColors.danger,
             action: permission.openSettings
                 ? SnackBarAction(
                     label: 'Settings',
-                    textColor: Colors.white,
+                    textColor: AppColors.textPrimary,
                     onPressed: openAppSettings,
                   )
                 : null,
@@ -646,11 +648,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  widget.otherName.toUpperCase(),
-                  style: const TextStyle(
+                  widget.otherName.displayCase,
+                  style: TextStyle(
                     color: ChatScreen.primaryColor,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0,
                     fontSize: 12,
                   ),
                 ),
@@ -664,16 +666,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   height: listHeight,
                   child: ListView.separated(
                     itemCount: _roster.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFF2A2A2A)),
+                    separatorBuilder: (_, __) => Divider(height: 1, color: AppColors.surfaceAlt),
                     itemBuilder: (_, i) {
                       final p = _roster[i];
                       return ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: MessagingAvatar(name: p.username, imageUrl: p.avatarUrl, size: 40),
-                        title: Text(p.username, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                        title: Text(p.username, style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
                         subtitle: Text(
                           p.role.replaceAll('_', ' '),
-                          style: const TextStyle(color: ChatScreen.outlineColor, fontSize: 12),
+                          style: TextStyle(color: ChatScreen.outlineColor, fontSize: 12),
                         ),
                         onTap: () {
                           Navigator.pop(ctx);
@@ -780,7 +782,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textSecondary, size: 20),
           onPressed: () => Navigator.of(context).pop(),
         ),
         titleSpacing: 4,
@@ -797,7 +799,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       ? CircleAvatar(
                           radius: 20,
                           backgroundColor: ChatScreen.bubbleOther,
-                          child: const Icon(Icons.groups_rounded, color: ChatScreen.primaryColor, size: 24),
+                          child: Icon(Icons.groups_rounded, color: ChatScreen.primaryColor, size: 24),
                         )
                       : MessagingAvatar(
                           name: widget.otherName,
@@ -817,11 +819,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         widget.otherName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
                           fontWeight: FontWeight.w600,
                           fontSize: 17,
-                          letterSpacing: 0.2,
+                          letterSpacing: 0,
                         ),
                       ),
                       Text(
@@ -844,9 +846,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       body: Column(
         children: [
           if (_syncing)
-            const LinearProgressIndicator(
+            LinearProgressIndicator(
               minHeight: 2,
-              backgroundColor: Color(0xFF1A1A1A),
+              backgroundColor: AppColors.surface,
               color: ChatScreen.primaryColor,
             ),
           if (_loadError != null)
@@ -859,12 +861,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                     Expanded(
                       child: Text(
                         _loadError!,
-                        style: const TextStyle(color: Colors.white70, fontSize: 12),
+                        style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                       ),
                     ),
                     TextButton(
                       onPressed: () => _load(animatedScroll: false),
-                      child: const Text('Retry', style: TextStyle(color: ChatScreen.primaryColor)),
+                      child: Text('Retry', style: TextStyle(color: ChatScreen.primaryColor)),
                     ),
                   ],
                 ),
@@ -939,7 +941,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                                     children: [
                                       SlidableAction(
                                         onPressed: (_) => _startReply(m),
-                                        backgroundColor: const Color(0xFF3D4F57),
+                                        backgroundColor: AppColors.surfaceRaised,
                                         foregroundColor: ChatScreen.primaryColor,
                                         icon: Icons.reply_rounded,
                                         label: 'Reply',
@@ -1025,11 +1027,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 child: Row(
                   children: [
-                    const Icon(Icons.mic_rounded, color: Colors.redAccent, size: 20),
+                    Icon(Icons.mic_rounded, color: AppColors.danger, size: 20),
                     const SizedBox(width: 8),
                     Text(
                       'Recording ${_recordingElapsedSec}s — tap mic to send',
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13),
+                      style: TextStyle(color: AppColors.textPrimary.withValues(alpha: 0.85), fontSize: 13),
                     ),
                   ],
                 ),
@@ -1043,18 +1045,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 children: [
                   Material(
                     color: _recordingVoice
-                        ? Colors.redAccent.withValues(alpha: 0.9)
+                        ? AppColors.danger.withValues(alpha: 0.9)
                         : ChatScreen.bubbleOther.withValues(alpha: 0.85),
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(16),
                     child: InkWell(
                       onTap: _toggleVoiceNote,
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(16),
                       child: SizedBox(
                         width: 44,
                         height: 44,
                         child: Icon(
                           _recordingVoice ? Icons.stop_rounded : Icons.mic_rounded,
-                          color: _recordingVoice ? Colors.white : ChatScreen.primaryColor,
+                          color: _recordingVoice ? AppColors.textPrimary : ChatScreen.primaryColor,
                           size: 22,
                         ),
                       ),
@@ -1067,23 +1069,23 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       focusNode: _inputFocus,
                       minLines: 1,
                       maxLines: 5,
-                      style: const TextStyle(color: Colors.white, fontSize: 15),
+                      style: TextStyle(color: AppColors.textPrimary, fontSize: 15),
                       decoration: InputDecoration(
                         hintText: 'Message',
                         hintStyle: TextStyle(color: ChatScreen.outlineColor.withValues(alpha: 0.55)),
                         filled: true,
                         fillColor: ChatScreen.bubbleOther.withValues(alpha: 0.85),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide.none,
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(color: AppColors.textPrimary.withValues(alpha: 0.06)),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: const BorderSide(color: ChatScreen.primaryColor, width: 1),
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(color: ChatScreen.primaryColor, width: 1),
                         ),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                       ),
@@ -1095,14 +1097,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   const SizedBox(width: 6),
                   Material(
                     color: ChatScreen.primaryColor.withValues(alpha: _sending ? 0.45 : 1),
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(16),
                     child: InkWell(
                       onTap: _sending ? null : _send,
-                      borderRadius: BorderRadius.circular(24),
-                      child: const SizedBox(
+                      borderRadius: BorderRadius.circular(16),
+                      child: SizedBox(
                         width: 48,
                         height: 48,
-                        child: Icon(Icons.send_rounded, color: Colors.black, size: 22),
+                        child: Icon(Icons.send_rounded, color: AppColors.onPrimary, size: 22),
                       ),
                     ),
                   ),
@@ -1149,11 +1151,11 @@ class _DateDividerChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
-            color: const Color(0xFF2A3942).withValues(alpha: 0.9),
+            color: AppColors.surfaceRaised.withValues(alpha: 0.9),
             borderRadius: BorderRadius.circular(8),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.2),
+                color: AppColors.cardShadow,
                 blurRadius: 4,
                 offset: const Offset(0, 1),
               ),
@@ -1162,7 +1164,7 @@ class _DateDividerChip extends StatelessWidget {
           child: Text(
             _dateDividerLabel(anchor),
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.75),
+              color: AppColors.textPrimary.withValues(alpha: 0.75),
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -1198,7 +1200,7 @@ class _ReplyComposerStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFF1A2428),
+      color: AppColors.surfaceAlt,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
         child: Row(
@@ -1231,14 +1233,14 @@ class _ReplyComposerStrip extends StatelessWidget {
                     preview,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 13, height: 1.25),
+                    style: TextStyle(color: AppColors.textPrimary.withValues(alpha: 0.65), fontSize: 13, height: 1.25),
                   ),
                 ],
               ),
             ),
             IconButton(
               onPressed: onCancel,
-              icon: Icon(Icons.close_rounded, color: Colors.white.withValues(alpha: 0.55)),
+              icon: Icon(Icons.close_rounded, color: AppColors.textPrimary.withValues(alpha: 0.55)),
             ),
           ],
         ),
@@ -1306,7 +1308,7 @@ class _MessageBubble extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.22),
+              color: AppColors.cardShadow,
               blurRadius: 4,
               offset: const Offset(0, 1),
             ),
@@ -1350,7 +1352,7 @@ class _MessageBubble extends StatelessWidget {
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.65),
+                            color: AppColors.textPrimary.withValues(alpha: 0.65),
                             fontSize: 13,
                             height: 1.25,
                           ),
@@ -1383,7 +1385,7 @@ class _MessageBubble extends StatelessWidget {
                                 Text(
                                   formattedTime,
                                   style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.45),
+                                    color: AppColors.textPrimary.withValues(alpha: 0.45),
                                     fontSize: 11,
                                   ),
                                 ),
@@ -1432,14 +1434,14 @@ class _MessageBubble extends StatelessWidget {
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.picture_as_pdf_rounded, color: ChatScreen.primaryColor, size: 18),
+                              Icon(Icons.picture_as_pdf_rounded, color: ChatScreen.primaryColor, size: 18),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   (fileName != null && fileName!.trim().isNotEmpty) ? fileName! : 'Open PDF report',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Color(0xFFE9EDEF), fontSize: 14, fontWeight: FontWeight.w600),
+                                  style: TextStyle(color: AppColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
                                 ),
                               ),
                             ],
@@ -1460,7 +1462,7 @@ class _MessageBubble extends StatelessWidget {
                                 child: Text(
                                   formattedTime,
                                   style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.45),
+                                    color: AppColors.textPrimary.withValues(alpha: 0.45),
                                     fontSize: 11,
                                   ),
                                 ),
@@ -1482,8 +1484,8 @@ class _MessageBubble extends StatelessWidget {
                     Expanded(
                       child: Text(
                         body,
-                        style: const TextStyle(
-                          color: Color(0xFFE9EDEF),
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
                           height: 1.38,
                           fontSize: 15,
                         ),
@@ -1502,7 +1504,7 @@ class _MessageBubble extends StatelessWidget {
                                 child: Text(
                                   formattedTime,
                                   style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.45),
+                                    color: AppColors.textPrimary.withValues(alpha: 0.45),
                                     fontSize: 11,
                                   ),
                                 ),
@@ -1544,16 +1546,16 @@ class _ReceiptRow extends StatelessWidget {
       );
     }
     if (seen) {
-      return const Icon(
+      return Icon(
         Icons.done_all_rounded,
         size: 15,
-        color: Color(0xFF7DD3FC),
+        color: AppColors.info,
       );
     }
     return Icon(
       Icons.done_rounded,
       size: 15,
-      color: Colors.white.withValues(alpha: 0.45),
+      color: AppColors.textPrimary.withValues(alpha: 0.45),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:ballchart/core/constants/colors.dart';
 
 import 'package:flutter/material.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
@@ -117,7 +118,7 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
             ? 'Save the performance report first (Edit ratings & insights), then generate the PDF.'
             : raw;
         AppMessenger.showSnackBar(context, 
-          SnackBar(content: Text(friendly), backgroundColor: Colors.redAccent),
+          SnackBar(content: Text(friendly), backgroundColor: AppColors.danger),
         );
       }
     } finally {
@@ -163,9 +164,9 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
       if (!mounted) return;
       context.read<InboxViewModel>().refresh();
       AppMessenger.showSnackBar(context, 
-        const SnackBar(
+        SnackBar(
           content: Text('Report sent in BallChart messages'),
-          backgroundColor: Colors.green,
+          backgroundColor: AppColors.success,
         ),
       );
       final me = context.read<ProfileViewmodel>().user;
@@ -188,7 +189,7 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
           ? 'Save the performance report first (Edit ratings & insights), then publish.'
           : raw;
       AppMessenger.showSnackBar(context, 
-        SnackBar(content: Text(friendly), backgroundColor: Colors.redAccent),
+        SnackBar(content: Text(friendly), backgroundColor: AppColors.danger),
       );
     } finally {
       if (mounted) setState(() => _sendBusy = false);
@@ -211,18 +212,18 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
       backgroundColor: CoachTrainingAssignmentScreen.bgColor,
       appBar: AppBar(
         backgroundColor: CoachTrainingAssignmentScreen.bgColor,
-        title: const Text(
-          'MONTHLY PDF REPORT',
+        title: Text(
+          'Monthly PDF report',
           style: TextStyle(
             color: CoachTrainingAssignmentScreen.primaryColor,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 2,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0,
             fontSize: 14,
           ),
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: CoachTrainingAssignmentScreen.primaryColor))
+          ? Center(child: CircularProgressIndicator(color: CoachTrainingAssignmentScreen.primaryColor))
           : Consumer<AcademyProvider>(
               builder: (context, academy, _) {
                 final players = _players(academy);
@@ -231,7 +232,7 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
                   children: [
                     Text(
                       'Summarize all completed sessions in the selected calendar month. The PDF uses the ${RelentlessProgram.subtitle} layout (${RelentlessProgram.coreAreaCount} core development areas).',
-                      style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.35),
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.35),
                     ),
                     if (players.isEmpty) ...[
                       const SizedBox(height: 16),
@@ -240,11 +241,11 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
                         decoration: BoxDecoration(
                           color: CoachTrainingAssignmentScreen.surfaceHigh,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.5)),
+                          border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
                         ),
-                        child: const Text(
+                        child: Text(
                           'No players found. Add players to a team first, then return here.',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                         ),
                       ),
                     ],
@@ -257,7 +258,7 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
                       decoration: _inputDecoration('Player'),
                       items: players
                           .map(
-                            (e) => DropdownMenuItem(value: e.key, child: Text(e.value, style: const TextStyle(color: Colors.white))),
+                            (e) => DropdownMenuItem(value: e.key, child: Text(e.value, style: TextStyle(color: AppColors.textPrimary))),
                           )
                           .toList(),
                       onChanged: (v) => setState(() => _selectedPlayerId = v),
@@ -274,7 +275,7 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
                               12,
                               (i) => DropdownMenuItem(
                                 value: i + 1,
-                                child: Text('${i + 1}', style: const TextStyle(color: Colors.white)),
+                                child: Text('${i + 1}', style: TextStyle(color: AppColors.textPrimary)),
                               ),
                             ),
                             onChanged: (v) => setState(() => _reportMonth = v ?? 1),
@@ -288,7 +289,7 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
                             decoration: _inputDecoration('Year'),
                             items: [
                               for (var y = DateTime.now().year - 1; y <= DateTime.now().year + 1; y++)
-                                DropdownMenuItem(value: y, child: Text('$y', style: const TextStyle(color: Colors.white))),
+                                DropdownMenuItem(value: y, child: Text('$y', style: TextStyle(color: AppColors.textPrimary))),
                             ],
                             onChanged: (v) => setState(() => _reportYear = v ?? DateTime.now().year),
                           ),
@@ -324,9 +325,9 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
                               );
                               if (ok == true && mounted) {
                                 AppMessenger.showSnackBar(context, 
-                                  const SnackBar(
+                                  SnackBar(
                                     content: Text('Report saved'),
-                                    backgroundColor: Colors.green,
+                                    backgroundColor: AppColors.success,
                                   ),
                                 );
                               }
@@ -339,15 +340,15 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
                       key: _sendButtonKey,
                       style: FilledButton.styleFrom(
                         backgroundColor: CoachTrainingAssignmentScreen.primaryColor,
-                        foregroundColor: Colors.black,
+                        foregroundColor: AppColors.onPrimary,
                         minimumSize: const Size(double.infinity, 48),
                       ),
                       onPressed: _sendBusy ? null : () => _publishToPlayerChat(players),
                       icon: _sendBusy
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 20,
                               height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary),
                             )
                           : const Icon(Icons.chat_rounded),
                       label: Text(
@@ -368,7 +369,7 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
                       ),
                       onPressed: _pdfBusy ? null : _downloadPdf,
                       icon: _pdfBusy
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(

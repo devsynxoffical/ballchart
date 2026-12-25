@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 class PasswordRules extends StatelessWidget {
   const PasswordRules({super.key});
@@ -6,9 +7,9 @@ class PasswordRules extends StatelessWidget {
   Widget _rule(String text) {
     return Row(
       children: [
-        const Icon(Icons.close, color: Colors.white38, size: 16),
+        Icon(Icons.close, color: AppColors.textHint, size: 16),
         const SizedBox(width: 6),
-        Text(text, style: const TextStyle(color: Colors.white60, fontSize: 12)),
+        Text(text, style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
       ],
     );
   }
@@ -18,7 +19,7 @@ class PasswordRules extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white10,
+        color: AppColors.fg(0.08),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(

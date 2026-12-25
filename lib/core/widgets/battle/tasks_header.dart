@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 class TasksHeader extends StatelessWidget {
   const TasksHeader();
@@ -6,19 +7,19 @@ class TasksHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      children: const [
+      children: [
         Text(
           "Today's Tasks",
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: AppColors.textPrimary,
           ),
         ),
         Spacer(),
         Text(
           '0/5 completed',
-          style: TextStyle(color: Colors.white60),
+          style: TextStyle(color: AppColors.textMuted),
         ),
       ],
     );

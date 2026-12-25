@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'package:ballchart/core/utils/text_format.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
 import 'package:flutter/services.dart';
@@ -23,10 +25,10 @@ class StrategyDetailScreen extends StatelessWidget {
 
   const StrategyDetailScreen({super.key, required this.strategy});
 
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color bgColor = Color(0xFF131313);
-  static const Color surfaceHigh = Color(0xFF201F1F);
-  static const Color outlineColor = Color(0xFF9D8F79);
+  static Color get primaryColor => AppColors.primary;
+  static Color get bgColor => AppColors.bg;
+  static Color get surfaceHigh => AppColors.surface;
+  static Color get outlineColor => AppColors.textMuted;
 
   bool _strategyHasVideo(StrategyModel s) => s.videoUrl.trim().isNotEmpty;
 
@@ -101,7 +103,7 @@ class StrategyDetailScreen extends StatelessWidget {
         AppMessenger.showSnackBar(context, 
           SnackBar(
             content: const Text('Unable to open YouTube app. Link copied.'),
-            backgroundColor: Colors.redAccent,
+            backgroundColor: AppColors.danger,
           ),
         );
         await Clipboard.setData(ClipboardData(text: ytUri.toString()));
@@ -137,16 +139,16 @@ class StrategyDetailScreen extends StatelessWidget {
       backgroundColor: bgColor,
       appBar: AppBar(
         backgroundColor: bgColor,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.textPrimary,
         elevation: 0,
-        title: const Text(
-          'STRATEGY DETAILS',
-          style: TextStyle(color: primaryColor, fontWeight: FontWeight.w900, letterSpacing: 1.2, fontSize: 13),
+        title: Text(
+          'Strategy details',
+          style: TextStyle(color: primaryColor, fontWeight: FontWeight.w700, letterSpacing: 0, fontSize: 13),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.share_outlined, color: outlineColor),
-            onPressed: () => _shareStrategy(context),
+            icon: Icon(Icons.share_outlined, color: outlineColor),
+            onPressed: () => shareStrategyAsPdf(context, strategy),
           ),
         ],
       ),
@@ -158,7 +160,7 @@ class StrategyDetailScreen extends StatelessWidget {
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               color: surfaceHigh,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(color: primaryColor.withOpacity(0.1)),
             ),
             child: Column(
@@ -172,14 +174,14 @@ class StrategyDetailScreen extends StatelessWidget {
                     border: Border.all(color: primaryColor.withValues(alpha: 0.3)),
                   ),
                   child: Text(
-                    BasketballStrategy.categoryLabel(strategy.category).toUpperCase(),
-                    style: const TextStyle(color: primaryColor, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1),
+                    BasketballStrategy.categoryLabel(strategy.category).displayCase,
+                    style: TextStyle(color: primaryColor, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0),
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
                   strategy.title,
-                  style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900, fontFamily: 'Space Grotesk', height: 1.1),
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 32, fontWeight: FontWeight.w700, height: 1.1),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -195,12 +197,12 @@ class StrategyDetailScreen extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       '${strategy.createdByName} (${strategy.createdByRole})',
-                      style: const TextStyle(color: outlineColor, fontSize: 12, fontWeight: FontWeight.w500),
+                      style: TextStyle(color: outlineColor, fontSize: 12, fontWeight: FontWeight.w500),
                     ),
                     const Spacer(),
                     Text(
                       createdLabel,
-                      style: const TextStyle(color: outlineColor, fontSize: 11),
+                      style: TextStyle(color: outlineColor, fontSize: 11),
                     ),
                   ],
                 ),
@@ -216,7 +218,7 @@ class StrategyDetailScreen extends StatelessWidget {
               Expanded(
                 child: _actionButton(
                   icon: Icons.grid_4x4_outlined,
-                  label: 'TACTICAL LAB',
+                  label: 'Tactical lab',
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -237,7 +239,7 @@ class StrategyDetailScreen extends StatelessWidget {
           if (voiceClips.isNotEmpty) ...[
             CoachVoiceClipsPanel(
               clips: voiceClips,
-              title: 'COACH VOICE',
+              title: 'Coach voice',
               subtitle: 'Replay what the coach said while building this tactic.',
               accentColor: primaryColor,
               surfaceColor: surfaceHigh,
@@ -247,19 +249,19 @@ class StrategyDetailScreen extends StatelessWidget {
           ],
 
           // Breakdown Section
-          _sectionHeader('STRATEGY BREAKDOWN'),
+          _sectionHeader('Strategy breakdown'),
           const SizedBox(height: 12),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: surfaceHigh.withOpacity(0.5),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(color: outlineColor.withOpacity(0.1)),
             ),
             child: Text(
               voiceTranscript.isNotEmpty ? voiceTranscript : strategy.sourceText,
-              style: const TextStyle(color: Colors.white70, fontSize: 15, height: 1.6),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 15, height: 1.6),
             ),
           ),
 
@@ -267,15 +269,15 @@ class StrategyDetailScreen extends StatelessWidget {
 
           // Video Section
           if (hasVideo) ...[
-            _sectionHeader('VIDEO PLAYBACK'),
+            _sectionHeader('Video playback'),
             const SizedBox(height: 12),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: surfaceHigh,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: isSocial ? Colors.red.withOpacity(0.2) : primaryColor.withOpacity(0.2)),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: isSocial ? AppColors.danger.withOpacity(0.2) : primaryColor.withOpacity(0.2)),
               ),
               child: Column(
                 children: [
@@ -297,11 +299,11 @@ class StrategyDetailScreen extends StatelessWidget {
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, __, ___) => Container(
                                       color: surfaceHigh,
-                                      child: const Icon(Icons.videocam_off, color: outlineColor, size: 40),
+                                      child: Icon(Icons.videocam_off, color: outlineColor, size: 40),
                                     ),
                                   ),
                                   Container(color: Colors.black.withValues(alpha: 0.25)),
-                                  const Center(
+                                  Center(
                                     child: Icon(Icons.play_circle_filled, color: primaryColor, size: 56),
                                   ),
                                 ],
@@ -315,16 +317,16 @@ class StrategyDetailScreen extends StatelessWidget {
                   ),
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: isSocial ? Colors.red : primaryColor,
-                      foregroundColor: isSocial ? Colors.white : Colors.black,
+                      backgroundColor: isSocial ? AppColors.danger : primaryColor,
+                      foregroundColor: isSocial ? AppColors.textPrimary : Colors.black,
                       minimumSize: const Size(double.infinity, 56),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: () => _playVideo(context, resolved),
                     icon: Icon(isSocial ? Icons.open_in_new : Icons.play_arrow_rounded),
                     label: Text(
-                      isSocial ? 'PLAY ON YOUTUBE / SOCIAL' : 'WATCH IN-APP VIDEO',
-                      style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.5),
+                      isSocial ? 'Play on youtube / social' : 'Watch in-app video',
+                      style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0),
                     ),
                   ),
                   if (isSocial)
@@ -333,7 +335,7 @@ class StrategyDetailScreen extends StatelessWidget {
                       child: Text(
                         'This is a social media link. Opening in external app for better experience.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: outlineColor.withOpacity(0.7), fontSize: 10),
+                        style: TextStyle(color: outlineColor.withOpacity(0.7), fontSize: 11),
                       ),
                     ),
                 ],
@@ -344,7 +346,7 @@ class StrategyDetailScreen extends StatelessWidget {
 
           // Play Steps Section
           if (playSteps.isNotEmpty) ...[
-            _sectionHeader('KEY PLAYS / COACHING CUES'),
+            _sectionHeader('Key plays and coaching cues'),
             const SizedBox(height: 12),
             ...List.generate(playSteps.length, (index) {
               return Container(
@@ -360,13 +362,13 @@ class StrategyDetailScreen extends StatelessWidget {
                   children: [
                     Text(
                       '${index + 1}',
-                      style: const TextStyle(color: primaryColor, fontWeight: FontWeight.w900, fontSize: 16),
+                      style: TextStyle(color: primaryColor, fontWeight: FontWeight.w700, fontSize: 16),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Text(
                         playSteps[index],
-                        style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.4),
+                        style: TextStyle(color: AppColors.textPrimary, fontSize: 14, height: 1.4),
                       ),
                     ),
                   ],
@@ -378,7 +380,7 @@ class StrategyDetailScreen extends StatelessWidget {
 
           // Tags Section
           if (strategy.tags.isNotEmpty) ...[
-            _sectionHeader('STRATEGY TAGS'),
+            _sectionHeader('Strategy tags'),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -389,7 +391,7 @@ class StrategyDetailScreen extends StatelessWidget {
                   color: outlineColor.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(100),
                 ),
-                child: Text('#$tag', style: const TextStyle(color: outlineColor, fontSize: 12, fontWeight: FontWeight.bold)),
+                child: Text('#$tag', style: TextStyle(color: outlineColor, fontSize: 12, fontWeight: FontWeight.w600)),
               )).toList(),
             ),
             const SizedBox(height: 32),
@@ -397,25 +399,25 @@ class StrategyDetailScreen extends StatelessWidget {
 
           // Reference Section
           if (referenceUrl.isNotEmpty) ...[
-            _sectionHeader('EXTERNAL REFERENCE'),
+            _sectionHeader('External reference'),
             const SizedBox(height: 12),
             InkWell(
               onTap: () => launchUrl(Uri.parse(referenceUrl)),
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.blue.withOpacity(0.05),
+                  color: AppColors.info.withOpacity(0.05),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.blue.withOpacity(0.2)),
+                  border: Border.all(color: AppColors.info.withOpacity(0.2)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.link, color: Colors.blue),
+                    Icon(Icons.link, color: AppColors.info),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         referenceUrl,
-                        style: const TextStyle(color: Colors.blue, fontSize: 13, decoration: TextDecoration.underline),
+                        style: TextStyle(color: AppColors.info, fontSize: 13, decoration: TextDecoration.underline),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -430,52 +432,10 @@ class StrategyDetailScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _shareStrategy(BuildContext context) async {
-    try {
-      // Show loading indicator
-      AppMessenger.showSnackBar(context, 
-        const SnackBar(
-          content: Row(
-            children: [
-              SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
-              SizedBox(width: 16),
-              Text('Generating PDF Strategy Report...'),
-            ],
-          ),
-          duration: Duration(seconds: 2),
-        ),
-      );
-
-      final pdfBytes = await StrategyPdfGenerator.generate(strategy);
-      final tempDir = await getTemporaryDirectory();
-      final safeName = strategy.title
-          .replaceAll(RegExp(r'[^\w\s-]'), '')
-          .trim()
-          .replaceAll(RegExp(r'\s+'), '_');
-      final fileName = 'BallChart_Strategy_${safeName.isEmpty ? 'Report' : safeName}.pdf';
-      final file = File('${tempDir.path}/$fileName');
-      await file.writeAsBytes(pdfBytes);
-
-      if (!context.mounted) return;
-      await shareFiles(
-        context,
-        files: [XFile(file.path)],
-        text: 'BallChart Strategy: ${strategy.title}\nCategory: ${BasketballStrategy.categoryLabel(strategy.category)}',
-        subject: 'BallChart Strategy: ${strategy.title}',
-      );
-    } catch (e) {
-      if (context.mounted) {
-        AppMessenger.showSnackBar(context, 
-          SnackBar(content: Text('Failed to share PDF: $e'), backgroundColor: Colors.red),
-        );
-      }
-    }
-  }
-
   Widget _sectionHeader(String title) {
     return Text(
       title,
-      style: const TextStyle(color: primaryColor, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.5),
+      style: TextStyle(color: primaryColor, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0),
     );
   }
 
@@ -496,7 +456,7 @@ class StrategyDetailScreen extends StatelessWidget {
             children: [
               Icon(icon, color: iconColor ?? primaryColor),
               const SizedBox(height: 8),
-              Text(label, style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1)),
+              Text(label, style: TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
             ],
           ),
         ),
@@ -548,13 +508,13 @@ class _VideoPlayerDialogState extends State<_VideoPlayerDialog> {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close, color: Colors.white)),
+              IconButton(onPressed: () => Navigator.pop(context), icon: Icon(Icons.close, color: AppColors.textPrimary)),
             ],
           ),
           if (_error != null)
-             Padding(padding: const EdgeInsets.all(20), child: Text('Error: $_error', style: const TextStyle(color: Colors.red)))
+             Padding(padding: const EdgeInsets.all(20), child: Text('Error: $_error', style: TextStyle(color: AppColors.danger)))
           else if (!_initialized)
-            const Padding(padding: const EdgeInsets.all(40), child: CircularProgressIndicator(color: Color(0xFFFF6B00)))
+            Padding(padding: EdgeInsets.all(40), child: CircularProgressIndicator(color: AppColors.primary))
           else
             AspectRatio(
               aspectRatio: _controller.value.aspectRatio,
@@ -562,10 +522,10 @@ class _VideoPlayerDialogState extends State<_VideoPlayerDialog> {
                 alignment: Alignment.bottomCenter,
                 children: [
                   VideoPlayer(_controller),
-                  VideoProgressIndicator(_controller, allowScrubbing: true, colors: const VideoProgressColors(playedColor: Color(0xFFFF6B00))),
+                  VideoProgressIndicator(_controller, allowScrubbing: true, colors: VideoProgressColors(playedColor: AppColors.primary)),
                   Center(
                     child: IconButton(
-                      icon: Icon(_controller.value.isPlaying ? Icons.pause : Icons.play_arrow, size: 50, color: Colors.white.withOpacity(0.5)),
+                      icon: Icon(_controller.value.isPlaying ? Icons.pause : Icons.play_arrow, size: 50, color: AppColors.textPrimary.withOpacity(0.5)),
                       onPressed: () {
                         setState(() {
                           _controller.value.isPlaying ? _controller.pause() : _controller.play();
@@ -579,5 +539,48 @@ class _VideoPlayerDialogState extends State<_VideoPlayerDialog> {
         ],
       ),
     );
+  }
+}
+
+/// Builds the strategy PDF and opens the system share sheet.
+Future<void> shareStrategyAsPdf(BuildContext context, StrategyModel strategy) async {
+  try {
+    // Show loading indicator
+    AppMessenger.showSnackBar(context, 
+      SnackBar(
+        content: Row(
+          children: [
+            SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.textPrimary)),
+            SizedBox(width: 16),
+            Text('Preparing PDF'),
+          ],
+        ),
+        duration: Duration(seconds: 2),
+      ),
+    );
+
+    final pdfBytes = await StrategyPdfGenerator.generate(strategy);
+    final tempDir = await getTemporaryDirectory();
+    final safeName = strategy.title
+        .replaceAll(RegExp(r'[^\w\s-]'), '')
+        .trim()
+        .replaceAll(RegExp(r'\s+'), '_');
+    final fileName = 'BallChart_Strategy_${safeName.isEmpty ? 'Report' : safeName}.pdf';
+    final file = File('${tempDir.path}/$fileName');
+    await file.writeAsBytes(pdfBytes);
+
+    if (!context.mounted) return;
+    await shareFiles(
+      context,
+      files: [XFile(file.path)],
+      text: 'BallChart Strategy: ${strategy.title}\nCategory: ${BasketballStrategy.categoryLabel(strategy.category)}',
+      subject: 'BallChart Strategy: ${strategy.title}',
+    );
+  } catch (e) {
+    if (context.mounted) {
+      AppMessenger.showSnackBar(context, 
+        SnackBar(content: Text('Failed to share PDF: $e'), backgroundColor: AppColors.danger),
+      );
+    }
   }
 }

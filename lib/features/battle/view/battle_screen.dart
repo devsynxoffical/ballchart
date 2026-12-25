@@ -1,4 +1,7 @@
+import 'package:ballchart/core/widgets/app_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/utils/text_format.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
 import 'package:provider/provider.dart';
 import '../viewmodel/battle_viewmodel.dart';
@@ -23,11 +26,8 @@ class _BattleScreenState extends State<BattleScreen> {
   BattleViewmodel? _battleViewmodel;
   _BattleListFilter _battleFilter = _BattleListFilter.all;
   
-  static const Color primaryColor = Color(0xFFFF6B00); // FDB927 equivalent
-  static const Color bgColor = Color(0xFF131313);
-  static const Color surfaceHigh = Color(0xFF2A2A2A); // matching the surface-container-high
-  static const Color surfaceContainer = Color(0xFF201F1F);
-  static const Color outlineColor = Color(0xFF9D8F79);
+  static Color get primaryColor => AppColors.primary; // FDB927 equivalent
+  static Color get bgColor => AppColors.bg;
 
   @override
   void initState() {
@@ -57,11 +57,11 @@ class _BattleScreenState extends State<BattleScreen> {
             AppMessenger.showSnackBar(context, 
               SnackBar(
                 content: Text('Failed to load games: ${e.toString().replaceAll('Exception: ', '')}'),
-                backgroundColor: Colors.red,
+                backgroundColor: AppColors.danger,
                 duration: const Duration(seconds: 5),
                 action: SnackBarAction(
                   label: 'Retry',
-                  textColor: Colors.white,
+                  textColor: AppColors.textPrimary,
                   onPressed: () => _loadDataWithRetry(),
                 ),
               ),
@@ -90,13 +90,13 @@ class _BattleScreenState extends State<BattleScreen> {
     if (battleVm.isLoading && battleVm.battles.isEmpty) {
       return Scaffold(
         backgroundColor: bgColor,
-        body: const Center(
+        body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               CircularProgressIndicator(color: primaryColor),
               SizedBox(height: 16),
-              Text('Loading games...', style: TextStyle(color: Colors.white70)),
+              Text('Loading games...', style: TextStyle(color: AppColors.textSecondary)),
             ],
           ),
         ),
@@ -113,16 +113,16 @@ class _BattleScreenState extends State<BattleScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.error_outline, color: Colors.red, size: 64),
+                Icon(Icons.error_outline, color: AppColors.danger, size: 64),
                 const SizedBox(height: 16),
                 Text(
                   'Error Loading Games',
-                  style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   battleVm.errorMessage!,
-                  style: const TextStyle(color: Colors.white70),
+                  style: TextStyle(color: AppColors.textSecondary),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
@@ -130,9 +130,9 @@ class _BattleScreenState extends State<BattleScreen> {
                   onPressed: () => _loadDataWithRetry(),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primaryColor,
-                    foregroundColor: Colors.black,
+                    foregroundColor: AppColors.onPrimary,
                   ),
-                  child: const Text('RETRY'),
+                  child: const Text('Retry'),
                 ),
               ],
             ),
@@ -150,7 +150,7 @@ class _BattleScreenState extends State<BattleScreen> {
               onPressed: () => showCreateBattleSheet(
                     context,
                     ),
-              child: const Icon(Icons.add, color: Colors.black),
+              child: Icon(Icons.add, color: AppColors.onPrimary),
             )
           : null,
       appBar: AppBar(
@@ -161,38 +161,29 @@ class _BattleScreenState extends State<BattleScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.fromLTRB(kPagePadding, 12, kPagePadding, 96),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'OPERATIONS',
-                    style: TextStyle(color: outlineColor, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2),
-                  ),
-                  IconButton(
-                    tooltip: 'Tactical lab — voice & court animation',
-                    onPressed: () {
-                      final id = _featuredBattle(battleVm.battles)?.id;
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => TacticalLabScreen(battleId: id),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.developer_board, color: primaryColor),
-                  ),
-                ],
+              PageTitle(
+                'Games',
+                trailing: IconButton(
+                  tooltip: 'Tactical lab',
+                  onPressed: () {
+                    final id = _featuredBattle(battleVm.battles)?.id;
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => TacticalLabScreen(battleId: id),
+                      ),
+                    );
+                  },
+                  icon: Icon(Icons.draw_outlined, color: AppColors.primary, size: 26),
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 16),
               _buildLiveBattleHero(battleVm, onOpenHub: (b) => _openBattleHub(battleVm, b)),
-              const SizedBox(height: 32),
-              _buildExecutionTimelinePlaceholder(),
-              const SizedBox(height: 40),
+              const SizedBox(height: 24),
               _buildBattleRepository(battleVm),
-              const SizedBox(height: 100),
             ],
           ),
         ),
@@ -218,11 +209,6 @@ class _BattleScreenState extends State<BattleScreen> {
     showBattleHubBottomSheet(context, battle: b, battleVm: vm);
   }
 
-  String _formatBattleWhen(DateTime d) {
-    return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')} '
-        '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
-  }
-
   List<BattleModel> _filteredBattles(BattleViewmodel vm) {
     final list = vm.battles;
     switch (_battleFilter) {
@@ -242,182 +228,71 @@ class _BattleScreenState extends State<BattleScreen> {
   Widget _buildLiveBattleHero(BattleViewmodel vm, {required void Function(BattleModel) onOpenHub}) {
     final featured = _featuredBattle(vm.battles);
     if (featured == null) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(28),
-        decoration: BoxDecoration(
-          color: surfaceHigh,
-          borderRadius: BorderRadius.circular(32),
-          border: Border.all(color: outlineColor.withOpacity(0.15)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('GAME CENTER', style: TextStyle(color: primaryColor.withOpacity(0.85), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2.0)),
-            const SizedBox(height: 8),
-            const Text('No games yet', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk')),
-            const SizedBox(height: 8),
-            Text(
-              'Schedule a match with + to see live status and execution here.',
-              style: TextStyle(color: outlineColor.withOpacity(0.9), fontSize: 12, height: 1.4),
-            ),
-          ],
-        ),
+      return const EmptyCard(
+        icon: Icons.sports_basketball_rounded,
+        title: 'No games yet',
+        message: 'Scheduled games appear here with their time, place and result.',
       );
     }
 
-    final phase = featured.sessionPhase;
-    final isLive = phase == BattleSessionPhase.live;
-    final isPaused = featured.isPausedSession;
-    final leftName = featured.hostName.isNotEmpty ? featured.hostName : 'HOST';
-    final rightName = featured.participants.isNotEmpty
-        ? featured.participants.first.name
-        : (featured.maxParticipants > 1 ? 'OPPONENT TBD' : 'OPEN');
+    final isLive = featured.sessionPhase == BattleSessionPhase.live;
+    final host = featured.hostName.isNotEmpty ? featured.hostName.displayCase : 'Host';
+    final opponent = featured.participants.isNotEmpty
+        ? featured.participants.first.name.displayCase
+        : (featured.maxParticipants > 1 ? 'Opponent to be decided' : 'Open');
+    final result = (featured.result ?? '').trim();
+    final location = featured.location.trim();
+    final description = (featured.description ?? '').trim();
 
-    final badgeColor = isPaused
-        ? const Color(0xFF6B5B00)
-        : isLive
-            ? const Color(0xFF93000A)
-            : featured.isFinished
-                ? const Color(0xFF1B5E20)
-                : const Color(0xFF1565C0);
-    final badgeTextColor = isPaused ? primaryColor : (isLive ? const Color(0xFFFFDAD6) : Colors.white70);
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: surfaceHigh,
-        borderRadius: BorderRadius.circular(32),
-      ),
-      clipBehavior: Clip.antiAlias,
+    return AppCard(
+      padding: const EdgeInsets.all(20),
+      onTap: () => onOpenHub(featured),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            height: 140,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [primaryColor.withOpacity(0.2), bgColor],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
+          Row(
+            children: [
+              StatusPill(
+                isLive
+                    ? 'Live now'
+                    : featured.isPending
+                        ? 'Next game'
+                        : featured.statusDisplayLabel,
+                color: _accentForBattle(featured),
               ),
-            ),
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  featured.isPending ? 'NEXT UP' : (isLive || isPaused ? 'ACTIVE GAME' : 'GAME'),
-                  style: TextStyle(color: primaryColor.withOpacity(0.95), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2.0),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  featured.displayTitle.toUpperCase(),
-                  style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk'),
-                ),
-              ],
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            featured.displayTitle,
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 23,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.5,
+              height: 1.2,
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(color: badgeColor, borderRadius: BorderRadius.circular(4)),
-                      child: Text(
-                        featured.statusDisplayLabel,
-                        style: TextStyle(color: badgeTextColor, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.5),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        _formatBattleWhen(featured.dateTime).toUpperCase(),
-                        style: const TextStyle(color: primaryColor, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.8),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        leftName.toUpperCase(),
-                        style: const TextStyle(color: outlineColor, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 2.0),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        rightName.toUpperCase(),
-                        textAlign: TextAlign.right,
-                        style: const TextStyle(color: outlineColor, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 2.0),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Center(
-                  child: Text(
-                    featured.isFinished && featured.result != null && featured.result!.trim().isNotEmpty
-                        ? featured.result!
-                        : (isLive || isPaused
-                            ? (isPaused ? 'PAUSED' : 'MATCH IN PROGRESS')
-                            : 'SCHEDULED'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: isLive ? primaryColor : Colors.white,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w900,
-                      fontFamily: 'Space Grotesk',
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ),
-                if (featured.description != null && featured.description!.trim().isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  Text(featured.description!, style: TextStyle(color: outlineColor.withOpacity(0.95), fontSize: 12, height: 1.35)),
-                ],
-                const SizedBox(height: 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [primaryColor, Color(0xFFFFDCA3)]),
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                          ),
-                          onPressed: () => onOpenHub(featured),
-                          child: const Text('GAME HUB', style: TextStyle(color: Color(0xFF422D00), fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1.0)),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: outlineColor.withOpacity(0.3)),
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                        ),
-                        onPressed: () => onOpenHub(featured),
-                        child: const Text('PLAY-BY-PLAY', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.0)),
-                      ),
-                    ),
-                  ],
-                )
-              ],
+          const SizedBox(height: 4),
+          Text('$host vs $opponent', style: TextStyle(color: AppColors.textSecondary, fontSize: 15)),
+          const SizedBox(height: 16),
+          _heroDetail(Icons.schedule_rounded, formatGameTime(featured.dateTime)),
+          if (location.isNotEmpty) _heroDetail(Icons.place_outlined, location),
+          if (featured.isFinished && result.isNotEmpty)
+            _heroDetail(Icons.emoji_events_outlined, result),
+          if (description.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              description,
+              style: TextStyle(color: AppColors.textMuted, fontSize: 14, height: 1.4),
+            ),
+          ],
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => onOpenHub(featured),
+              child: const Text('Open game'),
             ),
           ),
         ],
@@ -425,57 +300,16 @@ class _BattleScreenState extends State<BattleScreen> {
     );
   }
 
-  Widget _buildExecutionTimelinePlaceholder() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: surfaceContainer,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: outlineColor.withOpacity(0.2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _heroDetail(IconData icon, String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Icon(Icons.timeline, color: primaryColor.withOpacity(0.9), size: 22),
-              const SizedBox(width: 10),
-              const Text('EXECUTION TIMELINE', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900, fontFamily: 'Space Grotesk')),
-            ],
+          Icon(icon, size: 18, color: AppColors.textMuted),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(text, style: TextStyle(color: AppColors.textPrimary, fontSize: 14)),
           ),
-          const SizedBox(height: 8),
-          Text(
-            'Phase 3: load strategy steps, log events (assist, turnover, shot), and diff expected vs actual.',
-            style: TextStyle(color: outlineColor.withOpacity(0.95), fontSize: 11, height: 1.4),
-          ),
-          const SizedBox(height: 16),
-          ...List.generate(3, (i) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                children: [
-                  Container(
-                    width: 28,
-                    height: 28,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(8)),
-                    child: Text('${i + 1}', style: const TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.bold)),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Container(
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: outlineColor.withOpacity(0.12),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
         ],
       ),
     );
@@ -484,23 +318,21 @@ class _BattleScreenState extends State<BattleScreen> {
   Widget _buildBattleFilterRow() {
     Widget chip(String label, _BattleListFilter value) {
       final selected = _battleFilter == value;
-      return GestureDetector(
-        onTap: () => setState(() => _battleFilter = value),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-          decoration: BoxDecoration(
-            color: selected ? primaryColor.withOpacity(0.18) : bgColor,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: selected ? primaryColor : outlineColor.withOpacity(0.2)),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: selected ? primaryColor : outlineColor,
-              fontSize: 9,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.6,
-            ),
+      return Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: ChoiceChip(
+          label: Text(label),
+          selected: selected,
+          showCheckmark: false,
+          onSelected: (_) => setState(() => _battleFilter = value),
+          backgroundColor: AppColors.surface,
+          selectedColor: AppColors.primary,
+          side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
+          shape: const StadiumBorder(),
+          labelStyle: TextStyle(
+            color: selected ? AppColors.onPrimary : AppColors.textSecondary,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
           ),
         ),
       );
@@ -508,28 +340,24 @@ class _BattleScreenState extends State<BattleScreen> {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
       child: Row(
         children: [
-          chip('ALL', _BattleListFilter.all),
-          const SizedBox(width: 8),
-          chip('SCHEDULED', _BattleListFilter.scheduled),
-          const SizedBox(width: 8),
-          chip('LIVE', _BattleListFilter.live),
-          const SizedBox(width: 8),
-          chip('PAUSED', _BattleListFilter.paused),
-          const SizedBox(width: 8),
-          chip('FINISHED', _BattleListFilter.finished),
+          chip('All', _BattleListFilter.all),
+          chip('Scheduled', _BattleListFilter.scheduled),
+          chip('Live', _BattleListFilter.live),
+          chip('Paused', _BattleListFilter.paused),
+          chip('Finished', _BattleListFilter.finished),
         ],
       ),
     );
   }
 
   Color _accentForBattle(BattleModel b) {
-    if (b.isPausedSession) return const Color(0xFFFFBA29);
-    if (b.isOngoing) return primaryColor;
-    if (b.isPending) return const Color(0xFF14D7FF);
-    if (b.isFinished) return const Color(0xFFFFE16D);
-    return outlineColor;
+    if (b.isPausedSession) return AppColors.warning;
+    if (b.isOngoing) return AppColors.danger;
+    if (b.isPending) return AppColors.primary;
+    return AppColors.textMuted;
   }
 
   Widget _buildBattleRepository(BattleViewmodel vm) {
@@ -537,147 +365,111 @@ class _BattleScreenState extends State<BattleScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          decoration: const BoxDecoration(
-            border: Border(left: BorderSide(color: primaryColor, width: 4)),
-          ),
-          padding: const EdgeInsets.only(left: 16),
-          child: const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('GAME SCHEDULE', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk')),
-                  SizedBox(height: 4),
-                  Text('UPCOMING & PAST GAMES', style: TextStyle(color: outlineColor, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2.0)),
-                ],
-              ),
-              Icon(Icons.tune, color: outlineColor),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
+        const SectionHeader('Schedule'),
+        const SizedBox(height: 4),
         _buildBattleFilterRow(),
-        const SizedBox(height: 20),
+        const SizedBox(height: 14),
         if (rows.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Text(
               vm.battles.isEmpty ? 'No games scheduled.' : 'No games match this filter.',
-              style: TextStyle(color: outlineColor.withOpacity(0.9), fontSize: 13),
+              style: TextStyle(color: AppColors.textMuted, fontSize: 14),
             ),
           )
         else
-          ...rows.map((b) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _battleDataRow(b, vm),
-              )),
+          for (final b in rows) ...[
+            _battleDataRow(b, vm),
+            const SizedBox(height: 10),
+          ],
       ],
     );
   }
 
   Widget _battleDataRow(BattleModel b, BattleViewmodel vm) {
-    final accent = _accentForBattle(b);
-    final iconText = b.statusDisplayLabel.length > 3 ? b.statusDisplayLabel.substring(0, 3) : b.statusDisplayLabel;
-    final loc = b.location.trim();
-    final locPart = loc.isNotEmpty ? loc : 'Location TBD';
-    final subtitle = '${_formatBattleWhen(b.dateTime)} • $locPart • ${b.battleType.toUpperCase()}';
-    final score = b.isFinished && b.result != null && b.result!.isNotEmpty ? b.result : null;
+    final location = b.location.trim();
+    final result = (b.result ?? '').trim();
+    final date = b.dateTime.toLocal();
+    final parts = formatGameTime(b.dateTime).split(' ');
+    final canEdit = b.isPending && context.read<AcademyProvider>().hasPermission('createBattle');
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
+    return GestureDetector(
+      onLongPress: canEdit ? () => showCreateBattleSheet(context, existing: b) : null,
+      child: AppCard(
         onTap: () => _openBattleHub(vm, b),
-        onLongPress: b.isPending
-            ? () => showCreateBattleSheet(
-                    context,
-                    existing: b,
-                )
-            : null,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: surfaceContainer,
-        borderRadius: BorderRadius.circular(16),
-        border: Border(left: BorderSide(color: accent, width: 4)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(12)),
-                  child: Center(
-                    child: Text(
-                      iconText,
-                      style: TextStyle(color: accent, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk'),
-                      textAlign: TextAlign.center,
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 52,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceAlt,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '${date.day}',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      height: 1.15,
                     ),
                   ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        b.displayTitle,
-                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk'),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        subtitle.toUpperCase(),
-                        style: const TextStyle(color: outlineColor, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.0),
-                      ),
-                    ],
+                  Text(
+                    parts[2].replaceAll(',', ''),
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 12, height: 1.15),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          if (score != null)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(score, style: TextStyle(color: accent, fontSize: 18, fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk')),
-                const SizedBox(height: 4),
-                Text(b.statusDisplayLabel, style: TextStyle(color: accent.withOpacity(0.85), fontSize: 10, fontWeight: FontWeight.bold)),
-              ],
-            )
-          else
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (b.isPending)
-                  IconButton(
-                    tooltip: 'Edit game',
-                    onPressed: () => showCreateBattleSheet(
-                    context,
-                    existing: b,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    b.displayTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
                     ),
-                    icon: const Icon(Icons.edit_outlined, color: outlineColor, size: 20),
                   ),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: outlineColor.withOpacity(0.3)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${parts.last}, ${location.isEmpty ? 'location to be decided' : location}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                   ),
-                  onPressed: () => _openBattleHub(vm, b),
-                  child: Text(b.statusDisplayLabel, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.0)),
-                ),
-              ],
+                  if (b.isFinished && result.isNotEmpty)
+                    Text(
+                      result,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                    ),
+                ],
+              ),
             ),
-        ],
-      ),
+            const SizedBox(width: 8),
+            if (canEdit)
+              IconButton(
+                tooltip: 'Edit game',
+                onPressed: () => showCreateBattleSheet(context, existing: b),
+                icon: Icon(Icons.edit_outlined, color: AppColors.textMuted, size: 20),
+              )
+            else
+              StatusPill(b.statusDisplayLabel, color: _accentForBattle(b)),
+          ],
         ),
       ),
     );
   }
-
 }

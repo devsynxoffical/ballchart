@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/utils/text_format.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:provider/provider.dart';
 import '../../constants/colors.dart';
 import '../../models/user_model.dart';
@@ -13,12 +15,12 @@ class ProfileHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B), // Slate 800
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white10, width: 1),
+        color: AppColors.surface, // Slate 800
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.fg(0.08), width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.3),
+            color: AppColors.cardShadow,
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -33,18 +35,18 @@ class ProfileHeader extends StatelessWidget {
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    colors: [AppColors.yellow, Colors.orangeAccent],
+                  gradient: LinearGradient(
+                    colors: [AppColors.yellow, AppColors.primary],
                   ),
                 ),
                 child: CircleAvatar(
                   radius: 36,
-                  backgroundColor: const Color(0xFF0F172A), // Slate 900
+                  backgroundColor: AppColors.bg, // Slate 900
                   child: Text(
-                    user.username.isNotEmpty ? user.username[0].toUpperCase() : '?',
-                    style: const TextStyle(
+                    user.username.isNotEmpty ? user.username[0].displayCase : '?',
+                    style: TextStyle(
                       fontSize: 28,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.yellow,
                     ),
                   ),
@@ -57,10 +59,10 @@ class ProfileHeader extends StatelessWidget {
                   children: [
                     Text(
                       user.username,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
                         letterSpacing: -0.5,
                       ),
                       overflow: TextOverflow.ellipsis,
@@ -69,7 +71,7 @@ class ProfileHeader extends StatelessWidget {
                     Text(
                       user.email,
                       style: TextStyle(
-                        color: Colors.white.withOpacity(0.5),
+                        color: AppColors.textPrimary.withOpacity(0.5),
                         fontSize: 14,
                       ),
                       overflow: TextOverflow.ellipsis,
@@ -87,7 +89,7 @@ class ProfileHeader extends StatelessWidget {
                 gradient: LinearGradient(
                   colors: [
                     AppColors.yellow.withOpacity(0.15),
-                    Colors.orange.withOpacity(0.05),
+                    AppColors.primary.withOpacity(0.05),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(16),
@@ -96,16 +98,16 @@ class ProfileHeader extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.shield_rounded, color: AppColors.yellow, size: 20),
+                  Icon(Icons.shield_rounded, color: AppColors.yellow, size: 20),
                   const SizedBox(width: 10),
                   Flexible(
                     child: Text(
                       user.teamName!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: AppColors.yellow,
-                        letterSpacing: 0.2,
+                        letterSpacing: 0,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -125,7 +127,7 @@ class ProfileHeader extends StatelessWidget {
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.yellow,
-                  foregroundColor: Colors.black,
+                  foregroundColor: AppColors.onPrimary,
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -135,7 +137,7 @@ class ProfileHeader extends StatelessWidget {
                 onPressed: () {},
                 child: const Text(
                   'Edit Profile',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
               ),
             ],
@@ -156,15 +158,15 @@ class ProfileHeader extends StatelessWidget {
         roleIcon = Icons.stars_rounded;
         break;
       case 'assistant_coach':
-        badgeColor = Colors.blueAccent;
+        badgeColor = AppColors.info;
         roleIcon = Icons.support_rounded;
         break;
       case 'coach':
-        badgeColor = Colors.greenAccent;
+        badgeColor = AppColors.success;
         roleIcon = Icons.groups_rounded;
         break;
       default:
-        badgeColor = Colors.grey;
+        badgeColor = AppColors.textMuted;
         roleIcon = Icons.person_rounded;
     }
 
@@ -172,7 +174,7 @@ class ProfileHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: badgeColor.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: badgeColor.withOpacity(0.5)),
       ),
       child: Row(
@@ -186,7 +188,7 @@ class ProfileHeader extends StatelessWidget {
               color: badgeColor,
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
+              letterSpacing: 0,
             ),
           ),
         ],

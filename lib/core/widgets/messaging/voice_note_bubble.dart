@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:ballchart/core/constants/colors.dart';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
@@ -161,7 +162,7 @@ class _VoiceNoteBubbleState extends State<VoiceNoteBubble> {
 
   @override
   Widget build(BuildContext context) {
-    final accent = widget.mine ? const Color(0xFFFF6B00) : Colors.white70;
+    final accent = widget.mine ? AppColors.primary : AppColors.textSecondary;
     final resolved = widget.voiceUrl.isNotEmpty ? ApiService.resolveMediaUrl(widget.voiceUrl) : '';
     final displayDuration = _playing ? _position : _total;
     final barCount = 28;
@@ -206,7 +207,7 @@ class _VoiceNoteBubbleState extends State<VoiceNoteBubble> {
                             decoration: BoxDecoration(
                               color: filled
                                   ? accent
-                                  : Colors.white.withValues(alpha: 0.22),
+                                  : AppColors.textPrimary.withValues(alpha: 0.22),
                               borderRadius: BorderRadius.circular(1.5),
                             ),
                           ),
@@ -221,7 +222,7 @@ class _VoiceNoteBubbleState extends State<VoiceNoteBubble> {
             Text(
               _formatDuration(displayDuration),
               style: TextStyle(
-                color: Colors.white.withValues(alpha: _playing ? 0.95 : 0.7),
+                color: AppColors.textPrimary.withValues(alpha: _playing ? 0.95 : 0.7),
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 fontFeatures: const [FontFeature.tabularFigures()],

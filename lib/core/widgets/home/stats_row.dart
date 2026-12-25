@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import '../../models/user_model.dart';
 
 class StatsRow extends StatelessWidget {
@@ -10,11 +11,11 @@ class StatsRow extends StatelessWidget {
     final stats = user.stats;
     return Row(
       children: [
-        Expanded(child: _StatCard(value: stats['matchesPlayed'].toString(), label: 'Matches', color: Colors.amber)),
+        Expanded(child: _StatCard(value: stats['matchesPlayed'].toString(), label: 'Matches', color: AppColors.primary)),
         const SizedBox(width: 12),
-        Expanded(child: _StatCard(value: stats['wins'].toString(), label: 'Wins', color: Colors.blue)),
+        Expanded(child: _StatCard(value: stats['wins'].toString(), label: 'Wins', color: AppColors.info)),
         const SizedBox(width: 12),
-        Expanded(child: _StatCard(value: stats['points'].toString(), label: 'Points', color: Colors.green)),
+        Expanded(child: _StatCard(value: stats['points'].toString(), label: 'Points', color: AppColors.success)),
       ],
     );
   }
@@ -36,9 +37,9 @@ class _StatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF020617),
+        color: AppColors.bg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: AppColors.fg(0.08)),
       ),
       child: Column(
         children: [
@@ -46,14 +47,14 @@ class _StatCard extends StatelessWidget {
             value,
             style: TextStyle(
               fontSize: 22,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               color: color,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             label,
-            style: const TextStyle(color: Colors.white60),
+            style: TextStyle(color: AppColors.textMuted),
           ),
         ],
       ),

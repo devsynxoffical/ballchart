@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/services/api_service.dart';
 import 'package:ballchart/core/utils/avatar_url.dart';
 
@@ -14,10 +15,10 @@ class UserAvatar extends StatelessWidget {
     this.fontSize,
     this.borderColor,
     this.borderWidth = 0,
-    this.backgroundColor = const Color(0xFF353534),
-    this.accentColor = const Color(0xFFFF6B00),
+    Color? backgroundColor,
+    Color? accentColor,
     this.usePersonIconFallback = false,
-  });
+  }) : backgroundColorOverride = backgroundColor, accentColorOverride = accentColor;
 
   final String name;
   final String? imageUrl;
@@ -25,8 +26,10 @@ class UserAvatar extends StatelessWidget {
   final double? fontSize;
   final Color? borderColor;
   final double borderWidth;
-  final Color backgroundColor;
-  final Color accentColor;
+  final Color? backgroundColorOverride;
+  Color get backgroundColor => backgroundColorOverride ?? AppColors.surfaceRaised;
+  final Color? accentColorOverride;
+  Color get accentColor => accentColorOverride ?? AppColors.primary;
   /// When true, empty/error shows a person icon instead of a letter.
   final bool usePersonIconFallback;
 
@@ -57,7 +60,7 @@ class UserAvatar extends StatelessWidget {
         _initial,
         style: TextStyle(
           color: accentColor,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
           fontSize: fontSize ?? size * 0.36,
         ),
       ),

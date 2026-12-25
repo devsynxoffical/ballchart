@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
 import 'package:provider/provider.dart';
 
@@ -24,10 +25,10 @@ Future<void> showCreateBattleSheet(
   BattleModel? existing,
 }) async {
   final editing = existing != null;
-  const primaryColor = Color(0xFFFF6B00);
-  const bgColor = Color(0xFF131313);
-  const surfaceHigh = Color(0xFF2A2A2A);
-  const outlineColor = Color(0xFF9D8F79);
+  final primaryColor = AppColors.primary;
+  final bgColor = AppColors.bg;
+  final surfaceHigh = AppColors.surfaceAlt;
+  final outlineColor = AppColors.textMuted;
 
   final titleCtrl = TextEditingController(text: existing?.metadata?['sessionTitle']?.toString() ?? '');
   final locationCtrl = TextEditingController(text: existing?.location ?? '');
@@ -85,7 +86,7 @@ Future<void> showCreateBattleSheet(
               constraints: BoxConstraints(
                 maxHeight: MediaQuery.of(context).size.height * 0.92,
               ),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: surfaceHigh,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
               ),
@@ -107,13 +108,12 @@ Future<void> showCreateBattleSheet(
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
                       children: [
-                        const Text(
-                          'SCHEDULE GAME',
+                        Text(
+                          'Schedule game',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             fontSize: 20,
-                            fontWeight: FontWeight.w900,
-                            fontFamily: 'Space Grotesk',
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -124,10 +124,10 @@ Future<void> showCreateBattleSheet(
                         const SizedBox(height: 20),
                         TextField(
                           controller: titleCtrl,
-                          style: const TextStyle(color: Colors.white),
+                          style: TextStyle(color: AppColors.textPrimary),
                           decoration: InputDecoration(
-                            labelText: 'SESSION TITLE (OPTIONAL)',
-                            labelStyle: const TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.bold),
+                            labelText: 'Session title (optional)',
+                            labelStyle: TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.w600),
                             hintText: 'e.g. Varsity vs East scrimmage',
                             hintStyle: TextStyle(color: outlineColor.withOpacity(0.45)),
                             filled: true,
@@ -141,10 +141,10 @@ Future<void> showCreateBattleSheet(
                         const SizedBox(height: 14),
                         TextField(
                           controller: locationCtrl,
-                          style: const TextStyle(color: Colors.white),
+                          style: TextStyle(color: AppColors.textPrimary),
                           decoration: InputDecoration(
-                            labelText: 'LOCATION',
-                            labelStyle: const TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.bold),
+                            labelText: 'Location',
+                            labelStyle: TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.w600),
                             hintText: 'Main gym, Court 2…',
                             hintStyle: TextStyle(color: outlineColor.withOpacity(0.45)),
                             filled: true,
@@ -156,9 +156,9 @@ Future<void> showCreateBattleSheet(
                           ),
                         ),
                         const SizedBox(height: 18),
-                        const Text(
-                          'FORMAT',
-                          style: TextStyle(color: primaryColor, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1),
+                        Text(
+                          'Format',
+                          style: TextStyle(color: primaryColor, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0),
                         ),
                         const SizedBox(height: 10),
                         Wrap(
@@ -170,7 +170,7 @@ Future<void> showCreateBattleSheet(
                               label: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(f['icon'] as IconData?, size: 16, color: sel ? Colors.black : outlineColor),
+                                  Icon(f['icon'] as IconData?, size: 16, color: sel ? AppColors.onPrimary : outlineColor),
                                   const SizedBox(width: 6),
                                   Text(f['label'] as String),
                                 ],
@@ -179,7 +179,7 @@ Future<void> showCreateBattleSheet(
                               selectedColor: primaryColor,
                               backgroundColor: bgColor,
                               labelStyle: TextStyle(
-                                color: sel ? Colors.black : Colors.white,
+                                color: sel ? AppColors.onPrimary : AppColors.textPrimary,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 12,
                               ),
@@ -190,7 +190,7 @@ Future<void> showCreateBattleSheet(
                         const SizedBox(height: 8),
                         Row(
                           children: [
-                            const Text('Roster cap', style: TextStyle(color: outlineColor, fontSize: 12)),
+                            Text('Roster cap', style: TextStyle(color: outlineColor, fontSize: 12)),
                             Expanded(
                               child: Slider(
                                 value: maxParticipants.toDouble(),
@@ -202,7 +202,7 @@ Future<void> showCreateBattleSheet(
                                 onChanged: (v) => setModalState(() => maxParticipants = v.round()),
                               ),
                             ),
-                            Text('$maxParticipants', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                            Text('$maxParticipants', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
                           ],
                         ),
                         const SizedBox(height: 12),
@@ -211,10 +211,10 @@ Future<void> showCreateBattleSheet(
                           title: Text(
                             '${sessionTime.year}-${sessionTime.month.toString().padLeft(2, '0')}-${sessionTime.day.toString().padLeft(2, '0')}  '
                             '${sessionTime.hour.toString().padLeft(2, '0')}:${sessionTime.minute.toString().padLeft(2, '0')}',
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
                           ),
                           subtitle: Text('Tap to pick date & time', style: TextStyle(color: outlineColor.withOpacity(0.85))),
-                          trailing: const Icon(Icons.calendar_month, color: primaryColor),
+                          trailing: Icon(Icons.calendar_month, color: primaryColor),
                           onTap: () async {
                             final now = DateTime.now();
                             final today = DateTime(now.year, now.month, now.day);
@@ -266,10 +266,10 @@ Future<void> showCreateBattleSheet(
                         TextField(
                           controller: notesCtrl,
                           maxLines: 3,
-                          style: const TextStyle(color: Colors.white),
+                          style: TextStyle(color: AppColors.textPrimary),
                           decoration: InputDecoration(
-                            labelText: 'NOTES FOR STAFF',
-                            labelStyle: const TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.bold),
+                            labelText: 'Notes for staff',
+                            labelStyle: TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.w600),
                             hintText: 'Opponent, focus, jerseys…',
                             hintStyle: TextStyle(color: outlineColor.withOpacity(0.45)),
                             filled: true,
@@ -281,7 +281,7 @@ Future<void> showCreateBattleSheet(
                           ),
                         ),
                         const SizedBox(height: 12),
-                        const Text('TAGS', style: TextStyle(color: primaryColor, fontSize: 11, fontWeight: FontWeight.bold)),
+                        Text('Tags', style: TextStyle(color: primaryColor, fontSize: 11, fontWeight: FontWeight.w600)),
                         const SizedBox(height: 8),
                         Wrap(
                           spacing: 8,
@@ -311,16 +311,16 @@ Future<void> showCreateBattleSheet(
                         onPressed: () async {
                           if (locationCtrl.text.trim().isEmpty) {
                             AppMessenger.showSnackBar(context, 
-                              const SnackBar(content: Text('Add a location'), backgroundColor: Colors.redAccent),
+                              SnackBar(content: Text('Add a location'), backgroundColor: AppColors.danger),
                             );
                             return;
                           }
                           // Allow a small grace window so "now + a few seconds" still schedules.
                           if (sessionTime.isBefore(DateTime.now().subtract(const Duration(seconds: 30)))) {
                             AppMessenger.showSnackBar(context, 
-                              const SnackBar(
+                              SnackBar(
                                 content: Text('Pick a time in the future'),
-                                backgroundColor: Colors.redAccent,
+                                backgroundColor: AppColors.danger,
                               ),
                             );
                             return;
@@ -372,7 +372,7 @@ Future<void> showCreateBattleSheet(
                                 SnackBar(
                                   content: Text(
                                     editing ? 'Game updated' : 'Game scheduled',
-                                    style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                                    style: TextStyle(color: AppColors.onPrimary, fontWeight: FontWeight.w600),
                                   ),
                                   backgroundColor: primaryColor,
                                 ),
@@ -384,15 +384,15 @@ Future<void> showCreateBattleSheet(
                                 context,
                                 SnackBar(
                                   content: Text(e.toString().replaceFirst('Exception: ', '')),
-                                  backgroundColor: Colors.redAccent,
+                                  backgroundColor: AppColors.danger,
                                 ),
                               );
                             }
                           }
                         },
                         child: Text(
-                          editing ? 'SAVE CHANGES' : 'SCHEDULE GAME',
-                          style: const TextStyle(color: Colors.black, fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.5),
+                          editing ? 'Save changes' : 'Schedule game',
+                          style: TextStyle(color: AppColors.onPrimary, fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 0),
                         ),
                       ),
                     ),

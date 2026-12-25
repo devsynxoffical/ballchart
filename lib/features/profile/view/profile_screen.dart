@@ -1,4 +1,7 @@
 import 'dart:io';
+import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:ballchart/core/utils/text_format.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
 import 'package:provider/provider.dart';
@@ -30,10 +33,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _notificationsEnabled = true;
   final ApiService _apiService = ApiService();
 
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color bgColor = Color(0xFF131313);
-  static const Color surfaceHigh = Color(0xFF201F1F);
-  static const Color outlineColor = Color(0xFF9D8F79);
+  static Color get primaryColor => AppColors.primary;
+  static Color get bgColor => AppColors.bg;
+  static Color get surfaceHigh => AppColors.surface;
+  static Color get outlineColor => AppColors.textMuted;
 
   void _showEnrollPlayerDialog(BuildContext context, AcademyProvider provider) {
     final nameController = TextEditingController();
@@ -44,16 +47,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: surfaceHigh,
-        title: const Text('Enroll New Player', style: TextStyle(color: Colors.white)),
+        title: Text('Enroll New Player', style: TextStyle(color: AppColors.textPrimary)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameController,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: AppColors.textPrimary),
               decoration: InputDecoration(
                 labelText: 'Player Name',
-                labelStyle: const TextStyle(color: outlineColor),
+                labelStyle: TextStyle(color: outlineColor),
                 filled: true,
                 fillColor: bgColor,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -62,10 +65,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 16),
             TextField(
               controller: emailController,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: AppColors.textPrimary),
               decoration: InputDecoration(
                 labelText: 'Email',
-                labelStyle: const TextStyle(color: outlineColor),
+                labelStyle: TextStyle(color: outlineColor),
                 filled: true,
                 fillColor: bgColor,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -76,7 +79,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               value: selectedTeamId.isNotEmpty ? selectedTeamId : null,
               decoration: InputDecoration(
                 labelText: 'Assign to Team',
-                labelStyle: const TextStyle(color: outlineColor),
+                labelStyle: TextStyle(color: outlineColor),
                 filled: true,
                 fillColor: bgColor,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -85,7 +88,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               items: provider.academy.teams.map((team) {
                 return DropdownMenuItem<String>(
                   value: team.id,
-                  child: Text(team.name, style: const TextStyle(color: Colors.white)),
+                  child: Text(team.name, style: TextStyle(color: AppColors.textPrimary)),
                 );
               }).toList(),
               onChanged: (value) {
@@ -97,7 +100,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: outlineColor)),
+            child: Text('Cancel', style: TextStyle(color: outlineColor)),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -137,7 +140,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               }
             },
             style: ElevatedButton.styleFrom(backgroundColor: primaryColor),
-            child: const Text('Enroll', style: TextStyle(color: Colors.black)),
+            child: Text('Enroll', style: TextStyle(color: AppColors.onPrimary)),
           ),
         ],
       ),
@@ -160,9 +163,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       body: SafeArea(
         child: Consumer<ProfileViewmodel>(
           builder: (context, viewModel, _) {
-            if (viewModel.isLoading) return const Center(child: CircularProgressIndicator(color: primaryColor));
+            if (viewModel.isLoading) return Center(child: CircularProgressIndicator(color: primaryColor));
             final user = viewModel.user;
-            if (user == null) return const Center(child: Text('Not signed in', style: TextStyle(color: outlineColor)));
+            if (user == null) return Center(child: Text('Not signed in', style: TextStyle(color: outlineColor)));
 
             return RefreshIndicator(
               onRefresh: () async {
@@ -173,32 +176,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 }
               },
               color: primaryColor,
-              backgroundColor: const Color(0xFF2A2A2A),
+              backgroundColor: AppColors.surfaceAlt,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                padding: const EdgeInsets.fromLTRB(kPagePadding, 16, kPagePadding, 24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildIdentityHeader(user),
-                    const SizedBox(height: 32),
-                    if (user.role == 'admin') _buildAcademyPartnership(context),
-                    const SizedBox(height: 32),
-                    Text(
-                      user.role.toString().contains('coach') ? 'COACH PROFILE' : 'ACADEMY PROFILE',
-                      style: const TextStyle(color: primaryColor, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2),
-                    ),
-                    const SizedBox(height: 16),
-                    _buildBentoGrid(context, user),
-                    if (user.role == 'player') ...[
-                      const SizedBox(height: 16),
-                      _buildOpenPlayerDetailButton(context, user),
+                    const SizedBox(height: 24),
+                    if (user.role == 'admin') ...[
+                      _buildAcademyActions(context),
+                      const SizedBox(height: 20),
                     ],
-                    const SizedBox(height: 32),
-                    const Text('OPERATIONAL SETTINGS', style: TextStyle(color: primaryColor, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2)),
-                    const SizedBox(height: 16),
+                    SectionHeader(
+                      user.role.contains('coach') ? 'Coach details' : 'Academy details',
+                      action: 'Edit',
+                      onAction: () => user.role.contains('coach')
+                          ? _showEditCoachDialog(context, user)
+                          : _showEditProfileDialog(context, user),
+                    ),
+                    const SizedBox(height: 4),
+                    _buildDetails(context, user),
+                    const SizedBox(height: 20),
+                    const SectionHeader('Appearance'),
+                    const SizedBox(height: 4),
+                    const ThemeModeSelector(),
+                    const SizedBox(height: 20),
+                    const SectionHeader('Account'),
+                    const SizedBox(height: 4),
                     _buildSystemActions(context),
-                    const SizedBox(height: 40),
+                    const SizedBox(height: 16),
                   ],
                 ),
               ),
@@ -265,9 +273,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   width: 100,
                   height: 100,
                   padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: LinearGradient(colors: [primaryColor, Color(0xFFFFBA29)]),
+                    gradient: LinearGradient(colors: [primaryColor, AppColors.primary]),
                   ),
                   child: ClipOval(
                     child: SizedBox(
@@ -285,29 +293,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ),
-                Positioned(
-                  right: 2,
-                  bottom: 2,
-                  child: Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: const BoxDecoration(
-                      color: Colors.greenAccent,
-                      shape: BoxShape.circle,
-                      border: Border.fromBorderSide(BorderSide(color: bgColor, width: 3)),
-                    ),
-                  ),
-                ),
                 if (canEditIdentity)
                   Positioned(
-                    right: 8,
-                    top: 8,
+                    right: 0,
+                    bottom: 0,
                     child: Container(
-                      padding: const EdgeInsets.all(4),
+                      padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.5),
+                        color: primaryColor,
                         shape: BoxShape.circle,
+                        border: Border.all(color: bgColor, width: 3),
                       ),
-                      child: const Icon(Icons.edit, size: 12, color: primaryColor),
+                      child: Icon(Icons.photo_camera_rounded, size: 14, color: AppColors.onPrimary),
                     ),
                   ),
               ],
@@ -316,96 +313,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         const SizedBox(height: 20),
         Text(
-          user.username.toUpperCase(),
-          style: const TextStyle(
-            color: Colors.white,
+          user.username.toString().displayCase,
+          style: TextStyle(
+            color: AppColors.textPrimary,
             fontSize: 22,
-            fontWeight: FontWeight.w900,
-            fontFamily: 'Space Grotesk',
+            fontWeight: FontWeight.w700,
           ),
         ),
         Text(
-          '${user.role.replaceAll('_', ' ').toUpperCase()} // ACTIVE SQUADRON',
-          style: const TextStyle(
+          user.role.toString().displayCase,
+          style: TextStyle(
             color: outlineColor,
-            fontSize: 8,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.5,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildAcademyPartnership(BuildContext context) {
-    return Consumer<AcademyProvider>(
-      builder: (context, provider, _) {
-        final academy = provider.academy;
-        final user = provider.currentUser;
-        final isAdmin = user?.role == 'admin';
-        
-        return Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(color: const Color(0xFF2A2A2A), borderRadius: BorderRadius.circular(24), border: Border.all(color: primaryColor.withOpacity(0.1))),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(16)), child: const Icon(Icons.shield, color: primaryColor, size: 24)),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('ACADEMY NAME', style: TextStyle(color: outlineColor, fontSize: 8, fontWeight: FontWeight.bold)),
-                        Text(academy.name.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk')),
-                      ],
-                    ),
-                  ),
-                  if (isAdmin) // Only show edit button for admin
-                    IconButton(
-                      icon: const Icon(Icons.edit_note, color: primaryColor, size: 24),
-                      onPressed: () => _showEditAcademyDialog(context, provider),
-                    ),
-                ],
-              ),
-              // Only show action buttons for admin
-              if (isAdmin) ...[
-                const SizedBox(height: 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _actionBtn(context, 'NEW SQUAD', Icons.add_moderator, () => _showCreateTeamDialog(context, provider)),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _actionBtn(context, 'ENROLL PLAYER', Icons.person_add_alt_1, () => _showEnrollPlayerDialog(context, provider)),
-                    ),
-                  ],
-                ),
-              ],
-            ],
+  Widget _buildAcademyActions(BuildContext context) {
+    final provider = context.read<AcademyProvider>();
+    return Row(
+      children: [
+        Expanded(
+          child: ElevatedButton.icon(
+            onPressed: () => _showCreateTeamDialog(context, provider),
+            icon: const Icon(Icons.add_rounded, size: 20),
+            label: const Text('New team'),
           ),
-        );
-      },
-    );
-  }
-
-  Widget _actionBtn(BuildContext context, String title, IconData icon, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        decoration: BoxDecoration(color: primaryColor, borderRadius: BorderRadius.circular(16)),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: Colors.black, size: 14),
-            const SizedBox(width: 4),
-            Expanded(child: Text(title, style: const TextStyle(color: Colors.black, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 0.5), textAlign: TextAlign.center, maxLines: 1)),
-          ],
         ),
-      ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: () => _showEnrollPlayerDialog(context, provider),
+            icon: const Icon(Icons.person_add_alt_rounded, size: 19),
+            label: const Text('Enroll player'),
+          ),
+        ),
+      ],
     );
   }
 
@@ -463,129 +410,49 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  Widget _buildBentoGrid(BuildContext context, dynamic user) {
+  Widget _buildDetails(BuildContext context, dynamic user) {
     final role = user.role.toString();
-    final experience = (user.experienceLevel ?? 'Not set').toString();
     final academyProvider = context.watch<AcademyProvider>();
     final academy = academyProvider.academy;
-    final assignedTeams = _assignedTeamsDisplay(user, academyProvider);
-    final achievements = user.achievements is List ? (user.achievements as List).length.toString() : '0';
-    final additional = (user.additionalInfo ?? 'N/A').toString();
-    final position = (user.position ?? 'N/A').toString();
-
-    if (role == 'admin') {
-      return Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: _bentoCard(
-                  'OWNER NAME',
-                  user.username,
-                  Icons.person_outline,
-                  onTap: () => _showEditProfileDialog(context, user),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _bentoCard(
-                  'EMAIL ADDRESS',
-                  user.email,
-                  Icons.alternate_email,
-                  onTap: () => _showEditProfileDialog(context, user),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _bentoCard(
-                  'ACADEMY NAME',
-                  academy.name,
-                  Icons.shield_outlined,
-                  onTap: () => _showEditAcademyDialog(context, academyProvider),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _bentoCard(
-                  'EXPERIENCE LEVEL',
-                  experience,
-                  Icons.timeline,
-                  onTap: () => _showEditProfileDialog(context, user),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(child: _bentoCard('TOTAL TEAMS', academy.teams.length.toString(), Icons.groups_2_outlined)),
-              const SizedBox(width: 16),
-              Expanded(child: _bentoCard('TOTAL STAFF', academy.staff.length.toString(), Icons.badge_outlined)),
-            ],
-          ),
-        ],
-      );
+    String orNotSet(dynamic v) {
+      final t = (v ?? '').toString().trim();
+      return t.isEmpty ? 'Not set' : t;
     }
 
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: _bentoCard(
-                'EMAIL ADDRESS',
-                user.email,
-                Icons.alternate_email,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: _bentoCard(
-                'EXPERIENCE LEVEL',
-                role.contains('coach') ? experience : position,
-                Icons.timeline,
-                onTap: role.contains('coach') ? () => _showEditCoachDialog(context, user) : null,
-              ),
-            ),
-          ],
+    if (role == 'admin') {
+      void edit() => _showEditProfileDialog(context, user);
+      return SettingsGroup(children: [
+        SettingsRow(icon: Icons.person_outline_rounded, title: 'Owner', value: orNotSet(user.username), onTap: edit),
+        SettingsRow(icon: Icons.mail_outline_rounded, title: 'Email', value: orNotSet(user.email), onTap: edit),
+        SettingsRow(
+          icon: Icons.shield_outlined,
+          title: 'Academy',
+          value: orNotSet(academy.name),
+          onTap: () => _showEditAcademyDialog(context, academyProvider),
         ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: _bentoCard(
-                'ASSIGNED TEAMS',
-                role.contains('coach') ? assignedTeams : (user.ageRange ?? 'N/A').toString(),
-                Icons.badge,
-                onTap: role.contains('coach') ? () => _showEditCoachDialog(context, user) : null,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: _bentoCard(
-                role.contains('coach') ? 'ACHIEVEMENTS' : 'GOALS',
-                role.contains('coach') ? achievements : ((user.goals as List?)?.length.toString() ?? '0'),
-                Icons.psychology,
-                onTap: role.contains('coach') ? () => _showEditCoachDialog(context, user) : null,
-              ),
-            ),
-          ],
-        ),
-        if (role.contains('coach')) ...[
-          const SizedBox(height: 16),
-          _bentoCard(
-            'ADDITIONAL INFO',
-            additional,
-            Icons.sticky_note_2_outlined,
-            onTap: () => _showEditCoachDialog(context, user),
-          ),
-        ],
-      ],
-    );
+        SettingsRow(icon: Icons.timeline_rounded, title: 'Experience', value: orNotSet(user.experienceLevel), onTap: edit),
+        SettingsRow(icon: Icons.groups_outlined, title: 'Teams', value: '${academy.teams.length}'),
+        SettingsRow(icon: Icons.badge_outlined, title: 'Staff', value: '${academy.staff.length}'),
+      ]);
+    }
+
+    if (role.contains('coach')) {
+      void edit() => _showEditCoachDialog(context, user);
+      final achievements = user.achievements is List ? (user.achievements as List).length : 0;
+      return SettingsGroup(children: [
+        SettingsRow(icon: Icons.mail_outline_rounded, title: 'Email', value: orNotSet(user.email)),
+        SettingsRow(icon: Icons.timeline_rounded, title: 'Experience', value: orNotSet(user.experienceLevel), onTap: edit),
+        SettingsRow(icon: Icons.groups_outlined, title: 'Teams', value: _assignedTeamsDisplay(user, academyProvider), onTap: edit),
+        SettingsRow(icon: Icons.emoji_events_outlined, title: 'Achievements', value: '$achievements', onTap: edit),
+        SettingsRow(icon: Icons.notes_rounded, title: 'Notes', value: orNotSet(user.additionalInfo), onTap: edit),
+      ]);
+    }
+
+    return SettingsGroup(children: [
+      SettingsRow(icon: Icons.mail_outline_rounded, title: 'Email', value: orNotSet(user.email)),
+      SettingsRow(icon: Icons.sports_basketball_outlined, title: 'Position', value: orNotSet(user.position)),
+      SettingsRow(icon: Icons.cake_outlined, title: 'Age group', value: orNotSet(user.ageRange)),
+    ]);
   }
 
   String _assignedTeamsDisplay(dynamic user, AcademyProvider academyProvider) {
@@ -646,7 +513,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           backgroundColor: surfaceHigh,
-          title: const Text('Edit Coach Details', style: TextStyle(color: Colors.white)),
+          title: Text('Edit Coach Details', style: TextStyle(color: AppColors.textPrimary)),
           content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -659,10 +526,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 12),
                 _buildEditField(infoController, 'Additional information'),
                 const SizedBox(height: 16),
-                const Text('ASSIGNED TEAMS', style: TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                Text('Assigned teams', style: TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
                 const SizedBox(height: 8),
                 if (academyTeams.isEmpty)
-                  const Text('No academy teams available yet.', style: TextStyle(color: outlineColor, fontSize: 12))
+                  Text('No academy teams available yet.', style: TextStyle(color: outlineColor, fontSize: 12))
                 else
                   Wrap(
                     spacing: 8,
@@ -690,7 +557,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel', style: TextStyle(color: outlineColor))),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel', style: TextStyle(color: outlineColor))),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: primaryColor),
               onPressed: () async {
@@ -715,7 +582,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   }
                 }
               },
-              child: const Text('Save', style: TextStyle(color: Colors.black)),
+              child: Text('Save', style: TextStyle(color: AppColors.onPrimary)),
             ),
           ],
         ),
@@ -726,45 +593,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildEditField(TextEditingController controller, String label) {
     return TextField(
       controller: controller,
-      style: const TextStyle(color: Colors.white),
+      style: TextStyle(color: AppColors.textPrimary),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: outlineColor),
+        labelStyle: TextStyle(color: outlineColor),
         filled: true,
         fillColor: bgColor,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       ),
-    );
-  }
-
-  Widget _bentoCard(String title, String value, IconData icon, {VoidCallback? onTap}) {
-    final content = Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: surfaceHigh, borderRadius: BorderRadius.circular(24)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: outlineColor, size: 18),
-              const Spacer(),
-              if (onTap != null) const Icon(Icons.edit_outlined, color: primaryColor, size: 16),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(value, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 4),
-          const Divider(color: Colors.white10),
-          const SizedBox(height: 4),
-          Text(title, style: const TextStyle(color: outlineColor, fontSize: 8, fontWeight: FontWeight.bold, letterSpacing: 1)),
-        ],
-      ),
-    );
-    if (onTap == null) return content;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
-      child: content,
     );
   }
 
@@ -789,13 +625,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library_outlined, color: primaryColor),
-              title: const Text('Change profile photo', style: TextStyle(color: Colors.white)),
+              leading: Icon(Icons.photo_library_outlined, color: primaryColor),
+              title: Text('Change profile photo', style: TextStyle(color: AppColors.textPrimary)),
               onTap: () => Navigator.pop(ctx, 'photo'),
             ),
             ListTile(
-              leading: const Icon(Icons.edit_outlined, color: primaryColor),
-              title: const Text('Edit name, email & details', style: TextStyle(color: Colors.white)),
+              leading: Icon(Icons.edit_outlined, color: primaryColor),
+              title: Text('Edit name, email & details', style: TextStyle(color: AppColors.textPrimary)),
               onTap: () => Navigator.pop(ctx, 'edit'),
             ),
             const SizedBox(height: 8),
@@ -910,7 +746,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           backgroundColor: surfaceHigh,
-          title: const Text('Edit Profile', style: TextStyle(color: Colors.white)),
+          title: Text('Edit Profile', style: TextStyle(color: AppColors.textPrimary)),
           content: SingleChildScrollView(
             child: Column(
               children: [
@@ -926,15 +762,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: () => pickAndUploadImage(setDialogState),
-                    icon: const Icon(Icons.upload_file, color: primaryColor),
-                    label: const Text('Upload New Picture', style: TextStyle(color: primaryColor)),
+                    icon: Icon(Icons.upload_file, color: primaryColor),
+                    label: Text('Upload New Picture', style: TextStyle(color: primaryColor)),
                   ),
                 ),
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel', style: TextStyle(color: outlineColor))),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel', style: TextStyle(color: outlineColor))),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: primaryColor),
               onPressed: () async {
@@ -1023,57 +859,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   }
                 }
               },
-              child: const Text('Save', style: TextStyle(color: Colors.black)),
+              child: Text('Save', style: TextStyle(color: AppColors.onPrimary)),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildOpenPlayerDetailButton(BuildContext context, dynamic user) {
-    return GestureDetector(
-      onTap: () {
-        final academyProvider = context.read<AcademyProvider>();
-        Player? existingPlayer;
-        try {
-          existingPlayer = academyProvider.academy.teams
-              .expand((t) => t.players)
-              .firstWhere((p) => p.email == user.email);
-        } catch (_) {
-          existingPlayer = null;
-        }
-
-        final player = existingPlayer ??
-            Player(
-              id: user.id,
-              name: user.username,
-              email: user.email,
-              position: (user.position ?? 'Player').toString(),
-              age: int.tryParse((user.ageRange ?? '18').toString().replaceAll(RegExp(r'[^0-9]'), '')) ?? 18,
-            );
-
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => PlayerDetailScreen(player: player, canEdit: true, showHeader: false)),
-        );
-      },
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: surfaceHigh,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: primaryColor.withOpacity(0.3)),
-        ),
-        child: const Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'OPEN DETAILED PLAYER PROFILE',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, letterSpacing: 0.6),
-            ),
-            Icon(Icons.arrow_forward_rounded, color: primaryColor),
           ],
         ),
       ),
@@ -1083,81 +870,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildSystemActions(BuildContext context) {
     return Column(
       children: [
-        _systemRow('NOTIFICATIONS ACTIVE', Icons.notifications_active, _notificationsEnabled, (value) {
-          setState(() {
-            _notificationsEnabled = value;
-          });
-          // TODO: Implement notification settings logic
-        }),
+        SettingsGroup(children: [
+          SettingsRow(
+            icon: Icons.lock_outline_rounded,
+            title: 'Change password',
+            onTap: () => _showChangePasswordDialog(context),
+          ),
+          SettingsRow(
+            icon: Icons.logout_rounded,
+            title: 'Log out',
+            onTap: () => Provider.of<AuthViewmodel>(context, listen: false).logout(context),
+          ),
+        ]),
+        const SizedBox(height: 12),
+        SettingsGroup(children: [
+          SettingsRow(
+            icon: Icons.delete_outline_rounded,
+            title: 'Delete account',
+            destructive: true,
+            onTap: () => showDeleteAccountDialog(context),
+          ),
+        ]),
         const SizedBox(height: 16),
-        GestureDetector(
-          onTap: () => _showChangePasswordDialog(context),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: surfaceHigh.withOpacity(0.5),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: primaryColor.withOpacity(0.2)),
-            ),
-            child: const Row(
-              children: [
-                Icon(Icons.lock_outline_rounded, color: primaryColor, size: 18),
-                SizedBox(width: 16),
-                Expanded(
-                  child: Text(
-                    'CHANGE PASSWORD',
-                    style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1),
-                  ),
-                ),
-                Icon(Icons.chevron_right, color: outlineColor, size: 18),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 24),
-        GestureDetector(
-          onTap: () => Provider.of<AuthViewmodel>(context, listen: false).logout(context),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(color: Colors.redAccent.withOpacity(0.05), border: Border.all(color: Colors.redAccent.withOpacity(0.2)), borderRadius: BorderRadius.circular(24)),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.power_settings_new, color: Colors.redAccent, size: 20),
-                const SizedBox(width: 12),
-                const Text('LOGOUT', style: TextStyle(color: Colors.redAccent, fontSize: 11, fontWeight: FontWeight.w900, fontFamily: 'Space Grotesk', letterSpacing: 1.5)),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 20),
         Center(child: AppLegalUrls.inlineTextButtons(context)),
-        const SizedBox(height: 16),
-        GestureDetector(
-          onTap: () => showDeleteAccountDialog(context),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.03),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white24),
-            ),
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.delete_forever_outlined, color: Colors.white54, size: 20),
-                SizedBox(width: 10),
-                Text(
-                  'DELETE ACCOUNT',
-                  style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2),
-                ),
-              ],
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -1223,12 +958,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(color: outlineColor, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                Text(label, style: TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
                 const SizedBox(height: 8),
                 TextField(
                   controller: controller,
                   obscureText: obscure,
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: AppColors.textPrimary),
                   decoration: InputDecoration(
                     filled: true,
                     fillColor: bgColor,
@@ -1245,27 +980,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
           return AlertDialog(
             backgroundColor: surfaceHigh,
-            title: const Text('Change Password', style: TextStyle(color: Colors.white)),
+            title: Text('Change Password', style: TextStyle(color: AppColors.textPrimary)),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   field(
-                    label: 'CURRENT PASSWORD',
+                    label: 'Current password',
                     controller: oldCtrl,
                     obscure: obscureOld,
                     onToggle: () => setDialogState(() => obscureOld = !obscureOld),
                   ),
                   const SizedBox(height: 16),
                   field(
-                    label: 'NEW PASSWORD',
+                    label: 'New password',
                     controller: newCtrl,
                     obscure: obscureNew,
                     onToggle: () => setDialogState(() => obscureNew = !obscureNew),
                   ),
                   const SizedBox(height: 16),
                   field(
-                    label: 'CONFIRM NEW PASSWORD',
+                    label: 'Confirm new password',
                     controller: confirmCtrl,
                     obscure: obscureConfirm,
                     onToggle: () => setDialogState(() => obscureConfirm = !obscureConfirm),
@@ -1276,14 +1011,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             actions: [
               TextButton(
                 onPressed: saving ? null : () => Navigator.pop(ctx),
-                child: const Text('Cancel', style: TextStyle(color: outlineColor)),
+                child: Text('Cancel', style: TextStyle(color: outlineColor)),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: primaryColor),
                 onPressed: saving ? null : submit,
                 child: saving
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
-                    : const Text('Update', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                    ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary))
+                    : Text('Update', style: TextStyle(color: AppColors.onPrimary, fontWeight: FontWeight.w600)),
               ),
             ],
           );
@@ -1296,29 +1031,4 @@ class _ProfileScreenState extends State<ProfileScreen> {
     confirmCtrl.dispose();
   }
 
-  Widget _systemRow(String label, IconData icon, bool val, Function(bool) onChanged) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: surfaceHigh.withOpacity(0.5), borderRadius: BorderRadius.circular(20)),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: outlineColor, size: 18),
-              const SizedBox(width: 16),
-              Text(label.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1)),
-            ],
-          ),
-          Switch(
-            value: val, 
-            onChanged: onChanged, 
-            activeColor: primaryColor, 
-            activeTrackColor: primaryColor.withOpacity(0.2), 
-            inactiveTrackColor: Colors.white10
-          ),
-        ],
-      ),
-    );
-  }
 }

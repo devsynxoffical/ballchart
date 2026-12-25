@@ -10,7 +10,38 @@ class StrategyViewmodel extends ChangeNotifier {
   final StrategyRepository _repository = StrategyRepository();
 
   List<StrategyModel> _strategies = [];
-  List<StrategyModel> get strategies => _strategies;
+
+  /// Strategies after the current category, tag, search and sort. The API
+  /// returns the whole academy feed, so narrowing happens here.
+  List<StrategyModel> get strategies {
+    final query = _searchQuery.trim().toLowerCase();
+    final list = _strategies.where((s) {
+      if (_selectedCategory.isNotEmpty &&
+          BasketballStrategy.categoryLabel(s.category) !=
+              BasketballStrategy.categoryLabel(_selectedCategory)) {
+        return false;
+      }
+      if (_selectedTag.isNotEmpty && !s.tags.contains(_selectedTag)) return false;
+      if (query.isEmpty) return true;
+      return s.title.toLowerCase().contains(query) ||
+          s.sourceText.toLowerCase().contains(query) ||
+          s.createdByName.toLowerCase().contains(query) ||
+          s.tags.any((t) => t.toLowerCase().contains(query));
+    }).toList();
+    list.sort((a, b) {
+      final byMetric = switch (_sortBy) {
+        'views' => b.viewCount.compareTo(a.viewCount),
+        'likes' || 'likeCount' => b.likeCount.compareTo(a.likeCount),
+        'popular' => (b.likeCount * 3 + b.viewCount).compareTo(a.likeCount * 3 + a.viewCount),
+        _ => 0,
+      };
+      return byMetric != 0 ? byMetric : b.createdAt.compareTo(a.createdAt);
+    });
+    return list;
+  }
+
+  /// Every loaded strategy, ignoring filters.
+  List<StrategyModel> get allStrategies => _strategies;
 
   List<String> _categories = [];
   List<String> get categories => _categories;
@@ -18,14 +49,15 @@ class StrategyViewmodel extends ChangeNotifier {
   List<String> _tags = [];
   List<String> get tags => _tags;
 
-  List<StrategyModel> _myStrategies = [];
-  List<StrategyModel> get myStrategies => _myStrategies;
+  List<StrategyModel> strategiesBy(String userId) =>
+      _strategies.where((s) => userId.isNotEmpty && s.createdById == userId).toList();
 
-  List<StrategyModel> _popularStrategies = [];
-  List<StrategyModel> get popularStrategies => _popularStrategies;
+  /// Strategies at least one person has liked.
+  List<StrategyModel> get popularStrategies =>
+      _strategies.where((s) => s.likeCount > 0).toList();
 
-  List<StrategyModel> _recentStrategies = [];
-  List<StrategyModel> get recentStrategies => _recentStrategies;
+  List<StrategyModel> get recentStrategies =>
+      [..._strategies]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -51,23 +83,12 @@ class StrategyViewmodel extends ChangeNotifier {
   Timer? _liveTimer;
 
   // Load strategies with optional filters
-  Future<void> loadStrategies({
-    bool silent = false,
-    String? category,
-    String? tag,
-    String? search,
-    String? sortBy,
-  }) async {
+  Future<void> loadStrategies({bool silent = false}) async {
     if (!silent) {
       _setLoading(true);
     }
     try {
-      _strategies = await _repository.getStrategies(
-        category: category ?? _selectedCategory,
-        tag: tag ?? _selectedTag,
-        search: search ?? _searchQuery,
-        sortBy: sortBy ?? _sortBy,
-      );
+      _strategies = await _repository.getStrategies();
       _errorMessage = null;
       if (!silent) {
         _setLoading(false);
@@ -93,39 +114,6 @@ class StrategyViewmodel extends ChangeNotifier {
       ]);
       _categories = {...BasketballStrategy.categories, ...futures[0]}.toList();
       _tags = {...BasketballStrategy.suggestedTags, ...futures[1]}.toList();
-      notifyListeners();
-    } catch (e) {
-      _errorMessage = e.toString().replaceAll('Exception: ', '');
-      notifyListeners();
-    }
-  }
-
-  // Load user's strategies
-  Future<void> loadMyStrategies() async {
-    try {
-      _myStrategies = await _repository.getMyStrategies();
-      notifyListeners();
-    } catch (e) {
-      _errorMessage = e.toString().replaceAll('Exception: ', '');
-      notifyListeners();
-    }
-  }
-
-  // Load popular strategies
-  Future<void> loadPopularStrategies() async {
-    try {
-      _popularStrategies = await _repository.getPopularStrategies();
-      notifyListeners();
-    } catch (e) {
-      _errorMessage = e.toString().replaceAll('Exception: ', '');
-      notifyListeners();
-    }
-  }
-
-  // Load recent strategies
-  Future<void> loadRecentStrategies() async {
-    try {
-      _recentStrategies = await _repository.getRecentStrategies();
       notifyListeners();
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');
@@ -232,6 +220,7 @@ class StrategyViewmodel extends ChangeNotifier {
 
   // Like strategy
   Future<void> likeStrategy(String id) async {
+    _errorMessage = null;
     try {
       final updated = await _repository.likeStrategy(id);
       final index = _strategies.indexWhere((s) => s.id == id);
@@ -247,6 +236,7 @@ class StrategyViewmodel extends ChangeNotifier {
 
   // Unlike strategy
   Future<void> unlikeStrategy(String id) async {
+    _errorMessage = null;
     try {
       final updated = await _repository.unlikeStrategy(id);
       final index = _strategies.indexWhere((s) => s.id == id);
@@ -299,25 +289,25 @@ class StrategyViewmodel extends ChangeNotifier {
   // Set search query
   void setSearchQuery(String query) {
     _searchQuery = query;
-    loadStrategies(silent: true);
+    notifyListeners();
   }
 
   // Set category filter
   void setCategory(String category) {
     _selectedCategory = category;
-    loadStrategies();
+    notifyListeners();
   }
 
   // Set tag filter
   void setTag(String tag) {
     _selectedTag = tag;
-    loadStrategies();
+    notifyListeners();
   }
 
   // Set sort order
   void setSortOrder(String sortBy) {
     _sortBy = sortBy;
-    loadStrategies();
+    notifyListeners();
   }
 
   // Clear all filters

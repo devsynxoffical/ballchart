@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:ballchart/core/constants/colors.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -61,12 +62,12 @@ class _TrainingCompletionReportScreenState extends State<TrainingCompletionRepor
       appBar: AppBar(
         backgroundColor: PlayerDevelopmentTheme.bgColor,
         elevation: 0,
-        title: const Text(
-          'COMPLETION REPORT',
+        title: Text(
+          'Completion report',
           style: TextStyle(
             color: PlayerDevelopmentTheme.primaryColor,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 2,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0,
             fontSize: 14,
           ),
         ),
@@ -88,10 +89,10 @@ class _TrainingCompletionReportScreenState extends State<TrainingCompletionRepor
                 children: [
                   Text(
                     '${a.focusArea} · ${a.drillName}',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
                       fontSize: 17,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -107,7 +108,7 @@ class _TrainingCompletionReportScreenState extends State<TrainingCompletionRepor
                       padding: const EdgeInsets.only(top: 6),
                       child: Text(
                         'Completed ${a.completedAt!.toLocal().toString().split('.').first}',
-                        style: const TextStyle(color: Colors.white54, fontSize: 12),
+                        style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                       ),
                     ),
                 ],
@@ -119,14 +120,14 @@ class _TrainingCompletionReportScreenState extends State<TrainingCompletionRepor
                 ? Center(
                     child: Padding(
                       padding: const EdgeInsets.all(24),
-                      child: Text(_loadError!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
+                      child: Text(_loadError!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                     ),
                   )
                 : FutureBuilder<Uint8List>(
                     future: _pdfFuture,
                     builder: (context, snapshot) {
                       if (snapshot.connectionState != ConnectionState.done) {
-                        return const Center(
+                        return Center(
                           child: CircularProgressIndicator(color: PlayerDevelopmentTheme.primaryColor),
                         );
                       }
@@ -140,7 +141,7 @@ class _TrainingCompletionReportScreenState extends State<TrainingCompletionRepor
                                 Text(
                                   '${snapshot.error}',
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(color: Colors.white70),
+                                  style: TextStyle(color: AppColors.textSecondary),
                                 ),
                                 TextButton(
                                   onPressed: () {
@@ -157,7 +158,7 @@ class _TrainingCompletionReportScreenState extends State<TrainingCompletionRepor
                       }
                       final bytes = snapshot.data;
                       if (bytes == null || bytes.isEmpty) {
-                        return const Center(child: Text('Empty PDF', style: TextStyle(color: Colors.white54)));
+                        return Center(child: Text('Empty PDF', style: TextStyle(color: AppColors.textMuted)));
                       }
                       return PdfPreview(
                         maxPageWidth: 520,
@@ -182,7 +183,7 @@ class _TrainingCompletionReportScreenState extends State<TrainingCompletionRepor
                     key: _shareButtonKey,
                     style: FilledButton.styleFrom(
                       backgroundColor: PlayerDevelopmentTheme.primaryColor,
-                      foregroundColor: Colors.black,
+                      foregroundColor: AppColors.onPrimary,
                       minimumSize: const Size(double.infinity, 48),
                     ),
                     onPressed: ready ? () => _share(snap.data!) : null,

@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:ballchart/core/constants/colors.dart';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -20,8 +21,8 @@ class InAppPdfViewerScreen extends StatefulWidget {
 }
 
 class _InAppPdfViewerScreenState extends State<InAppPdfViewerScreen> {
-  static const Color _bg = Color(0xFF131313);
-  static const Color _primary = Color(0xFFFF6B00);
+  static Color get _bg => AppColors.bg;
+  static Color get _primary => AppColors.primary;
 
   late Future<Uint8List> _bytesFuture;
 
@@ -45,14 +46,14 @@ class _InAppPdfViewerScreenState extends State<InAppPdfViewerScreen> {
       backgroundColor: _bg,
       appBar: AppBar(
         backgroundColor: _bg,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.textPrimary,
         title: Text(widget.title, style: const TextStyle(fontSize: 16)),
       ),
       body: FutureBuilder<Uint8List>(
         future: _bytesFuture,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
-            return const Center(
+            return Center(
               child: CircularProgressIndicator(color: _primary),
             );
           }
@@ -67,12 +68,12 @@ class _InAppPdfViewerScreenState extends State<InAppPdfViewerScreen> {
                       snap.error?.toString().replaceFirst('Exception: ', '') ??
                           'Could not open PDF',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white70),
+                      style: TextStyle(color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 16),
                     TextButton(
                       onPressed: () => setState(() => _bytesFuture = _load()),
-                      child: const Text('Retry', style: TextStyle(color: _primary)),
+                      child: Text('Retry', style: TextStyle(color: _primary)),
                     ),
                   ],
                 ),

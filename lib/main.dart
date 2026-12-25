@@ -9,13 +9,18 @@ import 'features/auth/completeyourprofile/viewmodel/profile_setup_viewmodel.dart
 import 'features/management/viewmodel/academy_provider.dart';
 import 'features/strategy/viewmodel/strategy_viewmodel.dart';
 import 'app/app.dart';
+import 'app/theme_controller.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
+  final themeController = ThemeController();
+  await themeController.load();
+
   runApp(
     MultiProvider(
       providers: [
+        ChangeNotifierProvider.value(value: themeController),
         ChangeNotifierProvider(create: (_) => AuthViewmodel()),
         ChangeNotifierProvider(create: (_) => BattleViewmodel()),
         ChangeNotifierProvider(create: (_) => ProfileViewmodel()),

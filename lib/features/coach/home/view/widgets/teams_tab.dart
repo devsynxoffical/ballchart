@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:ballchart/core/widgets/user_avatar.dart';
+import 'package:ballchart/core/utils/text_format.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
 import 'package:ballchart/core/widgets/dialogues/CreateTeamDialog.dart';
 import 'package:ballchart/features/coach/team_details/view/team_detail_screen.dart';
@@ -18,12 +22,9 @@ class TeamsTab extends StatefulWidget {
 
 class _TeamsTabState extends State<TeamsTab> {
   // BallChart Redesign Tokens - Same as Admin Panel
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color bgColor = Color(0xFF131313);
-  static const Color surfaceContainer = Color(0xFF201F1F);
-  static const Color surfaceHigh = Color(0xFF2A2A2A);
-  static const Color surfaceHighest = Color(0xFF353534);
-  static const Color outlineColor = Color(0xFF9D8F79);
+  static Color get primaryColor => AppColors.primary;
+  static Color get surfaceHigh => AppColors.surfaceAlt;
+  static Color get outlineColor => AppColors.textMuted;
 
   @override
   void initState() {
@@ -63,11 +64,11 @@ class _TeamsTabState extends State<TeamsTab> {
             AppMessenger.showSnackBar(context, 
               SnackBar(
                 content: Text('Failed to load coach data: $errorMessage'),
-                backgroundColor: Colors.redAccent,
+                backgroundColor: AppColors.danger,
                 duration: const Duration(seconds: 5),
                 action: SnackBarAction(
                   label: 'Retry',
-                  textColor: Colors.white,
+                  textColor: AppColors.textPrimary,
                   onPressed: () => _loadDataWithRetry(),
                 ),
               ),
@@ -87,7 +88,7 @@ class _TeamsTabState extends State<TeamsTab> {
       builder: (context, provider, child) {
         // Show loading state
         if (provider.isCoachLoading) {
-          return const SizedBox(
+          return SizedBox(
             height: 400,
             child: Center(
               child: Column(
@@ -95,7 +96,7 @@ class _TeamsTabState extends State<TeamsTab> {
                 children: [
                   CircularProgressIndicator(color: primaryColor),
                   SizedBox(height: 16),
-                  Text('Loading Coach Dashboard...', style: TextStyle(color: Colors.white70)),
+                  Text('Loading Coach Dashboard...', style: TextStyle(color: AppColors.textSecondary)),
                 ],
               ),
             ),
@@ -116,7 +117,7 @@ class _TeamsTabState extends State<TeamsTab> {
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
                         color: surfaceHigh,
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: outlineColor.withOpacity(0.2)),
                       ),
                       child: Column(
@@ -124,25 +125,24 @@ class _TeamsTabState extends State<TeamsTab> {
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: Colors.redAccent.withOpacity(0.1),
+                              color: AppColors.danger.withOpacity(0.1),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.error_outline, color: Colors.redAccent, size: 48),
+                            child: Icon(Icons.error_outline, color: AppColors.danger, size: 48),
                           ),
                           const SizedBox(height: 20),
                           Text(
                             'Error Loading Data',
-                            style: const TextStyle(
-                              color: Colors.white, 
+                            style: TextStyle(
+                              color: AppColors.textPrimary, 
                               fontSize: 20, 
-                              fontWeight: FontWeight.w900,
-                              fontFamily: 'Space Grotesk',
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 12),
                           Text(
                             provider.error!,
-                            style: const TextStyle(color: outlineColor, fontSize: 14),
+                            style: TextStyle(color: outlineColor, fontSize: 14),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 24),
@@ -153,15 +153,15 @@ class _TeamsTabState extends State<TeamsTab> {
                               onPressed: () => _loadDataWithRetry(),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: primaryColor,
-                                foregroundColor: Colors.black,
+                                foregroundColor: AppColors.onPrimary,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                                 elevation: 0,
                               ),
                               child: const Text(
-                                'RETRY',
+                                'Retry',
                                 style: TextStyle(
-                                  fontWeight: FontWeight.w900, 
-                                  letterSpacing: 2,
+                                  fontWeight: FontWeight.w700, 
+                                  letterSpacing: 0,
                                   fontSize: 13,
                                 ),
                               ),
@@ -187,13 +187,13 @@ class _TeamsTabState extends State<TeamsTab> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       'No coach data available',
-                      style: TextStyle(color: Colors.white70, fontSize: 16),
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 12),
-                    const Text(
+                    Text(
                       'Pull to refresh or tap retry to load your teams.',
                       style: TextStyle(color: outlineColor, fontSize: 13),
                       textAlign: TextAlign.center,
@@ -206,12 +206,12 @@ class _TeamsTabState extends State<TeamsTab> {
                         onPressed: () => _loadDataWithRetry(),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: primaryColor,
-                          foregroundColor: Colors.black,
+                          foregroundColor: AppColors.onPrimary,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
                         child: const Text(
-                          'RETRY',
-                          style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2),
+                          'Retry',
+                          style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0),
                         ),
                       ),
                     ),
@@ -236,63 +236,40 @@ class _TeamsTabState extends State<TeamsTab> {
           onRefresh: () => _loadDataWithRetry(),
           child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          padding: const EdgeInsets.fromLTRB(kPagePadding, 12, kPagePadding, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Operations Hub Header
-              const Text(
-                'OPERATIONS HUB // 04.24',
-                style: TextStyle(color: outlineColor, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2),
+              PageTitle(
+                'My teams',
+                subtitle: teams.isEmpty
+                    ? 'No teams assigned yet'
+                    : '${teams.length} ${teams.length == 1 ? 'team' : 'teams'}, '
+                        '${_totalPlayersAcross(teams)} ${_totalPlayersAcross(teams) == 1 ? 'player' : 'players'}',
               ),
-              const SizedBox(height: 4),
-              Text(
-                teams.isEmpty ? 'NO TEAMS ASSIGNED' : 'MY TEAMS (${teams.length})',
-                style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900, fontFamily: 'Space Grotesk'),
-              ),
-              if (teams.isEmpty) ...[
-                const SizedBox(height: 16),
-                Text(
-                  'You haven\'t been assigned to any team yet. Contact your academy admin to get team assignments.',
-                  style: const TextStyle(color: outlineColor, fontSize: 14),
-                ),
-              ],
-              const SizedBox(height: 24),
-
-              _buildAssignTrainingEntry(),
-              const SizedBox(height: 32),
-
-              // Active Squads Section
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'ACTIVE SQUADS',
-                    style: TextStyle(color: primaryColor, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1),
-                  ),
-                  Text(
-                    'TAP A TEAM FOR DETAILS',
-                    style: TextStyle(color: outlineColor.withOpacity(0.5), fontSize: 9, fontWeight: FontWeight.bold),
-                  ),
+              const SizedBox(height: 18),
+              if (teams.isEmpty)
+                const EmptyCard(
+                  icon: Icons.groups_rounded,
+                  title: 'No teams assigned',
+                  message: 'Ask your academy admin to add you to a team. It will show up here.',
+                )
+              else
+                for (final team in teams) ...[
+                  _buildSquadCard(team, provider),
+                  const SizedBox(height: 12),
                 ],
-              ),
-              const SizedBox(height: 16),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                child: Row(
-                  children: teams.map((team) => _buildSquadCard(team, dashboard, provider)).toList(),
-                ),
-              ),
-              const SizedBox(height: 32),
-
-              // Bento Grid - Strategic Intelligence
+              const SizedBox(height: 12),
+              _buildAssignTrainingEntry(),
+              const SizedBox(height: 20),
+              const SectionHeader('Next game'),
+              const SizedBox(height: 4),
               _buildNextBattleCard(dashboard),
-              const SizedBox(height: 16),
-              _buildPerformanceRow(teams),
-              const SizedBox(height: 16),
-              _buildIntelligenceFeed(dashboard, teams),
-              const SizedBox(height: 40),
+              const SizedBox(height: 20),
+              const SectionHeader('Top scorer'),
+              const SizedBox(height: 4),
+              _buildTopScorer(teams),
+              const SizedBox(height: 24),
             ],
           ),
         ),
@@ -302,70 +279,34 @@ class _TeamsTabState extends State<TeamsTab> {
   }
 
   Widget _buildAssignTrainingEntry() {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (context) => const CoachTrainingAssignmentScreen(),
-            ),
-          );
-        },
-        borderRadius: BorderRadius.circular(20),
-        child: Ink(
-          decoration: BoxDecoration(
-            color: surfaceHigh,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: primaryColor.withOpacity(0.35)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.2),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-            child: Row(
+    return AppCard(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (context) => const CoachTrainingAssignmentScreen(),
+        ),
+      ),
+      child: Row(
+        children: [
+          const IconTile(Icons.fitness_center_rounded),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: primaryColor.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Icon(Icons.fitness_center_rounded, color: primaryColor, size: 26),
+                Text(
+                  'Assign training',
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'ASSIGN TRAINING',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                          fontFamily: 'Space Grotesk',
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Pick player, focus & drill — players earn points when they complete sessions.',
-                        style: TextStyle(color: outlineColor.withOpacity(0.95), fontSize: 12, height: 1.35),
-                      ),
-                    ],
-                  ),
+                const SizedBox(height: 2),
+                Text(
+                  'Set a drill for a player. They earn points when it is done.',
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.35),
                 ),
-                const Icon(Icons.chevron_right_rounded, color: primaryColor, size: 28),
               ],
             ),
           ),
-        ),
+          Icon(Icons.chevron_right_rounded, color: AppColors.textHint),
+        ],
       ),
     );
   }
@@ -397,16 +338,6 @@ class _TeamsTabState extends State<TeamsTab> {
     return '${((w / m) * 100).round()}%';
   }
 
-  String _profileRankLabel(Map<String, dynamic> dashboard, AcademyProvider provider) {
-    final profile = dashboard['profile'];
-    if (profile is Map && profile['rank'] != null) {
-      return '#${profile['rank']}';
-    }
-    final r = provider.currentUser?.rank;
-    if (r != null && r > 0) return '#$r';
-    return '—';
-  }
-
   int _totalPlayersAcross(List<Map<String, dynamic>> teams) {
     var n = 0;
     for (final t in teams) {
@@ -434,502 +365,198 @@ class _TeamsTabState extends State<TeamsTab> {
     return best;
   }
 
-  String _formatBattleTime(dynamic raw) {
-    final d = DateTime.tryParse(raw?.toString() ?? '');
-    if (d == null) return '';
-    final local = d.toLocal();
-    return '${local.month}/${local.day} ${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
-  }
-
-  Widget _buildSquadCard(Map<String, dynamic> team, Map<String, dynamic> dashboard, AcademyProvider provider) {
+  Widget _buildSquadCard(Map<String, dynamic> team, AcademyProvider provider) {
     final cv = team['colorValue'];
-    final color = Color(cv is int ? cv : 0xFFFF6B00);
-    final currentUser = provider.currentUser;
+    final color = cv is int ? Color(cv) : AppColors.primary;
+    final userId = provider.currentUser?.id;
     final coachId = _staffRefId(team['coachStaffId']);
-    final asstId = _staffRefId(team['assistantCoachStaffId']);
-    final isHeadCoach = coachId != null && coachId == currentUser?.id;
-    final isAsstCoach = asstId != null && asstId == currentUser?.id;
-    final role = isHeadCoach ? 'HEAD COACH' : (isAsstCoach ? 'ASSISTANT COACH' : 'STAFF COHORT');
-    final teamId = team['_id']?.toString();
+    final assistantId = _staffRefId(team['assistantCoachStaffId']);
+    final role = userId != null && coachId == userId
+        ? 'Head coach'
+        : userId != null && assistantId == userId
+            ? 'Assistant coach'
+            : 'Staff';
+    final name = (team['name']?.toString() ?? '').trim();
+    final displayName = name.isEmpty ? 'Unnamed team' : name;
+    final age = (team['ageGroup']?.toString() ?? '').trim();
+    final division = age.isEmpty || age.toLowerCase() == 'open' ? 'Open division' : '${age.toUpperCase()} division';
+    final players = (team['players'] as List?)?.length ?? 0;
 
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => TeamDetailScreen(
-              teamId: teamId,
-              teamName: team['name']?.toString() ?? '',
-            ),
+    return AppCard(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => TeamDetailScreen(
+            teamId: team['_id']?.toString(),
+            teamName: name,
           ),
-        );
-      },
-      child: Container(
-        width: 280,
-        margin: const EdgeInsets.only(right: 16),
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: surfaceHigh,
-          borderRadius: BorderRadius.circular(24),
-          border: Border(left: BorderSide(color: color, width: 4)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.3), 
-              blurRadius: 20, 
-              offset: const Offset(0, 10)
-            ),
-          ],
         ),
-        child: Stack(
-          children: [
-            Positioned(
-              right: -20,
-              top: -20,
-              child: Icon(Icons.sports_basketball, size: 100, color: Colors.white.withOpacity(0.03)),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(13)),
+                child: Text(
+                  displayName[0].toUpperCase(),
+                  style: TextStyle(
+                    color: color.computeLuminance() > 0.55 ? Colors.black : Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        team['name']?.toString().toUpperCase() ?? 'SQUAD',
-                        style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900, fontFamily: 'Space Grotesk'),
+                    Text(
+                      displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: primaryColor.withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: primaryColor.withOpacity(0.4)),
-                      ),
-                      child: Text(
-                        role,
-                        style: TextStyle(
-                          color: primaryColor,
-                          fontSize: 8,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ),
+                    const SizedBox(height: 1),
+                    Text(division, style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
                   ],
                 ),
-                Text(
-                  team['ageGroup']?.toString().trim().isNotEmpty == true
-                      ? '${team['ageGroup'].toString().trim().toUpperCase()} DIVISION'
-                      : 'OPEN DIVISION',
-                  style: const TextStyle(color: outlineColor, fontSize: 8, fontWeight: FontWeight.bold, letterSpacing: 1),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _miniMetric('${(team['players'] as List?)?.length ?? 0}', 'PLAYERS', primaryColor),
-                    _miniMetric(_teamWinRateLabel(team), 'WIN RATE', Colors.white),
-                    _miniMetric(_profileRankLabel(dashboard, provider), 'RANK', const Color(0xFF28D8FF)),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
+              ),
+              const SizedBox(width: 8),
+              StatusPill(role),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Divider(height: 1, color: AppColors.border),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _metric('$players', players == 1 ? 'player' : 'players'),
+              const SizedBox(width: 24),
+              _metric(_teamWinRateLabel(team), 'win rate'),
+              const Spacer(),
+              Icon(Icons.chevron_right_rounded, color: AppColors.textHint),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _miniMetric(String value, String label, Color color) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(value, style: TextStyle(color: color, fontSize: 18, fontWeight: FontWeight.w900, fontFamily: 'Space Grotesk')),
-        Text(label, style: const TextStyle(color: outlineColor, fontSize: 8, fontWeight: FontWeight.bold)),
-      ],
-    );
-  }
-
-  Widget _buildAddSquadCard() {
-    return GestureDetector(
-      onTap: () => _showCreateTeamDialog(),
-      child: Container(
-        width: 180,
-        height: 160,
-        decoration: BoxDecoration(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: outlineColor.withOpacity(0.2), style: BorderStyle.solid),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: outlineColor.withOpacity(0.3))),
-              child: const Icon(Icons.add, color: outlineColor),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'REGISTER\nNEW SQUAD',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: outlineColor, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1),
-            ),
-          ],
-        ),
+  Widget _metric(String value, String label) {
+    return Text.rich(
+      TextSpan(
+        text: value,
+        style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700),
+        children: [
+          TextSpan(
+            text: ' $label',
+            style: TextStyle(color: AppColors.textMuted, fontSize: 13, fontWeight: FontWeight.w400),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildNextBattleCard(Map<String, dynamic> dashboard) {
-    final raw = dashboard['upcomingBattles'] as List<dynamic>? ?? [];
-    final battles = raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-    final next = battles.isNotEmpty ? battles.first : null;
-    final subtitle = next == null
-        ? 'NO MATCHES ON THE CALENDAR'
-        : '${(next['status'] ?? 'pending').toString().toUpperCase()} · ${_formatBattleTime(next['dateTime'])}';
-
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: surfaceHigh,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: outlineColor.withOpacity(0.1)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'NEXT GAME',
-                    style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk'),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          color: next != null ? primaryColor : outlineColor,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        subtitle,
-                        style: const TextStyle(color: outlineColor, fontSize: 8, fontWeight: FontWeight.bold, letterSpacing: 1),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      next != null ? 'GAME' : '',
-                      style: const TextStyle(color: outlineColor, fontSize: 8, fontWeight: FontWeight.bold),
-                    ),
-                    Text(
-                      next != null ? BattleModel.titleFromMap(next) : '—',
-                      textAlign: TextAlign.end,
-                      style: const TextStyle(color: primaryColor, fontSize: 14, fontWeight: FontWeight.w900, fontFamily: 'Space Grotesk'),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Container(
-            height: 120,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: surfaceContainer,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: outlineColor.withOpacity(0.12)),
-            ),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
-                  next != null
-                      ? 'Scheduled ${_formatBattleTime(next['dateTime'])}'
-                      : 'When your academy schedules a game, it will appear here.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: outlineColor.withOpacity(0.9), fontSize: 12, fontWeight: FontWeight.w600),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _topPerformerLeadAvatar(Map<String, dynamic> top) {
-    final resolved = ApiService.resolveMediaUrl(top['profileImageUrl']?.toString() ?? top['profilePic']?.toString());
-    if (resolved.isNotEmpty && resolved.startsWith('http')) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Image.network(
-          resolved,
-          width: 48,
-          height: 48,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(color: surfaceHighest, borderRadius: BorderRadius.circular(12)),
-            child: const Icon(Icons.person, color: Colors.white24, size: 28),
-          ),
-        ),
+    final battles = (dashboard['upcomingBattles'] as List? ?? []).whereType<Map>();
+    if (battles.isEmpty) {
+      return const EmptyCard(
+        icon: Icons.event_rounded,
+        title: 'No games scheduled',
+        message: 'Upcoming games from your academy appear here.',
       );
     }
-    return Container(
-      width: 48,
-      height: 48,
-      decoration: BoxDecoration(color: surfaceHighest, borderRadius: BorderRadius.circular(12)),
-      child: const Icon(Icons.person, color: Colors.white24, size: 28),
-    );
-  }
-
-  Widget _buildPerformanceRow(List<Map<String, dynamic>> teams) {
-    final top = _topPerformerFromTeams(teams);
-    final stats = top != null && top['stats'] is Map ? Map<String, dynamic>.from(top['stats'] as Map) : <String, dynamic>{};
-    final pts = (stats['points'] as num?)?.toInt() ?? 0;
-    final mp = (stats['matchesPlayed'] as num?)?.toInt() ?? 0;
-    final wins = (stats['wins'] as num?)?.toInt() ?? 0;
-    final winRate = mp > 0 ? (wins / mp).clamp(0.0, 1.0) : 0.0;
-    final name = (top?['username'] ?? top?['name'] ?? '—').toString();
-    final pos = (top?['position'] ?? '—').toString();
-    final squad = (top?['_squadName'] ?? '').toString();
-
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: surfaceHigh,
-              borderRadius: BorderRadius.circular(24),
-              border: const Border(left: BorderSide(color: primaryColor, width: 4)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
+    final next = Map<String, dynamic>.from(battles.first);
+    final when = DateTime.tryParse(next['dateTime']?.toString() ?? '');
+    final location = (next['location']?.toString() ?? '').trim();
+    final title = BattleModel.titleFromMap(next);
+    return AppCard(
+      child: Row(
+        children: [
+          const IconTile(Icons.sports_basketball_rounded),
+          const SizedBox(width: 14),
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('TOP PERFORMER', style: TextStyle(color: primaryColor, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1)),
-                    Icon(Icons.star, color: primaryColor, size: 14),
-                  ],
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(height: 16),
-                if (top == null)
-                  Text(
-                    'Roster stats will show your leading scorer once players have recorded games.',
-                    style: TextStyle(color: outlineColor.withOpacity(0.9), fontSize: 12),
-                  )
-                else ...[
-                  Row(
-                    children: [
-                      _topPerformerLeadAvatar(top),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              name.toUpperCase(),
-                              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            Text(
-                              squad.isNotEmpty ? '$pos · $squad' : pos,
-                              style: const TextStyle(color: outlineColor, fontSize: 8),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'PTS (SEASON)',
-                          style: TextStyle(color: outlineColor, fontSize: 7, fontWeight: FontWeight.bold),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Text('$pts', style: const TextStyle(color: primaryColor, fontSize: 12, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'WIN RATE (GAMES)',
-                          style: TextStyle(color: outlineColor, fontSize: 7, fontWeight: FontWeight.bold),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Text('${(winRate * 100).round()}%', style: const TextStyle(color: primaryColor, fontSize: 12, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(2),
-                    child: LinearProgressIndicator(
-                      value: mp > 0 ? winRate : 0,
-                      backgroundColor: Colors.white.withOpacity(0.05),
-                      color: primaryColor,
-                      minHeight: 3,
-                    ),
-                  ),
-                ],
+                const SizedBox(height: 2),
+                Text(
+                  [
+                    if (when != null) formatGameTime(when),
+                    if (location.isNotEmpty && location != title) location,
+                  ].join('  ·  '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                ),
               ],
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  Widget _buildIntelligenceFeed(Map<String, dynamic> dashboard, List<Map<String, dynamic>> teams) {
-    final totalP = _totalPlayersAcross(teams);
-    final battles = (dashboard['upcomingBattles'] as List?) ?? [];
-    final nextBattle = battles.isNotEmpty && battles.first is Map ? Map<String, dynamic>.from(battles.first as Map) : null;
+  Widget _buildTopScorer(List<Map<String, dynamic>> teams) {
     final top = _topPerformerFromTeams(teams);
-    final topName = top != null ? (top['username'] ?? top['name'] ?? 'Player').toString() : '';
-
-    final lines = <(String, Color, String)>[
-      (
-        '${teams.length} active squad${teams.length == 1 ? '' : 's'} · $totalP player${totalP == 1 ? '' : 's'} rostered',
-        outlineColor,
-        'LIVE',
-      ),
-      (
-        nextBattle != null
-            ? 'Next: ${BattleModel.titleFromMap(nextBattle)} @ ${_formatBattleTime(nextBattle['dateTime'])}'
-            : 'No upcoming games in the next window.',
-        const Color(0xFF28D8FF),
-        'OPS',
-      ),
-      (
-        top != null ? 'Scoring: $topName leads your squads (PTS from recorded games).' : 'Add players and log games to unlock insights.',
-        primaryColor,
-        'INSIGHT',
-      ),
-    ];
-
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: surfaceHigh,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: outlineColor.withOpacity(0.1)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            children: [
-              Icon(Icons.notifications_none, color: outlineColor, size: 18),
-              SizedBox(width: 8),
-              Text('INTELLIGENCE FEED', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk')),
-            ],
-          ),
-          const SizedBox(height: 16),
-          for (final line in lines) _feedItem(line.$1, line.$2, line.$3),
-        ],
-      ),
-    );
-  }
-
-  Widget _feedItem(String text, Color dotColor, String time) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Row(
-              children: [
-                Container(width: 6, height: 6, decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle)),
-                const SizedBox(width: 12),
-                Expanded(child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis)),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Text(time, style: const TextStyle(color: outlineColor, fontSize: 9, fontWeight: FontWeight.bold)),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _showCreateTeamDialog() async {
-    final created = await showDialog<bool>(
-      context: context,
-      builder: (_) => CreateTeamDialog(
-        onTeamCreated: (name, age, color, logoPath, coachId, assistantId) async {
-          final provider = context.read<AcademyProvider>();
-          await provider.addTeamToBackend(
-            Team(
-              id: provider.nextId('t'),
-              name: name,
-              players: const [],
-              ageGroup: age,
-              colorValue: color.toARGB32(),
-              logoPath: logoPath,
-              coachStaffId: coachId,
-              assistantCoachStaffId: assistantId,
-            ),
-            showSuccessMessage: false,
-          );
-        },
-      ),
-    );
-    if (created == true && mounted) {
-      AppMessenger.show(
-        context,
-        message: 'Team created successfully!',
-        kind: AppMessageKind.success,
+    final stats = top?['stats'];
+    final points = stats is Map ? ((stats['points'] as num?) ?? 0).toInt() : 0;
+    if (top == null || points <= 0) {
+      return const EmptyCard(
+        icon: Icons.emoji_events_rounded,
+        title: 'No scores yet',
+        message: 'Your leading scorer shows here once games are recorded.',
       );
     }
+    final name = (top['username'] ?? top['name'] ?? 'Player').toString();
+    final position = (top['position'] ?? '').toString().trim();
+    final squad = (top['_squadName'] ?? '').toString().trim();
+    final image = ApiService.resolveMediaUrl(
+      top['profileImageUrl']?.toString() ?? top['profilePic']?.toString(),
+    );
+    return AppCard(
+      child: Row(
+        children: [
+          UserAvatar(name: name, imageUrl: image.isEmpty ? null : image, size: 46),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name.displayCase,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  [position, squad].where((e) => e.isNotEmpty).join(', '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+          _metric('$points', 'pts'),
+        ],
+      ),
+    );
   }
 }

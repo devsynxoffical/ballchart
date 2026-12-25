@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/utils/text_format.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:provider/provider.dart';
 import '../../../core/widgets/home/header.dart';
 import '../../../features/management/viewmodel/academy_provider.dart';
@@ -6,11 +8,11 @@ import '../../../features/management/viewmodel/academy_provider.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  static const Color primaryColor = Color(0xFFFF6B00); // FDB927 equivalent
-  static const Color bgColor = Color(0xFF131313);
-  static const Color surfaceHigh = Color(0xFF201F1F);
-  static const Color surfaceLow = Color(0xFF1C1B1B);
-  static const Color outlineColor = Color(0xFF9D8F79);
+  static Color get primaryColor => AppColors.primary; // FDB927 equivalent
+  static Color get bgColor => AppColors.bg;
+  static Color get surfaceHigh => AppColors.surface;
+  static Color get surfaceLow => AppColors.surface;
+  static Color get outlineColor => AppColors.textMuted;
 
   Widget _buildActiveDivision(Map<String, dynamic> dashboard) {
     final playerData = dashboard['player'] ?? {};
@@ -24,7 +26,7 @@ class HomeScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: surfaceHigh,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFFDB927).withOpacity(0.3)),
+        border: Border.all(color: AppColors.primary.withOpacity(0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,27 +35,27 @@ class HomeScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'ACTIVE DIVISION',
-                style: const TextStyle(
+                'Active division',
+                style: TextStyle(
                   color: outlineColor,
                   fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 2,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0,
                 ),
               ),
               if (rank != null && '$rank'.trim().isNotEmpty)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFDB927).withOpacity(0.2),
+                    color: AppColors.primary.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     '$rank',
-                    style: const TextStyle(
-                      color: Color(0xFFFDB927),
+                    style: TextStyle(
+                      color: AppColors.primary,
                       fontSize: 12,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -66,10 +68,10 @@ class HomeScreen extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFDB927).withOpacity(0.2),
+                  color: AppColors.primary.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.leaderboard, color: Color(0xFFFDB927), size: 24),
+                child: Icon(Icons.leaderboard, color: AppColors.primary, size: 24),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -78,17 +80,16 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     Text(
                       (division != null && '$division'.trim().isNotEmpty) ? '$division' : 'Division',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Space Grotesk',
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       _divisionSubtitle(gamesPlayed, winLoss),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: outlineColor,
                         fontSize: 12,
                         fontFamily: 'Inter',
@@ -122,23 +123,23 @@ class HomeScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'TEAM CATEGORIES',
-            style: const TextStyle(
+            'Team categories',
+            style: TextStyle(
               color: outlineColor,
               fontSize: 12,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 2,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0,
             ),
           ),
           const SizedBox(height: 16),
           Row(
             children: [
               Expanded(
-                child: _categoryCard('CATEGORY', _strOrDash(category), Icons.category),
+                child: _categoryCard('Category', _strOrDash(category), Icons.category),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _categoryCard('LEVEL', _strOrDash(level), Icons.trending_up),
+                child: _categoryCard('Level', _strOrDash(level), Icons.trending_up),
               ),
             ],
           ),
@@ -146,11 +147,11 @@ class HomeScreen extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _categoryCard('MEMBERS', members != null ? '$members' : '—', Icons.group),
+                child: _categoryCard('Members', members != null ? '$members' : '—', Icons.group),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _categoryCard('FOUNDED', _strOrDash(founded), Icons.calendar_today),
+                child: _categoryCard('Founded', _strOrDash(founded), Icons.calendar_today),
               ),
             ],
           ),
@@ -179,30 +180,29 @@ class HomeScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: surfaceHigh,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.1)),
+        border: Border.all(color: AppColors.textPrimary.withOpacity(0.1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: const Color(0xFFFDB927), size: 20),
+          Icon(icon, color: AppColors.primary, size: 20),
           const SizedBox(height: 8),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               color: outlineColor,
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppColors.textPrimary,
               fontSize: 14,
-              fontWeight: FontWeight.bold,
-              fontFamily: 'Space Grotesk',
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -239,7 +239,7 @@ class HomeScreen extends StatelessWidget {
               }
 
               if (provider.isPlayerLoading || provider.playerDashboard == null) {
-                return const Padding(
+                return Padding(
                   padding: EdgeInsets.only(top: 100),
                   child: Center(child: CircularProgressIndicator(color: primaryColor)),
                 );
@@ -267,7 +267,7 @@ class HomeScreen extends StatelessWidget {
                    _buildTeamCategories(dashboard),
                    const SizedBox(height: 32),
                    _buildTeamBanner(
-                     teamName: team?['name']?.toString() ?? 'UNASSIGNED',
+                     teamName: team?['name']?.toString() ?? 'Unassigned',
                      playerCount: () {
                        final pl = team?['players'];
                        return pl is List ? pl.length : null;
@@ -303,13 +303,12 @@ class HomeScreen extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          title.toUpperCase(),
-          style: const TextStyle(
-            color: Colors.white,
+          title.displayCase,
+          style: TextStyle(
+            color: AppColors.textPrimary,
             fontSize: 18,
-            fontWeight: FontWeight.bold,
-            fontFamily: 'Space Grotesk',
-            letterSpacing: 0.5,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0,
           ),
         ),
         if (actionText != null)
@@ -317,10 +316,10 @@ class HomeScreen extends StatelessWidget {
             onTap: onAction,
             child: Text(
               actionText,
-              style: const TextStyle(
+              style: TextStyle(
                 color: primaryColor,
                 fontSize: 12,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -336,11 +335,11 @@ class HomeScreen extends StatelessWidget {
 
     return Row(
       children: [
-        Expanded(child: _statCard('POINTS', points.toString())),
+        Expanded(child: _statCard('Points', points.toString())),
         const SizedBox(width: 16),
-        Expanded(child: _statCard('REBOUNDS', rebounds.toString())),
+        Expanded(child: _statCard('Rebounds', rebounds.toString())),
         const SizedBox(width: 16),
-        Expanded(child: _statCard('ASSISTS', assists.toString())),
+        Expanded(child: _statCard('Assists', assists.toString())),
       ],
     );
   }
@@ -350,14 +349,14 @@ class HomeScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: surfaceHigh,
         borderRadius: BorderRadius.circular(12),
-        border: const Border(left: BorderSide(color: Color(0xFFFDB927), width: 4)),
+        border: Border(left: BorderSide(color: AppColors.primary, width: 4)),
       ),
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Column(
         children: [
-          Text(label, style: const TextStyle(color: outlineColor, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
+          Text(label, style: TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
           const SizedBox(height: 8),
-          Text(value, style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk')),
+          Text(value, style: TextStyle(color: AppColors.textPrimary, fontSize: 32, fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -373,7 +372,7 @@ class HomeScreen extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         gradient: LinearGradient(
-          colors: [primaryColor.withOpacity(0.2), const Color(0xFF14D7FF).withOpacity(0.1)],
+          colors: [primaryColor.withOpacity(0.2), AppColors.info.withOpacity(0.1)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -389,15 +388,15 @@ class HomeScreen extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('ACTIVE DIVISION', style: TextStyle(color: Color(0xFFFFBA29), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
+                  Text('Active division', style: TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
                   const SizedBox(height: 4),
-                  Text(teamName.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk')),
+                  Text(teamName.displayCase, style: TextStyle(color: AppColors.textPrimary, fontSize: 24, fontWeight: FontWeight.w600)),
                 ],
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: BoxDecoration(color: Colors.white.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
-                child: Text('$count PLAYERS', style: const TextStyle(color: primaryColor, fontSize: 12, fontWeight: FontWeight.bold)),
+                decoration: BoxDecoration(color: AppColors.textPrimary.withOpacity(0.1), borderRadius: BorderRadius.circular(16)),
+                child: Text('$count PLAYERS', style: TextStyle(color: primaryColor, fontSize: 12, fontWeight: FontWeight.w600)),
               ),
             ],
           ),
@@ -411,27 +410,27 @@ class HomeScreen extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('RECORD', style: TextStyle(color: outlineColor, fontSize: 10, fontWeight: FontWeight.bold)),
+                      Text('Record', style: TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
-                      Text(rec, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                      Text(rec, style: TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w600)),
                     ],
                   ),
                   const SizedBox(width: 24),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('STREAK', style: TextStyle(color: outlineColor, fontSize: 10, fontWeight: FontWeight.bold)),
+                      Text('Streak', style: TextStyle(color: outlineColor, fontSize: 11, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
-                      Text(str, style: const TextStyle(color: Color(0xFF14D7FF), fontSize: 20, fontWeight: FontWeight.bold)),
+                      Text(str, style: TextStyle(color: AppColors.info, fontSize: 20, fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ],
               ),
               Container(
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [primaryColor, Color(0xFFFFDCA3)]),
+                  gradient: LinearGradient(colors: [primaryColor, AppColors.primary]),
                   borderRadius: BorderRadius.circular(12),
-                  boxShadow: [BoxShadow(color: primaryColor.withOpacity(0.2), blurRadius: 10, offset: const Offset(0, 4))],
+                  boxShadow: [BoxShadow(color: AppColors.cardShadow, blurRadius: 10, offset: const Offset(0, 4))],
                 ),
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
@@ -440,7 +439,7 @@ class HomeScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                   ),
                   onPressed: () {},
-                  child: const Text('ROSTER', style: TextStyle(color: Color(0xFF422D00), fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 2)),
+                  child: Text('Roster', style: TextStyle(color: AppColors.onPrimary, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0)),
                 ),
               ),
             ],
@@ -452,7 +451,7 @@ class HomeScreen extends StatelessWidget {
 
   Widget _buildTeammatesScroller(List<Map<String, dynamic>> teammates) {
     if (teammates.isEmpty) {
-      return const Text('No roster data.', style: TextStyle(color: outlineColor));
+      return Text('No roster data.', style: TextStyle(color: outlineColor));
     }
     return SizedBox(
       height: 180,
@@ -469,7 +468,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildCoachingStaff(List<Map<String, dynamic>> staff) {
-    if (staff.isEmpty) return const Text('No staff data.', style: TextStyle(color: outlineColor));
+    if (staff.isEmpty) return Text('No staff data.', style: TextStyle(color: outlineColor));
     return Column(
       children: staff.map((s) => _StaffCard(staff: s)).toList(),
     );
@@ -488,12 +487,12 @@ class _UpcomingSchedule extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF2A2A2A),
+          color: AppColors.surfaceAlt,
           borderRadius: BorderRadius.circular(16),
         ),
-        child: const Text(
+        child: Text(
           'No upcoming events scheduled.',
-          style: TextStyle(color: Color(0xFF9D8F79), fontSize: 14),
+          style: TextStyle(color: AppColors.textMuted, fontSize: 14),
         ),
       );
     }
@@ -519,11 +518,11 @@ class _UpcomingSchedule extends StatelessWidget {
     final day = d != null ? '${d.day}'.padLeft(2, '0') : '—';
     final month = d != null ? _monthShort(d.month) : '—';
     final icon = (m['type']?.toString() == 'training') ? Icons.fitness_center : Icons.event;
-    const accColor = Color(0xFF14D7FF);
+    final accColor = AppColors.info;
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: const Color(0xFF2A2A2A), borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: AppColors.surfaceAlt, borderRadius: BorderRadius.circular(16)),
       child: Row(
         children: [
           Container(
@@ -533,8 +532,8 @@ class _UpcomingSchedule extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(day, style: const TextStyle(color: accColor, fontSize: 16, fontWeight: FontWeight.bold, height: 1.1)),
-                Text(month, style: const TextStyle(color: accColor, fontSize: 10, fontWeight: FontWeight.bold)),
+                Text(day, style: TextStyle(color: accColor, fontSize: 16, fontWeight: FontWeight.w600, height: 1.1)),
+                Text(month, style: TextStyle(color: accColor, fontSize: 11, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
@@ -543,10 +542,10 @@ class _UpcomingSchedule extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                Text(title, style: TextStyle(color: AppColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w600)),
                 if (subtitle.isNotEmpty) ...[
                   const SizedBox(height: 2),
-                  Text(subtitle, style: const TextStyle(color: Color(0xFF9D8F79), fontSize: 12)),
+                  Text(subtitle, style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
                 ],
               ],
             ),
@@ -576,16 +575,16 @@ class _TeammateCard extends StatelessWidget {
     return Container(
       width: 130,
       decoration: BoxDecoration(
-        color: const Color(0xFF353534), // surface-container-highest
+        color: AppColors.surfaceRaised, // surface-container-highest
         borderRadius: BorderRadius.circular(16),
-        border: const Border(left: BorderSide(color: Color(0xFFFDB927), width: 2)),
+        border: Border(left: BorderSide(color: AppColors.primary, width: 2)),
       ),
       child: Stack(
         children: [
           Positioned(
             top: 8,
             right: 8,
-            child: Text(number, style: TextStyle(color: Colors.white.withOpacity(0.1), fontSize: 48, fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk')),
+            child: Text(number, style: TextStyle(color: AppColors.textPrimary.withOpacity(0.1), fontSize: 48, fontWeight: FontWeight.w600)),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -596,16 +595,16 @@ class _TeammateCard extends StatelessWidget {
                   width: 56,
                   height: 56,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.05),
+                    color: AppColors.textPrimary.withOpacity(0.05),
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFF504533).withOpacity(0.5)),
+                    border: Border.all(color: AppColors.borderStrong.withOpacity(0.5)),
                   ),
-                  child: const Center(child: Icon(Icons.person_outline, color: Color(0xFFFDB927), size: 28)),
+                  child: Center(child: Icon(Icons.person_outline, color: AppColors.primary, size: 28)),
                 ),
                 const SizedBox(height: 16),
-                Text(name, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                Text(name, style: TextStyle(color: AppColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
-                Text(position.toUpperCase(), textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFDB927), fontFamily: 'Space Grotesk', fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.0)),
+                Text(position.displayCase, textAlign: TextAlign.center, style: TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
               ],
             ),
           )
@@ -630,9 +629,9 @@ class _StaffCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isHC ? const Color(0xFF422D00) : Colors.white.withOpacity(0.05),
+        color: isHC ? AppColors.onPrimary : AppColors.textPrimary.withOpacity(0.05),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isHC ? const Color(0xFFFDB927) : Colors.white.withOpacity(0.1)),
+        border: Border.all(color: isHC ? AppColors.primary : AppColors.textPrimary.withOpacity(0.1)),
       ),
       child: Row(
         children: [
@@ -640,13 +639,13 @@ class _StaffCard extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: isHC ? const Color(0xFFFDB927) : Colors.white.withOpacity(0.1),
+              color: isHC ? AppColors.primary : AppColors.textPrimary.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
             child: Center(
               child: Text(
-                name.split(' ').map((e) => e[0]).take(2).join().toUpperCase(),
-                style: TextStyle(color: isHC ? const Color(0xFF422D00) : const Color(0xFFFDB927), fontSize: 14, fontWeight: FontWeight.bold),
+                name.split(' ').map((e) => e[0]).take(2).join().displayCase,
+                style: TextStyle(color: isHC ? AppColors.onPrimary : AppColors.primary, fontSize: 14, fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -655,17 +654,17 @@ class _StaffCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                Text(name, style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text(roleLabel.toUpperCase(), style: const TextStyle(color: Color(0xFF9D8F79), fontSize: 10, fontFamily: 'Space Grotesk', letterSpacing: 1.5, fontWeight: FontWeight.bold)),
+                Text(roleLabel.displayCase, style: TextStyle(color: AppColors.textMuted, fontSize: 11, letterSpacing: 0, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
           Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(color: Colors.white.withOpacity(0.05), shape: BoxShape.circle),
-            child: const Center(child: Icon(Icons.chat_bubble_outline, color: Color(0xFFFFBA29), size: 16)),
+            decoration: BoxDecoration(color: AppColors.textPrimary.withOpacity(0.05), shape: BoxShape.circle),
+            child: Center(child: Icon(Icons.chat_bubble_outline, color: AppColors.primary, size: 16)),
           ),
         ],
       ),

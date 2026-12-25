@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import '../../../../routes/routes_names.dart';
 
 class PasswordResetSuccessScreen extends StatelessWidget {
@@ -6,9 +7,9 @@ class PasswordResetSuccessScreen extends StatelessWidget {
   const PasswordResetSuccessScreen({super.key, required this.role});
 
   // BallChart Design Colors
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color bgColor = Color(0xFF0A0C10);
-  static const Color cardColor = Color(0xFF1E293B);
+  static Color get primaryColor => AppColors.primary;
+  static Color get bgColor => AppColors.bg;
+  static Color get cardColor => AppColors.surface;
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +19,7 @@ class PasswordResetSuccessScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -35,7 +36,7 @@ class PasswordResetSuccessScreen extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: primaryColor.withOpacity(0.04),
                 boxShadow: [
-                  BoxShadow(color: primaryColor.withOpacity(0.06), blurRadius: 150, spreadRadius: 80),
+                  BoxShadow(color: AppColors.cardShadow, blurRadius: 150, spreadRadius: 80),
                 ],
               ),
             ),
@@ -53,7 +54,7 @@ class PasswordResetSuccessScreen extends StatelessWidget {
                       width: 170,
                       height: 170,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(32),
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: primaryColor.withOpacity(0.15), width: 2),
                       ),
                       child: Center(
@@ -62,16 +63,16 @@ class PasswordResetSuccessScreen extends StatelessWidget {
                           height: 130,
                           decoration: BoxDecoration(
                             color: primaryColor.withOpacity(0.05),
-                            borderRadius: BorderRadius.circular(24),
+                            borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: primaryColor.withOpacity(0.3)),
                             boxShadow: [
                               BoxShadow(
-                                color: primaryColor.withOpacity(0.1),
+                                color: AppColors.cardShadow,
                                 blurRadius: 30,
                               )
                             ]
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.check_circle_rounded,
                             color: primaryColor,
                             size: 64,
@@ -82,13 +83,13 @@ class PasswordResetSuccessScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 48),
 
-                  const Text(
+                  Text(
                     'Password Reset\nSuccessful!',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 34,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       fontStyle: FontStyle.italic,
                       height: 1.1,
                       letterSpacing: -0.5,
@@ -99,7 +100,7 @@ class PasswordResetSuccessScreen extends StatelessWidget {
                     'Your password has been updated.\nYou can now log in with your new\ncredentials and get back to the game.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.6),
+                      color: AppColors.textPrimary.withOpacity(0.6),
                       fontSize: 16,
                       height: 1.5,
                     ),
@@ -128,20 +129,20 @@ class PasswordResetSuccessScreen extends StatelessWidget {
                         );
                       },
                       child: const Text(
-                        'BACK TO LOGIN',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 0.5),
+                        'Back to login',
+                        style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, letterSpacing: 0),
                       ),
                     ),
                   ),
                   const SizedBox(height: 24),
                   
-                  const Text(
+                  Text(
                     'BallChart Athletic Platform',
                     style: TextStyle(
-                      color: Colors.white24,
+                      color: AppColors.fg(0.22),
                       fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 2,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0,
                     ),
                   ),
                   const SizedBox(height: 24),

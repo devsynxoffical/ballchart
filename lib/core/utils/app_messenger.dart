@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/utils/text_format.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 /// App-wide message popups (replaces bottom SnackBars).
 enum AppMessageKind { error, success, info, warning }
 
 class AppMessenger {
-  static const Color _primary = Color(0xFFFF6B00);
-  static const Color _surface = Color(0xFF201F1F);
+  static Color get _primary => AppColors.primary;
+  static Color get _surface => AppColors.surface;
   static bool _dialogOpen = false;
 
   /// Preferred API for new call sites.
@@ -206,11 +208,11 @@ class _AppMessageDialog extends StatelessWidget {
   Color get _accent {
     switch (kind) {
       case AppMessageKind.error:
-        return const Color(0xFFFF5252);
+        return AppColors.danger;
       case AppMessageKind.success:
-        return const Color(0xFF4CAF50);
+        return AppColors.success;
       case AppMessageKind.warning:
-        return const Color(0xFFFF9800);
+        return AppColors.primary;
       case AppMessageKind.info:
         return AppMessenger._primary;
     }
@@ -233,7 +235,7 @@ class _AppMessageDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: AppMessenger._surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
@@ -254,21 +256,21 @@ class _AppMessageDialog extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                title.toUpperCase(),
+                title.displayCase,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: _accent,
                   fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.4,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0,
                 ),
               ),
               const SizedBox(height: 10),
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
                   fontSize: 15,
                   height: 1.4,
                   fontWeight: FontWeight.w500,
@@ -291,8 +293,8 @@ class _AppMessageDialog extends StatelessWidget {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                         child: Text(
-                          actionLabel!.toUpperCase(),
-                          style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.8, fontSize: 12),
+                          actionLabel!.displayCase,
+                          style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0, fontSize: 12),
                         ),
                       ),
                     ),
@@ -303,14 +305,14 @@ class _AppMessageDialog extends StatelessWidget {
                       onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppMessenger._primary,
-                        foregroundColor: Colors.black,
+                        foregroundColor: AppColors.onPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         elevation: 0,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
                       child: const Text(
                         'OK',
-                        style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.2),
+                        style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0),
                       ),
                     ),
                   ),

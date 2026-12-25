@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 import '../../constants/colors.dart';
 
@@ -38,13 +39,13 @@ class _TabChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isActive ? AppColors.yellow : Colors.white10,
+          color: isActive ? AppColors.yellow : AppColors.fg(0.08),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isActive ? Colors.black : Colors.white60,
+            color: isActive ? AppColors.onPrimary : AppColors.textMuted,
             fontWeight: FontWeight.w600,
           ),
         ),

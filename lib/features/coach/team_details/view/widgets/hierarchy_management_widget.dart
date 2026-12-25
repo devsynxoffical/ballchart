@@ -78,20 +78,20 @@ class _HierarchyManagementWidgetState extends State<HierarchyManagementWidget> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.white10,
+            color: AppColors.fg(0.08),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white24),
+            border: Border.all(color: AppColors.fg(0.22)),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.groups, color: Colors.white70),
+              Icon(Icons.groups, color: AppColors.textSecondary),
               const SizedBox(width: 8),
-              const Text('Players Management', style: TextStyle(color: Colors.white)),
+              Text('Players Management', style: TextStyle(color: AppColors.textPrimary)),
               const Spacer(),
               if (widget.canCreatePlayer)
                 IconButton(
-                  icon: const Icon(Icons.add_circle, color: AppColors.yellow),
+                  icon: Icon(Icons.add_circle, color: AppColors.yellow),
                   onPressed: () => _showCreatePlayerDialog(context),
                 ),
             ],
@@ -112,8 +112,8 @@ class _HierarchyManagementWidgetState extends State<HierarchyManagementWidget> {
             height: isRoot ? 80 : 60,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isActive ? (isRoot ? AppColors.yellow : AppColors.green) : const Color(0xFF334155),
-              border: Border.all(color: isActive ? Colors.white : AppColors.yellow, width: 2),
+              color: isActive ? (isRoot ? AppColors.yellow : AppColors.green) : AppColors.border,
+              border: Border.all(color: isActive ? AppColors.textPrimary : AppColors.yellow, width: 2),
               boxShadow: [
                 BoxShadow(
                   color: isActive
@@ -126,7 +126,7 @@ class _HierarchyManagementWidgetState extends State<HierarchyManagementWidget> {
             ),
             child: Icon(
               isActive ? Icons.person : Icons.add,
-              color: isActive ? Colors.white : AppColors.yellow,
+              color: isActive ? AppColors.textPrimary : AppColors.yellow,
               size: isRoot ? 40 : 30,
             ),
           ),
@@ -134,8 +134,8 @@ class _HierarchyManagementWidgetState extends State<HierarchyManagementWidget> {
           Text(
             label,
             style: TextStyle(
-              color: isActive ? (isRoot ? AppColors.yellow : AppColors.green) : Colors.white70,
-              fontWeight: FontWeight.bold,
+              color: isActive ? (isRoot ? AppColors.yellow : AppColors.green) : AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
               fontSize: 14,
             ),
           ),
@@ -179,7 +179,7 @@ class LinePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white24
+      ..color = AppColors.fg(0.22)
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke;
 

@@ -1,4 +1,7 @@
+import 'package:ballchart/core/widgets/inbox_header_icons.dart';
 import 'dart:convert';
+import 'package:ballchart/core/utils/text_format.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
@@ -28,19 +31,19 @@ class TeamDetailScreen extends StatefulWidget {
 
 class _AcademyTheme {
   // BallChart Redesign Tokens - Same as Admin Panel
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color bgColor = Color(0xFF131313);
-  static const Color surfaceContainer = Color(0xFF201F1F);
-  static const Color surfaceHigh = Color(0xFF2A2A2A);
-  static const Color surfaceHighest = Color(0xFF353534);
-  static const Color outlineColor = Color(0xFF9D8F79);
-  static const Color primaryContainer = Color(0xFFFDB927);
-  static const Color surfaceDim = Color(0xFF131313);
-  static const Color outline = Color(0xFF9D8F79);
-  static const Color tertiaryContainer = Color(0xFF14D7FF);
-  static const Color tertiary = Color(0xFFADEBFF);
-  static const Color secondaryFixedDim = Color(0xFFE9C400);
-  static const Color error = Color(0xFFFFB4AB);
+  static Color get primaryColor => AppColors.primary;
+  static Color get bgColor => AppColors.bg;
+  static Color get surfaceContainer => AppColors.surface;
+  static Color get surfaceHigh => AppColors.surfaceAlt;
+  static Color get surfaceHighest => AppColors.surfaceRaised;
+  static Color get outlineColor => AppColors.textMuted;
+  static Color get primaryContainer => AppColors.primary;
+  static Color get surfaceDim => AppColors.bg;
+  static Color get outline => AppColors.textMuted;
+  static Color get tertiaryContainer => AppColors.info;
+  static Color get tertiary => AppColors.info;
+  static Color get secondaryFixedDim => AppColors.primary;
+  static Color get error => AppColors.danger;
 
   static const String headlineFont = 'Space Grotesk';
   static const String bodyFont = 'Inter';
@@ -73,7 +76,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
             AppMessenger.showSnackBar(context, 
               SnackBar(
                 content: Text('Failed to load team data: ${e.toString()}'),
-                backgroundColor: Colors.red,
+                backgroundColor: AppColors.danger,
               ),
             );
           }
@@ -195,9 +198,9 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
       if (v is Map && (v['username'] != null)) return v['username'].toString();
     }
     if (staffId != null && staffId.isNotEmpty) {
-      return provider.getStaffById(staffId)?.name ?? 'NOT ASSIGNED';
+      return provider.getStaffById(staffId)?.name ?? 'Not assigned';
     }
-    return 'NOT ASSIGNED';
+    return 'Not assigned';
   }
 
   /// Resolved photo URL for command staff (dashboard populated staff or local academy.staff).
@@ -229,7 +232,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
         builder: (context, provider, _) {
           final resolved = _resolveTeam(provider);
           if (resolved == null) {
-            return const Center(child: Text('TEAM NOT FOUND', style: TextStyle(color: Colors.white)));
+            return Center(child: Text('Team not found', style: TextStyle(color: AppColors.textPrimary)));
           }
           final team = resolved.$1;
           final teamRaw = resolved.$2;
@@ -293,7 +296,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
             heroTag: 'team_detail_add_player_fab',
             onPressed: () => _showAddPlayerDialog(context, team.id),
             backgroundColor: Color(team.colorValue),
-            child: const Icon(Icons.person_add_rounded, color: Colors.black),
+            child: Icon(Icons.person_add_rounded, color: AppColors.onPrimary),
           );
         },
       ),
@@ -317,29 +320,26 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
             width: 28,
             height: 28,
             padding: const EdgeInsets.all(4),
-            decoration: const BoxDecoration(color: _AcademyTheme.surfaceContainer, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: _AcademyTheme.surfaceContainer, shape: BoxShape.circle),
             child: Icon(Icons.shield_rounded, color: teamColor, size: 16),
           ),
           const SizedBox(width: 12),
           Consumer<AcademyProvider>(
             builder: (context, provider, _) => Text(
-              provider.academy.name.toUpperCase(),
+              provider.academy.name.displayCase,
               style: TextStyle(
                 color: teamColor,
                 fontFamily: _AcademyTheme.headlineFont,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 fontSize: 16,
-                letterSpacing: 1.5,
+                letterSpacing: 0,
               ),
             ),
           ),
         ],
       ),
       actions: [
-        IconButton(
-          icon: Icon(Icons.notifications_none_rounded, color: teamColor),
-          onPressed: () {},
-        ),
+        NotificationBellButton(iconColor: AppColors.textPrimary),
       ],
     );
   }
@@ -363,7 +363,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
     await provider.updateTeamInBackend(updated);
     if (mounted) {
       AppMessenger.showSnackBar(context, 
-        const SnackBar(content: Text('Team photo updated'), backgroundColor: _AcademyTheme.primaryColor),
+        SnackBar(content: Text('Team photo updated'), backgroundColor: _AcademyTheme.primaryColor),
       );
     }
   }
@@ -405,11 +405,11 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
           ),
         ),
         const SizedBox(height: 6),
-        Text('Tap logo to change team photo', style: TextStyle(color: teamColor.withOpacity(0.65), fontSize: 10)),
+        Text('Tap logo to change team photo', style: TextStyle(color: teamColor.withOpacity(0.65), fontSize: 11)),
         const SizedBox(height: 24),
-        Text(widget.teamName.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900, fontFamily: _AcademyTheme.headlineFont, height: 1)),
+        Text(widget.teamName.displayCase, style: TextStyle(color: AppColors.textPrimary, fontSize: 32, fontWeight: FontWeight.w700, fontFamily: _AcademyTheme.headlineFont, height: 1)),
         const SizedBox(height: 8),
-        Text(_formatDivisionLabel(ageGroup), style: TextStyle(color: teamColor.withOpacity(0.8), fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2)),
+        Text(_formatDivisionLabel(ageGroup), style: TextStyle(color: teamColor.withOpacity(0.8), fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
       ],
     );
   }
@@ -430,11 +430,11 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
 
     return Row(
       children: [
-        _metricTile('WIN RATE', '$winRate%', _AcademyTheme.primaryContainer),
+        _metricTile('Win rate', '$winRate%', _AcademyTheme.primaryContainer),
         const SizedBox(width: 12),
-        _metricTile('AVG POINTS', avgPoints, _AcademyTheme.tertiaryContainer),
+        _metricTile('Avg points', avgPoints, _AcademyTheme.tertiaryContainer),
         const SizedBox(width: 12),
-        _metricTile('SQUAD', '${players.length}', _AcademyTheme.secondaryFixedDim),
+        _metricTile('Squad', '${players.length}', _AcademyTheme.secondaryFixedDim),
       ],
     );
   }
@@ -446,9 +446,9 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
         decoration: BoxDecoration(color: _AcademyTheme.surfaceHigh.withOpacity(0.6), borderRadius: BorderRadius.circular(16)),
         child: Column(
           children: [
-            Text(label, style: const TextStyle(color: _AcademyTheme.outline, fontSize: 8, fontWeight: FontWeight.bold, letterSpacing: 1)),
+            Text(label, style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
             const SizedBox(height: 4),
-            Text(value, style: TextStyle(color: accent, fontSize: 28, fontWeight: FontWeight.bold, fontFamily: _AcademyTheme.headlineFont)),
+            Text(value, style: TextStyle(color: accent, fontSize: 28, fontWeight: FontWeight.w600, fontFamily: _AcademyTheme.headlineFont)),
           ],
         ),
       ),
@@ -462,8 +462,8 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('ACTIVE ROSTER', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold, fontFamily: _AcademyTheme.headlineFont)),
-            Text('${players.length} PLAYERS', style: const TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
+            Text('Active roster', style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w600, fontFamily: _AcademyTheme.headlineFont)),
+            Text('${players.length} PLAYERS', style: TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
           ],
         ),
         const SizedBox(height: 20),
@@ -496,7 +496,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: _AcademyTheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           border: Border(bottom: BorderSide(color: isElite ? _AcademyTheme.primaryContainer : Colors.transparent, width: 2)),
         ),
         child: Column(
@@ -505,12 +505,12 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(player.position, style: const TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 11, fontWeight: FontWeight.w900, fontFamily: _AcademyTheme.headlineFont)),
+                Text(player.position, style: TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 11, fontWeight: FontWeight.w700, fontFamily: _AcademyTheme.headlineFont)),
                 Row(
                   children: [
                     Container(width: 6, height: 6, decoration: BoxDecoration(color: isElite ? _AcademyTheme.primaryContainer : _AcademyTheme.outline, shape: BoxShape.circle)),
                     const SizedBox(width: 4),
-                    Text(isElite ? 'ELITE' : 'GOLD', style: const TextStyle(color: _AcademyTheme.outline, fontSize: 8, fontWeight: FontWeight.bold)),
+                    Text(isElite ? 'Elite' : 'Gold', style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ],
@@ -526,26 +526,26 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                           player.profileImageUrl!,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
-                            return const Center(child: Icon(Icons.person, color: Colors.white10, size: 60));
+                            return Center(child: Icon(Icons.person, color: AppColors.fg(0.08), size: 60));
                           },
                           loadingBuilder: (context, child, loadingProgress) {
                             if (loadingProgress == null) return child;
-                            return const Center(
+                            return Center(
                               child: CircularProgressIndicator(color: _AcademyTheme.primaryContainer, strokeWidth: 2),
                             );
                           },
                         )
-                      : const Center(child: Icon(Icons.person, color: Colors.white10, size: 60)),
+                      : Center(child: Icon(Icons.person, color: AppColors.fg(0.08), size: 60)),
                 ),
               ),
             ),
             const SizedBox(height: 16),
-            Text(player.name.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+            Text(player.name.displayCase, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: AppColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('${winRate.toStringAsFixed(0)}%', style: const TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 18, fontWeight: FontWeight.bold, fontFamily: _AcademyTheme.headlineFont)),
+                Text('${winRate.toStringAsFixed(0)}%', style: TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 18, fontWeight: FontWeight.w600, fontFamily: _AcademyTheme.headlineFont)),
                 Row(
                   children: [
                     _statMini('PTS', '${player.points}'),
@@ -565,8 +565,8 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Text(label, style: const TextStyle(color: _AcademyTheme.outline, fontSize: 7, fontWeight: FontWeight.w900)),
-        Text(val, style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
+        Text(label, style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w700)),
+        Text(val, style: TextStyle(color: AppColors.textPrimary, fontSize: 11, fontWeight: FontWeight.w600)),
       ],
     );
   }
@@ -576,13 +576,13 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
       onTap: () => _showAddPlayerDialog(context, teamId),
       child: Container(
         width: 170,
-        decoration: BoxDecoration(color: _AcademyTheme.surfaceContainer.withOpacity(0.5), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white.withOpacity(0.05), width: 1, style: BorderStyle.solid)),
+        decoration: BoxDecoration(color: _AcademyTheme.surfaceContainer.withOpacity(0.5), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.textPrimary.withOpacity(0.05), width: 1, style: BorderStyle.solid)),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: _AcademyTheme.primaryContainer.withOpacity(0.1), shape: BoxShape.circle), child: const Icon(Icons.person_add_rounded, color: _AcademyTheme.primaryContainer, size: 24)),
+            Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: _AcademyTheme.primaryContainer.withOpacity(0.1), shape: BoxShape.circle), child: Icon(Icons.person_add_rounded, color: _AcademyTheme.primaryContainer, size: 24)),
             const SizedBox(height: 16),
-            const Text('ONBOARD PLAYER', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1)),
+            Text('Onboard player', style: TextStyle(color: AppColors.textPrimary, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
           ],
         ),
       ),
@@ -606,7 +606,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('COACHING STAFF', style: TextStyle(color: teamColor, fontSize: 18, fontWeight: FontWeight.bold, fontFamily: _AcademyTheme.headlineFont)),
+            Text('Coaching staff', style: TextStyle(color: teamColor, fontSize: 18, fontWeight: FontWeight.w600, fontFamily: _AcademyTheme.headlineFont)),
             if (canAssignLeads)
               IconButton(
                 onPressed: () => _showAssignStaffDialog(context, teamId, false, currentCoachId, currentAsstId),
@@ -622,14 +622,14 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
           children: [
             _staffTile(
               head,
-              'HEAD COACH',
+              'Head coach',
               headPicUrl,
               canAssignLeads ? () => _showAssignStaffDialog(context, teamId, false, currentCoachId, currentAsstId) : null,
             ),
             const SizedBox(width: 12),
             _staffTile(
               asst,
-              'ASSISTANT',
+              'Assistant coach',
               asstPicUrl,
               canAssignLeads ? () => _showAssignStaffDialog(context, teamId, true, currentCoachId, currentAsstId) : null,
             ),
@@ -654,7 +654,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
             return SizedBox(
               width: r * 2,
               height: r * 2,
-              child: const Center(
+              child: Center(
                 child: SizedBox(
                   width: 22,
                   height: 22,
@@ -673,7 +673,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
     return CircleAvatar(
       radius: 28,
       backgroundColor: _AcademyTheme.surfaceHighest,
-      child: const Icon(Icons.person, color: Colors.white24, size: 28),
+      child: Icon(Icons.person, color: AppColors.fg(0.22), size: 28),
     );
   }
 
@@ -681,22 +681,22 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: _AcademyTheme.surfaceContainer, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: _AcademyTheme.surfaceContainer, borderRadius: BorderRadius.circular(16)),
         child: Column(
           children: [
             _staffPhotoAvatar(imageUrl),
             const SizedBox(height: 12),
-            Text(role, style: const TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 8, fontWeight: FontWeight.bold, letterSpacing: 2)),
+            Text(role, style: TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
             const SizedBox(height: 4),
-            Text(name.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(name.displayCase, style: TextStyle(color: AppColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
             if (onAssign != null) ...[
               const SizedBox(height: 12),
               GestureDetector(
                 onTap: onAssign,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(border: Border.all(color: _AcademyTheme.primaryContainer.withOpacity(0.3)), borderRadius: BorderRadius.circular(20)),
-                  child: const Text('ASSIGN', style: TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 8, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                  decoration: BoxDecoration(border: Border.all(color: _AcademyTheme.primaryContainer.withOpacity(0.3)), borderRadius: BorderRadius.circular(16)),
+                  child: Text('Assign', style: TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
                 ),
               ),
             ],
@@ -718,13 +718,13 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('GAME LOG', style: TextStyle(color: teamColor, fontSize: 18, fontWeight: FontWeight.bold, fontFamily: _AcademyTheme.headlineFont)),
-            const Text('RECENT SQUADS', style: TextStyle(color: _AcademyTheme.outline, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1)),
+            Text('Game log', style: TextStyle(color: teamColor, fontSize: 18, fontWeight: FontWeight.w600, fontFamily: _AcademyTheme.headlineFont)),
+            Text('Recent squads', style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
           ],
         ),
         const SizedBox(height: 16),
         if (teamBattles.isEmpty)
-          const Center(child: Text('NO RECENT GAMES', style: TextStyle(color: _AcademyTheme.outline, fontSize: 12)))
+          Center(child: Text('No recent games', style: TextStyle(color: _AcademyTheme.outline, fontSize: 12)))
         else
           ...teamBattles.take(3).map((battle) {
             final isWin = battle.result?.contains('WIN') ?? false;
@@ -740,17 +740,17 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: _AcademyTheme.surfaceContainer, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: _AcademyTheme.surfaceContainer, borderRadius: BorderRadius.circular(16)),
         child: Row(
         children: [
-          Container(width: 44, height: 44, decoration: BoxDecoration(color: _AcademyTheme.surfaceDim, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white.withOpacity(0.05))), child: const Center(child: Text('TA', style: TextStyle(color: Colors.white12, fontWeight: FontWeight.bold)))),
+          Container(width: 44, height: 44, decoration: BoxDecoration(color: _AcademyTheme.surfaceDim, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.textPrimary.withOpacity(0.05))), child: Center(child: Text('TA', style: TextStyle(color: AppColors.fg(0.10), fontWeight: FontWeight.w600)))),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(opponent, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
-                Text(date, style: const TextStyle(color: _AcademyTheme.outline, fontSize: 9, fontWeight: FontWeight.bold)),
+                Text(opponent, style: TextStyle(color: AppColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+                Text(date, style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
@@ -759,12 +759,12 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
             children: [
               Row(
                 children: [
-                  Text(scoreA, style: TextStyle(color: isWin ? teamColor : Colors.white24, fontSize: 18, fontWeight: FontWeight.bold, fontFamily: _AcademyTheme.headlineFont)),
-                  const Text(' - ', style: TextStyle(color: Colors.white24)),
-                  Text(scoreB, style: TextStyle(color: isWin ? Colors.white24 : _AcademyTheme.error, fontSize: 18, fontWeight: FontWeight.bold, fontFamily: _AcademyTheme.headlineFont)),
+                  Text(scoreA, style: TextStyle(color: isWin ? teamColor : AppColors.fg(0.22), fontSize: 18, fontWeight: FontWeight.w600, fontFamily: _AcademyTheme.headlineFont)),
+                  Text(' - ', style: TextStyle(color: AppColors.fg(0.22))),
+                  Text(scoreB, style: TextStyle(color: isWin ? AppColors.fg(0.22) : _AcademyTheme.error, fontSize: 18, fontWeight: FontWeight.w600, fontFamily: _AcademyTheme.headlineFont)),
                 ],
               ),
-              Text(isWin ? 'VICTORY' : 'DEFEAT', style: TextStyle(color: isWin ? teamColor : _AcademyTheme.error, fontSize: 8, fontWeight: FontWeight.w900)),
+              Text(isWin ? 'Victory' : 'Defeat', style: TextStyle(color: isWin ? teamColor : _AcademyTheme.error, fontSize: 11, fontWeight: FontWeight.w700)),
             ],
           ),
           ],
@@ -805,13 +805,13 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(isAssistant ? 'CHOOSE ASSISTANT COACH' : 'CHOOSE HEAD COACH', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, fontFamily: _AcademyTheme.headlineFont)),
+              Text(isAssistant ? 'Choose assistant coach' : 'Choose head coach', style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700, fontFamily: _AcademyTheme.headlineFont)),
               const SizedBox(height: 16),
-              const Text('STAFF ALREADY ON THIS TEAM ARE HIDDEN. ADMIN ONLY.', style: TextStyle(color: _AcademyTheme.outline, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1)),
+              Text('Staff already on this team are hidden. Admin only.', style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
               const SizedBox(height: 24),
               Flexible(
                 child: eligible.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Padding(
                           padding: EdgeInsets.all(24),
                           child: Text('No other staff available to assign.', style: TextStyle(color: _AcademyTheme.outline)),
@@ -842,10 +842,10 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                           );
                         }
                       },
-                      leading: const CircleAvatar(backgroundColor: _AcademyTheme.surfaceContainer, child: Icon(Icons.face, color: _AcademyTheme.primaryContainer, size: 20)),
-                      title: Text(staff.name.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
-                      subtitle: Text(staff.role.toUpperCase(), style: const TextStyle(color: _AcademyTheme.outline, fontSize: 10)),
-                      trailing: const Icon(Icons.add_circle_outline_rounded, color: _AcademyTheme.primaryContainer),
+                      leading: CircleAvatar(backgroundColor: _AcademyTheme.surfaceContainer, child: Icon(Icons.face, color: _AcademyTheme.primaryContainer, size: 20)),
+                      title: Text(staff.name.displayCase, style: TextStyle(color: AppColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w600)),
+                      subtitle: Text(staff.role.displayCase, style: TextStyle(color: _AcademyTheme.outline, fontSize: 11)),
+                      trailing: Icon(Icons.add_circle_outline_rounded, color: _AcademyTheme.primaryContainer),
                       tileColor: _AcademyTheme.surfaceContainer,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     );

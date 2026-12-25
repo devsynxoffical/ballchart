@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 import '../constants/colors.dart';
 
@@ -25,7 +26,7 @@ class CustomButton extends StatelessWidget {
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: backgroundColor ?? AppColors.yellow,
-          disabledBackgroundColor: Colors.grey, // Optional: Style for disabled state
+          disabledBackgroundColor: AppColors.textMuted, // Optional: Style for disabled state
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -36,7 +37,7 @@ class CustomButton extends StatelessWidget {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: textColor ?? Colors.black,
+            color: textColor ?? AppColors.onPrimary,
           ),
         ),
       ),

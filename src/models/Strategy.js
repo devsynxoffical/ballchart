@@ -23,7 +23,7 @@ const strategySchema = mongoose.Schema(
         },
         category: {
             type: String,
-            enum: ['offense', 'defense', 'drills', 'general'],
+            enum: ['offense', 'defense', 'transition', 'inbound', 'press', 'drills', 'general'],
             default: 'general',
         },
         sourceType: {
@@ -51,6 +51,11 @@ const strategySchema = mongoose.Schema(
             default: {},
         },
         tags: [{ type: String }],
+        viewCount: {
+            type: Number,
+            default: 0,
+        },
+        likedBy: [{ type: mongoose.Schema.Types.ObjectId }],
         revisionState: {
             type: String,
             enum: ['draft', 'published', 'archived'],

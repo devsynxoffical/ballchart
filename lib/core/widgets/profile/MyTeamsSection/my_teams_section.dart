@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 class MyTeamsSection extends StatelessWidget {
   final List<String>? teams;
@@ -12,11 +13,11 @@ class MyTeamsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('My Teams',
+        Text('My Teams',
             style: TextStyle(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontSize: 18,
-                fontWeight: FontWeight.bold)),
+                fontWeight: FontWeight.w600)),
         const SizedBox(height: 12),
         ...teams!.map((team) => Padding(
           padding: const EdgeInsets.only(bottom: 10),
@@ -38,14 +39,14 @@ class _TeamTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white10,
+        color: AppColors.fg(0.08),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         children: [
-          const CircleAvatar(
-            backgroundColor: Colors.orange,
-            child: Icon(Icons.star, color: Colors.black),
+          CircleAvatar(
+            backgroundColor: AppColors.primary,
+            child: Icon(Icons.star, color: AppColors.onPrimary),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -56,8 +57,8 @@ class _TeamTile extends StatelessWidget {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -65,7 +66,7 @@ class _TeamTile extends StatelessWidget {
                   members,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white60, fontSize: 12),
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                 ),
               ],
             ),
@@ -74,12 +75,12 @@ class _TeamTile extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: Colors.green.withOpacity(0.2),
+              color: AppColors.success.withOpacity(0.2),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Text(
+            child: Text(
               'Active',
-              style: TextStyle(color: Colors.green, fontSize: 12),
+              style: TextStyle(color: AppColors.success, fontSize: 12),
             ),
           ),
         ],

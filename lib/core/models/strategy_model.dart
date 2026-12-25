@@ -6,6 +6,7 @@ class StrategyModel {
   final String sourceText;
   final String videoUrl;
   final DateTime createdAt;
+  final String createdById;
   final String createdByName;
   final String createdByRole;
   final String? createdByAvatarUrl;
@@ -26,6 +27,7 @@ class StrategyModel {
     required this.sourceText,
     required this.videoUrl,
     required this.createdAt,
+    this.createdById = '',
     required this.createdByName,
     required this.createdByRole,
     this.createdByAvatarUrl,
@@ -53,6 +55,7 @@ class StrategyModel {
       videoUrl: (json['videoUrl'] ?? '').toString(),
       createdAt: DateTime.tryParse((json['createdAt'] ?? '').toString()) ??
           DateTime.now(),
+      createdById: (createdBy['_id'] ?? '').toString(),
       createdByName: (createdBy['username'] ?? 'Coach').toString(),
       createdByRole: (createdBy['role'] ?? '').toString(),
       createdByAvatarUrl: () {
@@ -124,6 +127,7 @@ class StrategyModel {
       'videoUrl': videoUrl,
       'createdAt': createdAt.toIso8601String(),
       'createdBy': {
+        '_id': createdById,
         'username': createdByName,
         'role': createdByRole,
       },
@@ -166,6 +170,7 @@ class StrategyModel {
       sourceText: sourceText ?? this.sourceText,
       videoUrl: videoUrl ?? this.videoUrl,
       createdAt: createdAt ?? this.createdAt,
+      createdById: createdById,
       createdByName: createdByName ?? this.createdByName,
       createdByRole: createdByRole ?? this.createdByRole,
       createdByAvatarUrl: createdByAvatarUrl ?? this.createdByAvatarUrl,

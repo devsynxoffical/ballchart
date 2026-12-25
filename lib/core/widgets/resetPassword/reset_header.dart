@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 class ResetHeader extends StatelessWidget {
   final String title;
@@ -23,22 +24,22 @@ class ResetHeader extends StatelessWidget {
             color: bgColor,
             shape: BoxShape.circle,
           ),
-          child: const Icon(Icons.person, color: Colors.white, size: 30),
+          child: Icon(Icons.person, color: AppColors.textPrimary, size: 30),
         ),
         const SizedBox(height: 14),
         Text(
           title,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: AppColors.textPrimary,
             fontSize: 28,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 6),
         Text(
           subtitle,
           style: TextStyle(
-            color: Colors.white.withOpacity(0.7),
+            color: AppColors.textPrimary.withOpacity(0.7),
             fontSize: 14,
           ),
           textAlign: TextAlign.center,

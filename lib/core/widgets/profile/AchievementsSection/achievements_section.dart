@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 class AchievementsSection extends StatelessWidget {
   const AchievementsSection();
@@ -8,11 +9,11 @@ class AchievementsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Achievements',
+        Text('Achievements',
             style: TextStyle(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontSize: 18,
-                fontWeight: FontWeight.bold)),
+                fontWeight: FontWeight.w600)),
         const SizedBox(height: 12),
         GridView.count(
           shrinkWrap: true,
@@ -50,7 +51,7 @@ class _Achievement extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white10,
+        color: AppColors.fg(0.08),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -58,12 +59,12 @@ class _Achievement extends StatelessWidget {
         children: [
           Icon(icon,
               size: 28,
-              color: locked ? Colors.white24 : Colors.amber),
+              color: locked ? AppColors.fg(0.22) : AppColors.primary),
           const SizedBox(height: 6),
           Text(
             label,
             style: TextStyle(
-              color: locked ? Colors.white24 : Colors.white,
+              color: locked ? AppColors.fg(0.22) : AppColors.textPrimary,
               fontSize: 12,
             ),
             textAlign: TextAlign.center,

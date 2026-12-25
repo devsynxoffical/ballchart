@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 import '../constants/colors.dart';
 
@@ -19,8 +20,8 @@ class BallChartBottomNav extends StatelessWidget {
     if (role == 'head_coach') {
       switch (index) {
         case 0: return AppColors.yellow; // Home
-        case 1: return Colors.blueAccent; // Manage
-        case 2: return const Color(0xFF3B82F6); // Battle
+        case 1: return AppColors.info; // Manage
+        case 2: return AppColors.info; // Battle
         case 3: return AppColors.yellow; // Strategy
         case 4: return const Color(0xFF8B5CF6); // Profile
         default: return AppColors.yellow;
@@ -28,7 +29,7 @@ class BallChartBottomNav extends StatelessWidget {
     } else {
       switch (index) {
         case 0: return AppColors.yellow; 
-        case 1: return const Color(0xFF3B82F6);
+        case 1: return AppColors.info;
         case 2: return AppColors.yellow; 
         case 3: return const Color(0xFF8B5CF6);
         default: return AppColors.yellow;
@@ -45,10 +46,10 @@ class BallChartBottomNav extends StatelessWidget {
       child: Container(
         height: 70,
         decoration: BoxDecoration(
-          color: const Color(0xFF020617),
-          borderRadius: BorderRadius.circular(24),
+          color: AppColors.bg,
+          borderRadius: BorderRadius.circular(16),
           boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.4), blurRadius: 12),
+            BoxShadow(color: AppColors.cardShadow, blurRadius: 12),
           ],
         ),
         child: Row(
@@ -126,14 +127,14 @@ class _NavItem extends StatelessWidget {
               color: isActive ? activeColor : Colors.transparent,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: isActive ? Colors.black : Colors.white54),
+            child: Icon(icon, color: isActive ? AppColors.onPrimary : AppColors.textMuted),
           ),
           const SizedBox(height: 4),
           Text(
             label,
             style: TextStyle(
               fontSize: 12,
-              color: isActive ? activeColor : Colors.white38,
+              color: isActive ? activeColor : AppColors.textHint,
               fontWeight: FontWeight.w500,
             ),
           ),

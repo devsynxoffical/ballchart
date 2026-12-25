@@ -69,9 +69,9 @@ class _SelectCoachDialogState extends State<SelectCoachDialog> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF020617),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white10),
+          color: AppColors.bg,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.fg(0.08)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -82,22 +82,22 @@ class _SelectCoachDialogState extends State<SelectCoachDialog> {
               children: [
                  CircleAvatar(
                   backgroundColor: AppColors.green,
-                  child: const Icon(Icons.person_search, color: Colors.white),
+                  child: Icon(Icons.person_search, color: AppColors.textPrimary),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Select ${widget.role}',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
                       fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close, color: Colors.white),
+                  icon: Icon(Icons.close, color: AppColors.textPrimary),
                 ),
               ],
             ),
@@ -106,9 +106,9 @@ class _SelectCoachDialogState extends State<SelectCoachDialog> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Available Staff',
-                  style: TextStyle(color: Colors.white70, fontSize: 14),
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
                 ),
                 TextButton.icon(
                   onPressed: () {
@@ -120,8 +120,8 @@ class _SelectCoachDialogState extends State<SelectCoachDialog> {
                       ),
                     );
                   },
-                  icon: const Icon(Icons.add, size: 16, color: AppColors.green),
-                  label: const Text('Add New', style: TextStyle(color: AppColors.green)),
+                  icon: Icon(Icons.add, size: 16, color: AppColors.green),
+                  label: Text('Add New', style: TextStyle(color: AppColors.green)),
                 ),
               ],
             ),
@@ -149,7 +149,7 @@ class _SelectCoachDialogState extends State<SelectCoachDialog> {
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: isSelected ? AppColors.green.withOpacity(0.2) : Colors.white.withOpacity(0.05),
+                        color: isSelected ? AppColors.green.withOpacity(0.2) : AppColors.textPrimary.withOpacity(0.05),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: isSelected ? AppColors.green : Colors.transparent,
@@ -170,15 +170,15 @@ class _SelectCoachDialogState extends State<SelectCoachDialog> {
                               children: [
                                 Text(
                                   staff['name']!,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
+                                  style: TextStyle(
+                                    color: AppColors.textPrimary,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                                 Text(
                                   staff['role']!,
-                                  style: const TextStyle(
-                                    color: Colors.white60,
+                                  style: TextStyle(
+                                    color: AppColors.textMuted,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -186,7 +186,7 @@ class _SelectCoachDialogState extends State<SelectCoachDialog> {
                             ),
                           ),
                           if (isSelected)
-                            const Icon(Icons.check_circle, color: AppColors.green),
+                            Icon(Icons.check_circle, color: AppColors.green),
                         ],
                       ),
                     ),
@@ -204,7 +204,7 @@ class _SelectCoachDialogState extends State<SelectCoachDialog> {
                   child: CustomButton(
                     text: 'Cancel',
                     backgroundColor: Colors.transparent,
-                    textColor: Colors.white60,
+                    textColor: AppColors.textMuted,
                     onPressed: () => Navigator.pop(context),
                   ),
                 ),
@@ -213,7 +213,7 @@ class _SelectCoachDialogState extends State<SelectCoachDialog> {
                   child: CustomButton(
                     text: 'Assign',
                     backgroundColor: AppColors.green,
-                    textColor: Colors.white,
+                    textColor: AppColors.textPrimary,
                     onPressed: _selectedCoachEmail == null
                         ? null
                         : () {

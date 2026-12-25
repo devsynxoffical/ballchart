@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/widgets/strategy/card/role_Badge.dart';
 import 'package:ballchart/core/widgets/user_avatar.dart';
 
@@ -36,8 +37,8 @@ class CoachInfo extends StatelessWidget {
                     Flexible(
                       child: Text(
                         name,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
                           fontWeight: FontWeight.w600,
                         ),
                         maxLines: 1,
@@ -50,7 +51,7 @@ class CoachInfo extends StatelessWidget {
                 ),
                 Text(
                   time,
-                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                 ),
               ],
             ),

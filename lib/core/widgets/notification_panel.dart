@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/models/notification_model.dart';
 import 'package:ballchart/core/repositories/notification_repository.dart';
 import 'package:ballchart/features/messaging/view/conversations_list_screen.dart';
@@ -68,11 +69,11 @@ class _NotificationPanelState extends State<NotificationPanel> {
         return Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: const Color(0xFF1C1B1B),
+            color: AppColors.surface,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.5),
+                color: AppColors.cardShadow,
                 blurRadius: 20,
                 offset: const Offset(0, -5),
               ),
@@ -85,7 +86,7 @@ class _NotificationPanelState extends State<NotificationPanel> {
                 height: 4,
                 margin: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF9D8F79),
+                  color: AppColors.textMuted,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -93,14 +94,13 @@ class _NotificationPanelState extends State<NotificationPanel> {
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'NOTIFICATIONS',
+                        'Notifications',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: 'Space Grotesk',
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -110,27 +110,27 @@ class _NotificationPanelState extends State<NotificationPanel> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFF6B00).withValues(alpha: 0.2),
+                            color: AppColors.primary.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
                             '$_unreadCount new',
-                            style: const TextStyle(
-                              color: Color(0xFFFF6B00),
+                            style: TextStyle(
+                              color: AppColors.primary,
                               fontSize: 11,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
                       ),
                     TextButton(
                       onPressed: _loading ? null : _markAllAsRead,
-                      child: const Text(
+                      child: Text(
                         'Mark all read',
                         style: TextStyle(
-                          color: Color(0xFFFF6B00),
+                          color: AppColors.primary,
                           fontSize: 12,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -147,10 +147,10 @@ class _NotificationPanelState extends State<NotificationPanel> {
 
   Widget _buildBody(ScrollController scrollController) {
     if (_loading) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(24),
-          child: CircularProgressIndicator(color: Color(0xFFFF6B00)),
+          child: CircularProgressIndicator(color: AppColors.primary),
         ),
       );
     }
@@ -161,22 +161,22 @@ class _NotificationPanelState extends State<NotificationPanel> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline, color: Color(0xFF9D8F79), size: 40),
+              Icon(Icons.error_outline, color: AppColors.textMuted, size: 40),
               const SizedBox(height: 12),
               Text(
                 'Could not load notifications',
-                style: const TextStyle(color: Colors.white70, fontSize: 15),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 15),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
-              TextButton(onPressed: _load, child: const Text('Retry', style: TextStyle(color: Color(0xFFFF6B00)))),
+              TextButton(onPressed: _load, child: Text('Retry', style: TextStyle(color: AppColors.primary))),
             ],
           ),
         ),
       );
     }
     if (notifications.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(32),
           child: Column(
@@ -184,14 +184,14 @@ class _NotificationPanelState extends State<NotificationPanel> {
             children: [
               Icon(
                 Icons.notifications_none_rounded,
-                color: Color(0xFF9D8F79),
+                color: AppColors.textMuted,
                 size: 48,
               ),
               SizedBox(height: 16),
               Text(
                 'No notifications yet',
                 style: TextStyle(
-                  color: Color(0xFF9D8F79),
+                  color: AppColors.textMuted,
                   fontSize: 16,
                 ),
               ),
@@ -215,13 +215,13 @@ class _NotificationPanelState extends State<NotificationPanel> {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
         color: notification.isRead
-            ? const Color(0xFF2A2A2A).withValues(alpha: 0.5)
-            : const Color(0xFF2A2A2A),
+            ? AppColors.surfaceAlt.withValues(alpha: 0.5)
+            : AppColors.surfaceAlt,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: notification.isRead
               ? Colors.transparent
-              : const Color(0xFFFF6B00).withValues(alpha: 0.2),
+              : AppColors.primary.withValues(alpha: 0.2),
         ),
       ),
       child: ListTile(
@@ -242,8 +242,8 @@ class _NotificationPanelState extends State<NotificationPanel> {
         title: Text(
           notification.title,
           style: TextStyle(
-            color: Colors.white,
-            fontWeight: notification.isRead ? FontWeight.normal : FontWeight.bold,
+            color: AppColors.textPrimary,
+            fontWeight: notification.isRead ? FontWeight.normal : FontWeight.w600,
             fontSize: 14,
           ),
         ),
@@ -253,8 +253,8 @@ class _NotificationPanelState extends State<NotificationPanel> {
             const SizedBox(height: 4),
             Text(
               notification.message,
-              style: const TextStyle(
-                color: Color(0xFF9D8F79),
+              style: TextStyle(
+                color: AppColors.textMuted,
                 fontSize: 12,
               ),
             ),
@@ -262,8 +262,8 @@ class _NotificationPanelState extends State<NotificationPanel> {
             Text(
               _formatTimestamp(notification.timestamp),
               style: TextStyle(
-                color: const Color(0xFF9D8F79).withValues(alpha: 0.7),
-                fontSize: 10,
+                color: AppColors.textMuted.withValues(alpha: 0.7),
+                fontSize: 11,
               ),
             ),
           ],
@@ -273,8 +273,8 @@ class _NotificationPanelState extends State<NotificationPanel> {
             : Container(
                 width: 8,
                 height: 8,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFF6B00),
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -286,19 +286,19 @@ class _NotificationPanelState extends State<NotificationPanel> {
   Color _getNotificationColor(String type) {
     switch (type) {
       case 'player_joined':
-        return Colors.blue;
+        return AppColors.info;
       case 'coach_added':
-        return Colors.green;
+        return AppColors.success;
       case 'team_created':
-        return const Color(0xFFFF6B00);
+        return AppColors.primary;
       case 'battle_scheduled':
-        return Colors.orange;
+        return AppColors.primary;
       case 'strategy_added':
         return Colors.purple;
       case 'message_received':
-        return const Color(0xFF4FC3F7);
+        return AppColors.info;
       default:
-        return const Color(0xFF9D8F79);
+        return AppColors.textMuted;
     }
   }
 

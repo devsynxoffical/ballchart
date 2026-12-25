@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/widgets/user_avatar.dart';
 
 /// Network avatar with initials fallback — tuned for chat list / headers.
@@ -43,7 +44,7 @@ class MessagingAvatar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: const Color(0xFF25D366),
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF131313), width: 2),
+                border: Border.all(color: AppColors.bg, width: 2),
               ),
             ),
           ),

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:ballchart/core/utils/text_format.dart';
 import 'dart:typed_data';
 import 'dart:async';
 
@@ -28,21 +29,21 @@ class CreateTeamDialog extends StatefulWidget {
 }
 
 class _AcademyTheme {
-  static const Color primary = Color(0xFFFFDCA3);
-  static const Color primaryContainer = Color(0xFFFDB927);
-  static const Color onPrimary = Color(0xFF422D00);
-  static const Color background = Color(0xFF131313);
-  static const Color surfaceHigh = Color(0xFF2A2A2A);
-  static const Color surfaceContainer = Color(0xFF201F1F);
-  static const Color surfaceContainerLowest = Color(0xFF0E0E0E);
-  static const Color outline = Color(0xFF9D8F79);
-  static const Color outlineVariant = Color(0xFF504533);
+  static Color get primary => AppColors.primary;
+  static Color get primaryContainer => AppColors.primary;
+  static Color get onPrimary => AppColors.onPrimary;
+  static Color get background => AppColors.bg;
+  static Color get surfaceHigh => AppColors.surfaceAlt;
+  static Color get surfaceContainer => AppColors.surface;
+  static Color get surfaceContainerLowest => AppColors.bg;
+  static Color get outline => AppColors.textMuted;
+  static Color get outlineVariant => AppColors.borderStrong;
 }
 
 class _CreateTeamDialogState extends State<CreateTeamDialog> {
   final TextEditingController _nameController = TextEditingController();
   String _selectedTier = 'U-14';
-  Color _selectedColor = const Color(0xFFFDB927);
+  Color _selectedColor = AppColors.primary;
   String? _logoDataUri;
   final ImagePicker _imagePicker = ImagePicker();
   String? _selectedCoachId;
@@ -58,14 +59,14 @@ class _CreateTeamDialogState extends State<CreateTeamDialog> {
   ];
 
   final List<Color> _colors = [
-    const Color(0xFFFDB927),
-    const Color(0xFF14D7FF),
-    const Color(0xFFFF4B4B),
-    const Color(0xFF2ECC71),
+    AppColors.primary,
+    AppColors.info,
+    AppColors.danger,
+    AppColors.success,
     const Color(0xFF9B59B6),
-    const Color(0xFFE67E22),
+    AppColors.primary,
     const Color(0xFF34495E),
-    const Color(0xFFE5E2E1),
+    AppColors.textPrimary,
   ];
 
   @override
@@ -88,7 +89,7 @@ class _CreateTeamDialogState extends State<CreateTeamDialog> {
     return Dialog(
       backgroundColor: _AcademyTheme.background,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Container(
         padding: const EdgeInsets.all(24),
         child: SingleChildScrollView(
@@ -120,9 +121,9 @@ class _CreateTeamDialogState extends State<CreateTeamDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('SQUAD MANAGEMENT', style: TextStyle(color: _AcademyTheme.outline, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2)),
+        Text('Squad management', style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
         const SizedBox(height: 4),
-        const Text('Initialize New Team', style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk')),
+        Text('Initialize New Team', style: TextStyle(color: AppColors.textPrimary, fontSize: 28, fontWeight: FontWeight.w600)),
       ],
     );
   }
@@ -130,7 +131,7 @@ class _CreateTeamDialogState extends State<CreateTeamDialog> {
   Widget _buildIdentityBranding() {
     return Container(
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(color: _AcademyTheme.surfaceContainer, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: _AcademyTheme.surfaceContainer, borderRadius: BorderRadius.circular(16)),
       child: Column(
         children: [
           GestureDetector(
@@ -149,9 +150,9 @@ class _CreateTeamDialogState extends State<CreateTeamDialog> {
                       : Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.upload_file, color: _AcademyTheme.outline, size: 32),
+                            Icon(Icons.upload_file, color: _AcademyTheme.outline, size: 32),
                             const SizedBox(height: 8),
-                            const Text('UPLOAD SHIELD', style: TextStyle(color: _AcademyTheme.outline, fontSize: 8, fontWeight: FontWeight.bold)),
+                            Text('Upload shield', style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w600)),
                           ],
                         ),
                   ),
@@ -162,26 +163,26 @@ class _CreateTeamDialogState extends State<CreateTeamDialog> {
                   child: Container(
                     width: 32,
                     height: 32,
-                    decoration: const BoxDecoration(color: _AcademyTheme.primaryContainer, shape: BoxShape.circle),
-                    child: const Icon(Icons.add, color: Colors.black, size: 20),
+                    decoration: BoxDecoration(color: _AcademyTheme.primaryContainer, shape: BoxShape.circle),
+                    child: Icon(Icons.add, color: AppColors.onPrimary, size: 20),
                   ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 24),
-          const Text('Official academy insignias must be in high-resolution.', textAlign: TextAlign.center, style: TextStyle(color: _AcademyTheme.outlineVariant, fontSize: 10)),
+          Text('Official academy insignias must be in high-resolution.', textAlign: TextAlign.center, style: TextStyle(color: _AcademyTheme.outlineVariant, fontSize: 11)),
           const SizedBox(height: 24),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('SQUAD DESIGNATION', style: TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
+              Text('Squad designation', style: TextStyle(color: _AcademyTheme.primaryContainer, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
               TextField(
                 controller: _nameController,
-                style: const TextStyle(color: Colors.white, fontSize: 18),
-                decoration: const InputDecoration(
+                style: TextStyle(color: AppColors.textPrimary, fontSize: 18),
+                decoration: InputDecoration(
                   hintText: 'e.g. Golden Eagles Elite',
-                  hintStyle: TextStyle(color: Colors.white12),
+                  hintStyle: TextStyle(color: AppColors.fg(0.10)),
                   enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: _AcademyTheme.outlineVariant)),
                   focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: _AcademyTheme.primary)),
                 ),
@@ -200,7 +201,7 @@ class _CreateTeamDialogState extends State<CreateTeamDialog> {
         children: [
           Container(width: 4, height: 24, decoration: BoxDecoration(color: _AcademyTheme.primaryContainer, borderRadius: BorderRadius.circular(2))),
           const SizedBox(width: 12),
-          Text(title, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk')),
+          Text(title, style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -246,13 +247,13 @@ class _CreateTeamDialogState extends State<CreateTeamDialog> {
           children: [
             Text(
               tier['label']!, 
-              style: TextStyle(color: isSelected ? _AcademyTheme.primaryContainer : Colors.white, fontSize: 20, fontWeight: FontWeight.w900, fontFamily: 'Space Grotesk'),
+              style: TextStyle(color: isSelected ? _AcademyTheme.primaryContainer : AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w700),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             Text(
-              tier['sub']!.toUpperCase(), 
-              style: TextStyle(color: isSelected ? _AcademyTheme.primaryContainer.withOpacity(0.7) : _AcademyTheme.outline, fontSize: 8, fontWeight: FontWeight.bold),
+              tier['sub']!.displayCase, 
+              style: TextStyle(color: isSelected ? _AcademyTheme.primaryContainer.withOpacity(0.7) : _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w600),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -265,7 +266,7 @@ class _CreateTeamDialogState extends State<CreateTeamDialog> {
   Widget _buildColorSignature() {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: _AcademyTheme.surfaceContainer, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: _AcademyTheme.surfaceContainer, borderRadius: BorderRadius.circular(16)),
       child: GridView.count(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
@@ -280,10 +281,10 @@ class _CreateTeamDialogState extends State<CreateTeamDialog> {
               decoration: BoxDecoration(
                 color: color,
                 shape: BoxShape.circle,
-                border: Border.all(color: isSelected ? Colors.white : Colors.transparent, width: 3),
+                border: Border.all(color: isSelected ? AppColors.textPrimary : Colors.transparent, width: 3),
                 boxShadow: isSelected ? [BoxShadow(color: color.withOpacity(0.4), blurRadius: 10, spreadRadius: 2)] : [],
               ),
-              child: isSelected ? const Icon(Icons.check, color: Colors.white, size: 20) : null,
+              child: isSelected ? Icon(Icons.check, color: AppColors.textPrimary, size: 20) : null,
             ),
           );
         }).toList(),
@@ -302,7 +303,7 @@ class _CreateTeamDialogState extends State<CreateTeamDialog> {
             _staffSlot(
               'Head Coach',
               coach?.name,
-              coach?.role ?? 'COACH',
+              coach?.role ?? 'Coach',
               coach?.profilePic,
               () => _showStaffSelection(true),
             ),
@@ -310,7 +311,7 @@ class _CreateTeamDialogState extends State<CreateTeamDialog> {
             _staffSlot(
               'Assistant Coach',
               assistant?.name,
-              assistant?.role ?? 'ASST COACH',
+              assistant?.role ?? 'Assistant coach',
               assistant?.profilePic,
               () => _showStaffSelection(false),
             ),
@@ -332,7 +333,7 @@ class _CreateTeamDialogState extends State<CreateTeamDialog> {
           children: [
             Container(width: 40, height: 4, decoration: BoxDecoration(color: _AcademyTheme.outlineVariant, borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 24),
-            Text(isCoach ? 'SELECT HEAD COACH' : 'SELECT ASSISTANT COACH', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk')),
+            Text(isCoach ? 'Select head coach' : 'Select assistant coach', style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 24),
             Expanded(
               child: ListView.builder(
@@ -357,9 +358,9 @@ class _CreateTeamDialogState extends State<CreateTeamDialog> {
                       accentColor: _AcademyTheme.primaryContainer,
                       backgroundColor: _AcademyTheme.surfaceHigh,
                     ),
-                    title: Text(s.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                    subtitle: Text(s.role.toUpperCase(), style: const TextStyle(color: _AcademyTheme.outline, fontSize: 10)),
-                    trailing: const Icon(Icons.add_circle_outline_rounded, color: _AcademyTheme.primaryContainer),
+                    title: Text(s.name, style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                    subtitle: Text(s.role.displayCase, style: TextStyle(color: _AcademyTheme.outline, fontSize: 11)),
+                    trailing: Icon(Icons.add_circle_outline_rounded, color: _AcademyTheme.primaryContainer),
                   );
                 },
               ),
@@ -391,14 +392,14 @@ class _CreateTeamDialogState extends State<CreateTeamDialog> {
                     backgroundColor: _AcademyTheme.surfaceHigh,
                   )
                 else
-                  Container(width: 40, height: 40, decoration: BoxDecoration(color: _AcademyTheme.surfaceHigh, shape: BoxShape.circle), child: const Icon(Icons.person_add, color: _AcademyTheme.outline)),
+                  Container(width: 40, height: 40, decoration: BoxDecoration(color: _AcademyTheme.surfaceHigh, shape: BoxShape.circle), child: Icon(Icons.person_add, color: _AcademyTheme.outline)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: name != null 
-                    ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), Text(role!.toUpperCase(), style: const TextStyle(color: _AcademyTheme.outline, fontSize: 10))])
-                    : Text('Assign ${label.toLowerCase()}...', style: const TextStyle(color: _AcademyTheme.outline, fontStyle: FontStyle.italic, fontSize: 13)),
+                    ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(name, style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)), Text(role!.displayCase, style: TextStyle(color: _AcademyTheme.outline, fontSize: 11))])
+                    : Text('Assign ${label.toLowerCase()}...', style: TextStyle(color: _AcademyTheme.outline, fontStyle: FontStyle.italic, fontSize: 13)),
                 ),
-                const Icon(Icons.search, color: _AcademyTheme.outline, size: 20),
+                Icon(Icons.search, color: _AcademyTheme.outline, size: 20),
               ],
             ),
           ),
@@ -408,7 +409,7 @@ class _CreateTeamDialogState extends State<CreateTeamDialog> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               color: _AcademyTheme.background,
-              child: Text(label.toUpperCase(), style: const TextStyle(color: _AcademyTheme.outline, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1)),
+              child: Text(label.displayCase, style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
             ),
           ),
         ],
@@ -446,22 +447,22 @@ class _CreateTeamDialogState extends State<CreateTeamDialog> {
                   },
             style: ElevatedButton.styleFrom(
               backgroundColor: _selectedColor,
-              foregroundColor: _selectedColor.computeLuminance() > 0.5 ? Colors.black : Colors.white,
+              foregroundColor: _selectedColor.computeLuminance() > 0.5 ? Colors.black : AppColors.textPrimary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),
             child: _isSubmitting
-                ? const SizedBox(
+                ? SizedBox(
                     width: 22,
                     height: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.textPrimary),
                   )
-                : const Text('INITIALIZE SQUAD', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2)),
+                : const Text('Initialize squad', style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0)),
           ),
         ),
         const SizedBox(height: 12),
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('DISCARD DRAFT', style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 2)),
+          child: Text('Discard draft', style: TextStyle(color: _AcademyTheme.outline, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0)),
         ),
       ],
     );

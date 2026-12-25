@@ -1,3 +1,4 @@
+import 'package:ballchart/core/widgets/app_ui.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -131,6 +132,7 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
       setState(() => _drillRunning = false);
       return;
     }
+    if (_drillSecondsLeft == 0) _selectPreset(_selectedPresetIndex);
     setState(() => _drillRunning = true);
     _drillTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
@@ -185,71 +187,25 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
   @override
   Widget build(BuildContext context) {
     final content = SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
+      padding: const EdgeInsets.fromLTRB(kPagePadding, 12, kPagePadding, 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Editorial Header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'COURT CLOCK STUDIO',
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.1,
-                    ),
-                  ),
-                  SizedBox(height: 2),
-                  Text(
-                    'Sideline Practice Tools',
-                    style: TextStyle(
-                      color: AppColors.inkPrimary,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Text(
-                  'Q$_quarter',
-                  style: const TextStyle(
-                    color: AppColors.inkPrimary,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          const PageTitle('Court clock'),
           const SizedBox(height: 16),
 
           // Segmented Switcher
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: AppColors.surfaceSubtle,
+              color: AppColors.surfaceAlt,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: AppColors.border),
             ),
             child: Row(
               children: [
-                _buildSegmentTab(0, 'Shot Clock & Score'),
-                _buildSegmentTab(1, 'Drill Intervals'),
+                _buildSegmentTab(0, 'Shot clock'),
+                _buildSegmentTab(1, 'Drill intervals'),
               ],
             ),
           ),
@@ -264,7 +220,7 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
       return Scaffold(
         backgroundColor: AppColors.canvas,
         appBar: AppBar(
-          title: const Text('Court Clock Studio'),
+          title: const Text('Court clock'),
         ),
         body: content,
       );
@@ -285,12 +241,12 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(vertical: 11),
           decoration: BoxDecoration(
-            color: active ? AppColors.surface : Colors.transparent,
+            color: active ? AppColors.surfaceRaised : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
             boxShadow: active
                 ? [
                     BoxShadow(
-                      color: AppColors.carbon.withValues(alpha: 0.06),
+                      color: AppColors.cardShadow,
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -303,7 +259,7 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
             style: TextStyle(
               color: active ? AppColors.inkPrimary : AppColors.inkMuted,
               fontSize: 13,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -321,11 +277,12 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
           width: double.infinity,
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: AppColors.carbon,
-            borderRadius: BorderRadius.circular(24),
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border),
             boxShadow: [
               BoxShadow(
-                color: AppColors.carbon.withValues(alpha: 0.16),
+                color: AppColors.cardShadow,
                 blurRadius: 24,
                 offset: const Offset(0, 12),
               ),
@@ -337,14 +294,14 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    _shotRunning ? 'LIVE SHOT CLOCK' : 'SHOT CLOCK READY',
+                    _shotRunning ? 'Running' : 'Ready',
                     style: TextStyle(
                       color: _shotRunning
-                          ? const Color(0xFFFFB284)
-                          : Colors.white54,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2,
+                          ? AppColors.primary
+                          : AppColors.textMuted,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0,
                     ),
                   ),
                   Container(
@@ -354,7 +311,7 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
                       shape: BoxShape.circle,
                       color: _shotRunning
                           ? AppColors.primary
-                          : Colors.white24,
+                          : AppColors.fg(0.22),
                     ),
                   ),
                 ],
@@ -363,9 +320,9 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
               Text(
                 _formatShotClock(),
                 style: TextStyle(
-                  color: isUrgent ? const Color(0xFFFF4D4F) : Colors.white,
+                  color: isUrgent ? AppColors.danger : AppColors.textPrimary,
                   fontSize: 78,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: -2,
                   height: 1.0,
                 ),
@@ -382,10 +339,10 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
                         icon: Icon(_shotRunning
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded),
-                        label: Text(_shotRunning ? 'Pause' : 'Start Clock'),
+                        label: Text(_shotRunning ? 'Pause' : 'Start clock'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
+                          foregroundColor: AppColors.onPrimary,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
@@ -400,14 +357,15 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
                       child: OutlinedButton(
                         onPressed: () => _resetShotClock(24),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: Colors.white24),
+                          foregroundColor: AppColors.textPrimary,
+                          padding: EdgeInsets.zero,
+                          side: BorderSide(color: AppColors.fg(0.22)),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                         child: const Text('24s',
-                            style: TextStyle(fontWeight: FontWeight.w800)),
+                            style: TextStyle(fontWeight: FontWeight.w700)),
                       ),
                     ),
                   ),
@@ -418,14 +376,15 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
                       child: OutlinedButton(
                         onPressed: () => _resetShotClock(14),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFFFFB284),
-                          side: const BorderSide(color: Colors.white24),
+                          foregroundColor: AppColors.textPrimary,
+                          padding: EdgeInsets.zero,
+                          side: BorderSide(color: AppColors.fg(0.22)),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                         child: const Text('14s',
-                            style: TextStyle(fontWeight: FontWeight.w800)),
+                            style: TextStyle(fontWeight: FontWeight.w700)),
                       ),
                     ),
                   ),
@@ -442,7 +401,7 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.border),
           ),
           child: Column(
@@ -450,12 +409,12 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Scrimmage Scoreboard',
+                  Text(
+                    'Scoreboard',
                     style: TextStyle(
                       color: AppColors.inkPrimary,
                       fontSize: 16,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   Row(
@@ -463,20 +422,20 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
                       TextButton(
                         onPressed: () => setState(
                             () => _quarter = _quarter >= 4 ? 1 : _quarter + 1),
-                        child: Text('Next Qtr (Q$_quarter)',
-                            style: const TextStyle(
+                        child: Text('Quarter $_quarter',
+                            style: TextStyle(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 12)),
                       ),
                       IconButton(
-                        tooltip: 'Reset Scores',
+                        tooltip: 'Reset scores',
                         onPressed: () => setState(() {
                           _homeScore = 0;
                           _awayScore = 0;
                           _quarter = 1;
                         }),
-                        icon: const Icon(Icons.refresh_rounded,
+                        icon: Icon(Icons.refresh_rounded,
                             size: 18, color: AppColors.inkMuted),
                       ),
                     ],
@@ -488,7 +447,7 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
                 children: [
                   Expanded(
                     child: _buildTeamScoreColumn(
-                      label: 'HOME',
+                      label: 'Home',
                       score: _homeScore,
                       accent: AppColors.primary,
                       onAdd: (pts) => setState(() => _homeScore += pts),
@@ -502,9 +461,9 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
                   ),
                   Expanded(
                     child: _buildTeamScoreColumn(
-                      label: 'AWAY',
+                      label: 'Away',
                       score: _awayScore,
-                      accent: AppColors.carbon,
+                      accent: AppColors.textPrimary,
                       onAdd: (pts) => setState(() => _awayScore += pts),
                     ),
                   ),
@@ -527,11 +486,11 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.inkMuted,
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.0,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0,
           ),
         ),
         const SizedBox(height: 4),
@@ -540,7 +499,7 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
           style: TextStyle(
             color: accent,
             fontSize: 44,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
             letterSpacing: -1,
           ),
         ),
@@ -558,7 +517,7 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
                 borderRadius: BorderRadius.circular(10),
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                      const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
                   decoration: BoxDecoration(
                     color: AppColors.canvas,
                     borderRadius: BorderRadius.circular(10),
@@ -566,10 +525,10 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
                   ),
                   child: Text(
                     '+$pts',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.inkPrimary,
                       fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -592,8 +551,11 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
           width: double.infinity,
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: _isRestPhase ? const Color(0xFF064E3B) : AppColors.carbon,
-            borderRadius: BorderRadius.circular(24),
+            color: _isRestPhase
+                ? Color.alphaBlend(AppColors.success.withValues(alpha: 0.16), AppColors.surface)
+                : AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border),
           ),
           child: Column(
             children: [
@@ -604,25 +566,25 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.14),
+                      color: AppColors.textPrimary.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      _isRestPhase ? 'REST PHASE' : 'WORK PHASE',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.0,
+                      _isRestPhase ? 'Rest phase' : 'Work phase',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0,
                       ),
                     ),
                   ),
                   Text(
-                    'ROUND $_currentRound / ${preset.rounds}',
-                    style: const TextStyle(
-                      color: Color(0xFFFFB284),
+                    'Round $_currentRound of ${preset.rounds}',
+                    style: TextStyle(
+                      color: AppColors.primary,
                       fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -630,10 +592,10 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
               const SizedBox(height: 14),
               Text(
                 _formatMMSS(_drillSecondsLeft),
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
                   fontSize: 66,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: -1.5,
                 ),
               ),
@@ -641,7 +603,7 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
               Text(
                 preset.name,
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.78),
+                  color: AppColors.textPrimary.withValues(alpha: 0.78),
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -658,10 +620,10 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
                         icon: Icon(_drillRunning
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded),
-                        label: Text(_drillRunning ? 'Pause Drill' : 'Start Drill'),
+                        label: Text(_drillRunning ? 'Pause drill' : 'Start drill'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
+                          foregroundColor: AppColors.onPrimary,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
@@ -676,8 +638,9 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
                       child: OutlinedButton(
                         onPressed: () => _selectPreset(_selectedPresetIndex),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: Colors.white24),
+                          foregroundColor: AppColors.textPrimary,
+                          padding: EdgeInsets.zero,
+                          side: BorderSide(color: AppColors.fg(0.22)),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
@@ -694,12 +657,12 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
         ),
         const SizedBox(height: 20),
 
-        const Text(
-          'Practice Presets',
+        Text(
+          'Practice presets',
           style: TextStyle(
             color: AppColors.inkPrimary,
             fontSize: 16,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 10),
@@ -743,16 +706,16 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
                       children: [
                         Text(
                           p.name,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.inkPrimary,
                             fontSize: 14.5,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           '${p.focus} · ${p.rounds} rounds',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.inkMuted,
                             fontSize: 12,
                           ),
@@ -765,7 +728,7 @@ class _CourtTimerScreenState extends State<CourtTimerScreen> {
                     style: TextStyle(
                       color: selected ? AppColors.primary : AppColors.inkPrimary,
                       fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],

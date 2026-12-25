@@ -20,7 +20,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreenCoach> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF020617),
+      backgroundColor: AppColors.bg,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -36,25 +36,25 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreenCoach> {
                         Container(
                           width: 56,
                           height: 56,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             color: AppColors.yellow,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.edit, color: Colors.white),
+                          child: Icon(Icons.edit, color: AppColors.textPrimary),
                         ),
                         const SizedBox(height: 12),
-                        const Text(
+                        Text(
                           'Complete Your Profile',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             fontSize: 26,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
+                        Text(
                           'Help us personalize your BallChart experience',
-                          style: TextStyle(color: Colors.white60),
+                          style: TextStyle(color: AppColors.textMuted),
                         ),
                       ],
                     ),
@@ -63,18 +63,18 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreenCoach> {
                   const SizedBox(height: 30),
 
                   // Experience Level
-                  const Text('Experience Level *', style: TextStyle(color: Colors.white)),
+                  Text('Experience Level *', style: TextStyle(color: AppColors.textPrimary)),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     value: vm.experienceLevel,
-                    hint: const Text(
+                    hint: Text(
                       'Select experience level',
-                      style: TextStyle(color: Colors.white70),
+                      style: TextStyle(color: AppColors.textSecondary),
                     ),
-                    dropdownColor: const Color(0xFF1E293B),
+                    dropdownColor: AppColors.surface,
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: const Color(0xFF1E293B),
+                      fillColor: AppColors.surface,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide.none,
@@ -91,7 +91,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreenCoach> {
                   const SizedBox(height: 24),
 
                   // Sports
-                  const Text('Sport Categories *', style: TextStyle(color: Colors.white)),
+                  Text('Sport Categories *', style: TextStyle(color: AppColors.textPrimary)),
                   const SizedBox(height: 12),
                   Wrap(
                     spacing: 10,
@@ -108,7 +108,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreenCoach> {
                   const SizedBox(height: 24),
 
                   // Achievements
-                  const Text('Common Achievements (Optional)', style: TextStyle(color: Colors.white)),
+                  Text('Common Achievements (Optional)', style: TextStyle(color: AppColors.textPrimary)),
                   const SizedBox(height: 12),
                   _achievement('Certified Coach', vm),
                   _achievement('National Champion', vm),
@@ -119,17 +119,17 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreenCoach> {
                   const SizedBox(height: 20),
 
                   // Additional
-                  const Text('Additional Achievements (Optional)', style: TextStyle(color: Colors.white)),
+                  Text('Additional Achievements (Optional)', style: TextStyle(color: AppColors.textPrimary)),
                   const SizedBox(height: 8),
                   TextField(
                     controller: vm.coachAdditionalController,
                     maxLines: 4,
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: AppColors.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'E.g. Led Thunder Squad to State Championship...',
-                      hintStyle: const TextStyle(color: Colors.white38),
+                      hintStyle: TextStyle(color: AppColors.textHint),
                       filled: true,
-                      fillColor: const Color(0xFF1E293B),
+                      fillColor: AppColors.surface,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide.none,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/models/local_academy_models.dart';
 import 'package:ballchart/features/messaging/widgets/messaging_avatar.dart';
 import 'package:ballchart/features/player/view/player_detail_screen.dart';
@@ -17,7 +18,7 @@ Future<void> showChatParticipantProfileSheet(
 
   return showModalBottomSheet<void>(
     context: context,
-    backgroundColor: const Color(0xFF1E1E1E),
+    backgroundColor: AppColors.surface,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -33,7 +34,7 @@ Future<void> showChatParticipantProfileSheet(
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: AppColors.fg(0.22),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -43,8 +44,8 @@ Future<void> showChatParticipantProfileSheet(
               Text(
                 name,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
                 ),
@@ -54,9 +55,9 @@ Future<void> showChatParticipantProfileSheet(
                 Chip(
                   label: Text(
                     role.replaceAll('_', ' '),
-                    style: const TextStyle(fontSize: 12, color: Colors.white70),
+                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                   ),
-                  backgroundColor: const Color(0xFF2A2A2A),
+                  backgroundColor: AppColors.surfaceAlt,
                   side: BorderSide.none,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                 ),
@@ -65,7 +66,7 @@ Future<void> showChatParticipantProfileSheet(
                 const SizedBox(height: 12),
                 SelectableText(
                   email,
-                  style: const TextStyle(color: Colors.white54, fontSize: 14),
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 14),
                 ),
               ],
               const SizedBox(height: 24),
@@ -74,8 +75,8 @@ Future<void> showChatParticipantProfileSheet(
                   width: double.infinity,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFFF6B00),
-                      foregroundColor: Colors.black,
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.onPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     onPressed: () {

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/utils/text_format.dart';
+import 'package:ballchart/core/constants/colors.dart';
 import 'package:ballchart/core/utils/app_messenger.dart';
 import 'package:provider/provider.dart';
 
@@ -13,10 +15,10 @@ import 'package:ballchart/features/player_development/view/coach_monthly_report_
 class CoachTrainingAssignmentScreen extends StatefulWidget {
   const CoachTrainingAssignmentScreen({super.key});
 
-  static const Color primaryColor = Color(0xFFFF6B00);
-  static const Color bgColor = Color(0xFF131313);
-  static const Color surfaceHigh = Color(0xFF2A2A2A);
-  static const Color outlineColor = Color(0xFF9D8F79);
+  static Color get primaryColor => AppColors.primary;
+  static Color get bgColor => AppColors.bg;
+  static Color get surfaceHigh => AppColors.surfaceAlt;
+  static Color get outlineColor => AppColors.textMuted;
 
   @override
   State<CoachTrainingAssignmentScreen> createState() => _CoachTrainingAssignmentScreenState();
@@ -94,7 +96,7 @@ class _CoachTrainingAssignmentScreenState extends State<CoachTrainingAssignmentS
           _loading = false;
         });
         AppMessenger.showSnackBar(context, 
-          SnackBar(content: Text('$e'), backgroundColor: Colors.redAccent),
+          SnackBar(content: Text('$e'), backgroundColor: AppColors.danger),
         );
       }
     }
@@ -153,7 +155,7 @@ class _CoachTrainingAssignmentScreenState extends State<CoachTrainingAssignmentS
     } catch (e) {
       if (mounted) {
         AppMessenger.showSnackBar(context, 
-          SnackBar(content: Text('$e'), backgroundColor: Colors.redAccent),
+          SnackBar(content: Text('$e'), backgroundColor: AppColors.danger),
         );
       }
     } finally {
@@ -168,12 +170,12 @@ class _CoachTrainingAssignmentScreenState extends State<CoachTrainingAssignmentS
       backgroundColor: CoachTrainingAssignmentScreen.bgColor,
       appBar: AppBar(
         backgroundColor: CoachTrainingAssignmentScreen.bgColor,
-        title: const Text(
-          'ASSIGN TRAINING',
+        title: Text(
+          'Assign training',
           style: TextStyle(
             color: CoachTrainingAssignmentScreen.primaryColor,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 2,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0,
             fontSize: 14,
           ),
         ),
@@ -187,12 +189,12 @@ class _CoachTrainingAssignmentScreenState extends State<CoachTrainingAssignmentS
                 ),
               );
             },
-            icon: const Icon(Icons.picture_as_pdf_outlined, color: CoachTrainingAssignmentScreen.primaryColor),
+            icon: Icon(Icons.picture_as_pdf_outlined, color: CoachTrainingAssignmentScreen.primaryColor),
           ),
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: CoachTrainingAssignmentScreen.primaryColor))
+          ? Center(child: CircularProgressIndicator(color: CoachTrainingAssignmentScreen.primaryColor))
           : Consumer<AcademyProvider>(
               builder: (context, academy, _) {
                 final players = _players(academy);
@@ -211,18 +213,18 @@ class _CoachTrainingAssignmentScreenState extends State<CoachTrainingAssignmentS
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            RelentlessProgram.subtitle.toUpperCase(),
-                            style: const TextStyle(
+                            RelentlessProgram.subtitle.displayCase,
+                            style: TextStyle(
                               color: CoachTrainingAssignmentScreen.primaryColor,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1.2,
-                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0,
+                              fontSize: 11,
                             ),
                           ),
                           const SizedBox(height: 8),
-                          const Text(
+                          Text(
                             RelentlessProgram.trainingIntro,
-                            style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.35),
+                            style: TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.35),
                           ),
                         ],
                       ),
@@ -235,11 +237,11 @@ class _CoachTrainingAssignmentScreenState extends State<CoachTrainingAssignmentS
                         decoration: BoxDecoration(
                           color: CoachTrainingAssignmentScreen.surfaceHigh,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.5)),
+                          border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
                         ),
-                        child: const Text(
+                        child: Text(
                           'No players found. Add players to a team first.',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                         ),
                       ),
                     DropdownButtonFormField<String>(
@@ -251,7 +253,7 @@ class _CoachTrainingAssignmentScreenState extends State<CoachTrainingAssignmentS
                       decoration: _inputDecoration('Player'),
                       items: players
                           .map(
-                            (e) => DropdownMenuItem(value: e.key, child: Text(e.value, style: const TextStyle(color: Colors.white))),
+                            (e) => DropdownMenuItem(value: e.key, child: Text(e.value, style: TextStyle(color: AppColors.textPrimary))),
                           )
                           .toList(),
                       onChanged: (v) async {
@@ -270,7 +272,7 @@ class _CoachTrainingAssignmentScreenState extends State<CoachTrainingAssignmentS
                         dropdownColor: CoachTrainingAssignmentScreen.surfaceHigh,
                         decoration: _inputDecoration('Development area'),
                         items: RelentlessProgram.mergedFocusOptions(_catalog!.focusAreas)
-                            .map((e) => DropdownMenuItem(value: e, child: Text(e, style: const TextStyle(color: Colors.white))))
+                            .map((e) => DropdownMenuItem(value: e, child: Text(e, style: TextStyle(color: AppColors.textPrimary))))
                             .toList(),
                         onChanged: (v) => setState(() => _focus = v ?? ''),
                       ),
@@ -288,12 +290,12 @@ class _CoachTrainingAssignmentScreenState extends State<CoachTrainingAssignmentS
                           ..._catalog!.drillTemplates.map(
                             (e) => DropdownMenuItem(
                               value: e,
-                              child: Text(e, style: const TextStyle(color: Colors.white)),
+                              child: Text(e, style: TextStyle(color: AppColors.textPrimary)),
                             ),
                           ),
-                          const DropdownMenuItem(
+                          DropdownMenuItem(
                             value: _customDrillSentinel,
-                            child: Text('Custom training', style: TextStyle(color: Colors.white)),
+                            child: Text('Custom training', style: TextStyle(color: AppColors.textPrimary)),
                           ),
                         ],
                         onChanged: (v) => setState(() => _drill = v ?? ''),
@@ -302,7 +304,7 @@ class _CoachTrainingAssignmentScreenState extends State<CoachTrainingAssignmentS
                         const SizedBox(height: 12),
                         TextField(
                           controller: _customDrill,
-                          style: const TextStyle(color: Colors.white),
+                          style: TextStyle(color: AppColors.textPrimary),
                           textCapitalization: TextCapitalization.sentences,
                           decoration: _inputDecoration('Custom training name'),
                         ),
@@ -313,22 +315,22 @@ class _CoachTrainingAssignmentScreenState extends State<CoachTrainingAssignmentS
                       value: _intent,
                       dropdownColor: CoachTrainingAssignmentScreen.surfaceHigh,
                       decoration: _inputDecoration('Session intent'),
-                      items: const [
-                        DropdownMenuItem(value: 'training', child: Text('Training', style: TextStyle(color: Colors.white))),
-                        DropdownMenuItem(value: 'game_prep', child: Text('Game prep', style: TextStyle(color: Colors.white))),
-                        DropdownMenuItem(value: 'other', child: Text('Other', style: TextStyle(color: Colors.white))),
+                      items: [
+                        DropdownMenuItem(value: 'training', child: Text('Training', style: TextStyle(color: AppColors.textPrimary))),
+                        DropdownMenuItem(value: 'game_prep', child: Text('Game prep', style: TextStyle(color: AppColors.textPrimary))),
+                        DropdownMenuItem(value: 'other', child: Text('Other', style: TextStyle(color: AppColors.textPrimary))),
                       ],
                       onChanged: (v) => setState(() => _intent = v ?? 'training'),
                     ),
                     const SizedBox(height: 12),
                     ListTile(
-                      title: const Text('Due date (optional)', style: TextStyle(color: Colors.white70)),
+                      title: Text('Due date (optional)', style: TextStyle(color: AppColors.textSecondary)),
                       subtitle: Text(
                         _due == null ? 'Not set' : _due!.toLocal().toString().split(' ').take(2).join(' '),
-                        style: const TextStyle(color: Colors.white),
+                        style: TextStyle(color: AppColors.textPrimary),
                       ),
                       trailing: IconButton(
-                        icon: const Icon(Icons.calendar_today, color: CoachTrainingAssignmentScreen.primaryColor),
+                        icon: Icon(Icons.calendar_today, color: CoachTrainingAssignmentScreen.primaryColor),
                         onPressed: () async {
                           final d = await showDatePicker(
                             context: context,
@@ -342,14 +344,14 @@ class _CoachTrainingAssignmentScreenState extends State<CoachTrainingAssignmentS
                     ),
                     TextField(
                       controller: _notes,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: AppColors.textPrimary),
                       maxLines: 2,
                       decoration: _inputDecoration('Coach notes'),
                     ),
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        const Text('Points on completion', style: TextStyle(color: Colors.white70)),
+                        Text('Points on completion', style: TextStyle(color: AppColors.textSecondary)),
                         Expanded(
                           child: Slider(
                             value: _points.toDouble(),
@@ -361,40 +363,40 @@ class _CoachTrainingAssignmentScreenState extends State<CoachTrainingAssignmentS
                             onChanged: (v) => setState(() => _points = v.round()),
                           ),
                         ),
-                        Text('$_points', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                        Text('$_points', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
                       ],
                     ),
                     const SizedBox(height: 8),
                     FilledButton(
                       style: FilledButton.styleFrom(
                         backgroundColor: CoachTrainingAssignmentScreen.primaryColor,
-                        foregroundColor: Colors.black,
+                        foregroundColor: AppColors.onPrimary,
                         minimumSize: const Size(double.infinity, 48),
                       ),
                       onPressed: _saving ? null : _submit,
                       child: _saving
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 22,
                               height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary),
                             )
                           : const Text('Assign training'),
                     ),
                     const SizedBox(height: 32),
-                    const Text(
-                      'BY DEVELOPMENT AREA',
+                    Text(
+                      'By development area',
                       style: TextStyle(
                         color: CoachTrainingAssignmentScreen.outlineColor,
-                        letterSpacing: 2,
+                        letterSpacing: 0,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 8),
                     if (_assignments.isEmpty)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.all(16),
-                        child: Text('No assignments yet.', style: TextStyle(color: Colors.white38)),
+                        child: Text('No assignments yet.', style: TextStyle(color: AppColors.textHint)),
                       )
                     else
                       ...() {
@@ -412,14 +414,14 @@ class _CoachTrainingAssignmentScreenState extends State<CoachTrainingAssignmentS
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      k.toUpperCase(),
+                                      k.displayCase,
                                       style: TextStyle(
                                         color: RelentlessProgram.isStandardArea(k)
                                             ? CoachTrainingAssignmentScreen.primaryColor
                                             : CoachTrainingAssignmentScreen.outlineColor,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: 1,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0,
                                       ),
                                     ),
                                   ),
@@ -430,9 +432,9 @@ class _CoachTrainingAssignmentScreenState extends State<CoachTrainingAssignmentS
                                         border: Border.all(color: CoachTrainingAssignmentScreen.primaryColor.withValues(alpha: 0.5)),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
-                                      child: const Text(
-                                        'PDF AREA',
-                                        style: TextStyle(color: CoachTrainingAssignmentScreen.primaryColor, fontSize: 8, fontWeight: FontWeight.w800),
+                                      child: Text(
+                                        'PDF area',
+                                        style: TextStyle(color: CoachTrainingAssignmentScreen.primaryColor, fontSize: 11, fontWeight: FontWeight.w700),
                                       ),
                                     ),
                                 ],
@@ -443,8 +445,8 @@ class _CoachTrainingAssignmentScreenState extends State<CoachTrainingAssignmentS
                             widgets.add(
                               ListTile(
                                 dense: true,
-                                title: Text(a.drillName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                                subtitle: Text(a.status, style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 12)),
+                                title: Text(a.drillName, style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+                                subtitle: Text(a.status, style: TextStyle(color: AppColors.textPrimary.withValues(alpha: 0.55), fontSize: 12)),
                               ),
                             );
                           }

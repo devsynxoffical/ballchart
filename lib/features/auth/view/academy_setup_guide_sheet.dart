@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ballchart/core/constants/colors.dart';
 
 /// Post-registration setup steps — shown from Registration Success "View Guide".
 Future<void> showAcademySetupGuide(BuildContext context) {
@@ -8,10 +9,10 @@ Future<void> showAcademySetupGuide(BuildContext context) {
     backgroundColor: Colors.transparent,
     useSafeArea: true,
     builder: (ctx) {
-      const primaryColor = Color(0xFFFF6B00);
-      const bgColor = Color(0xFF0A0C10);
-      const surfaceColor = Color(0xFF1E293B);
-      const outlineColor = Color(0xFF9D8F79);
+      final primaryColor = AppColors.primary;
+      final bgColor = AppColors.bg;
+      final surfaceColor = AppColors.surface;
+      final outlineColor = AppColors.textMuted;
 
       final steps = <({String title, String body, IconData icon})>[
         (
@@ -48,7 +49,7 @@ Future<void> showAcademySetupGuide(BuildContext context) {
         maxChildSize: 0.92,
         builder: (context, scrollController) {
           return Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: surfaceColor,
               borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
@@ -67,19 +68,19 @@ Future<void> showAcademySetupGuide(BuildContext context) {
                     ),
                   ),
                 ),
-                const Text(
-                  'ACADEMY SETUP GUIDE',
+                Text(
+                  'Academy setup guide',
                   style: TextStyle(
                     color: primaryColor,
                     fontSize: 12,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 2,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0,
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Quick steps to get your academy running on BallChart.',
-                  style: TextStyle(color: Colors.white70, fontSize: 15, height: 1.4),
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 15, height: 1.4),
                 ),
                 const SizedBox(height: 24),
                 ...steps.asMap().entries.map((entry) {
@@ -107,9 +108,9 @@ Future<void> showAcademySetupGuide(BuildContext context) {
                             children: [
                               Text(
                                 '${i + 1}. ${s.title}',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w800,
+                                style: TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.w700,
                                   fontSize: 15,
                                 ),
                               ),
@@ -141,8 +142,8 @@ Future<void> showAcademySetupGuide(BuildContext context) {
                     ),
                     onPressed: () => Navigator.pop(context),
                     child: const Text(
-                      'GOT IT',
-                      style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1),
+                      'Got it',
+                      style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0),
                     ),
                   ),
                 ),
