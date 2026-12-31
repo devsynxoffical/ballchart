@@ -199,7 +199,7 @@ const joinBattle = asyncHandler(async (req, res) => {
 // @route   POST /api/battles/:id/events
 // @access  Private
 const appendBattleEvent = asyncHandler(async (req, res) => {
-    const battle = await Battle.findById(req.params.id);
+    let battle = await Battle.findById(req.params.id);
     if (!battle) {
         res.status(404);
         throw new Error('Battle not found');
@@ -222,17 +222,28 @@ const appendBattleEvent = asyncHandler(async (req, res) => {
         throw new Error('Event type is required');
     }
 
-    const meta = battle.metadata && typeof battle.metadata === 'object' ? battle.metadata : {};
-    const events = Array.isArray(meta.events) ? meta.events : [];
-    events.push({
-        id: `evt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-        at: new Date().toISOString(),
-        type: String(type),
-        payload: payload && typeof payload === 'object' ? payload : {},
-    });
-    meta.events = events;
-    battle.metadata = meta;
-    await battle.save();
+    if (!battle.metadata || typeof battle.metadata !== 'object') {
+        await Battle.updateOne({ _id: battle._id }, { $set: { metadata: {} } });
+    }
+    // Added in the database itself, so two events at the same moment both stay.
+    battle = await Battle.findByIdAndUpdate(
+        battle._id,
+        {
+            $push: {
+                'metadata.events': {
+                    id: `evt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+                    at: new Date().toISOString(),
+                    type: String(type),
+                    payload: payload && typeof payload === 'object' ? payload : {},
+                },
+            },
+        },
+        { new: true }
+    );
+    if (!battle) {
+        res.status(404);
+        throw new Error('Battle not found');
+    }
 
     emitToAcademy(req.io, academyScopeId, 'BATTLE_EVENT', { battleId: battle._id, type, academyId: academyScopeId });
 
