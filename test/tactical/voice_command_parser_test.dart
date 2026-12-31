@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ballchart/core/tactical/voice_command_parser.dart';
+import 'package:fivecourt/core/tactical/voice_command_parser.dart';
 
 void main() {
   group('parseCoachCommand', () {

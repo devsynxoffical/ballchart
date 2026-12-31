@@ -1,6 +1,6 @@
-import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../core/widgets/completeProfile_Player/ExperienceSelector.dart';

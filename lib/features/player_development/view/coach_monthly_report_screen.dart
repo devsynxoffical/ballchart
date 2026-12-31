@@ -1,24 +1,25 @@
-import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/constants/brand.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
 import 'dart:io';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-import 'package:ballchart/core/constants/relentless_program.dart';
-import 'package:ballchart/core/repositories/development_repository.dart';
-import 'package:ballchart/core/repositories/messaging_repository.dart';
-import 'package:ballchart/core/utils/coach_player_resolver.dart';
-import 'package:ballchart/core/utils/share_utils.dart';
-import 'package:ballchart/features/inbox/viewmodel/inbox_viewmodel.dart';
-import 'package:ballchart/features/management/viewmodel/academy_provider.dart';
-import 'package:ballchart/features/messaging/view/chat_screen.dart';
-import 'package:ballchart/features/player_development/view/coach_period_report_editor_screen.dart';
-import 'package:ballchart/features/player_development/view/coach_training_assignment_screen.dart';
-import 'package:ballchart/features/profile/viewmodel/profile_viewmodel.dart';
+import 'package:fivecourt/core/constants/relentless_program.dart';
+import 'package:fivecourt/core/repositories/development_repository.dart';
+import 'package:fivecourt/core/repositories/messaging_repository.dart';
+import 'package:fivecourt/core/utils/coach_player_resolver.dart';
+import 'package:fivecourt/core/utils/share_utils.dart';
+import 'package:fivecourt/features/inbox/viewmodel/inbox_viewmodel.dart';
+import 'package:fivecourt/features/management/viewmodel/academy_provider.dart';
+import 'package:fivecourt/features/messaging/view/chat_screen.dart';
+import 'package:fivecourt/features/player_development/view/coach_period_report_editor_screen.dart';
+import 'package:fivecourt/features/player_development/view/coach_training_assignment_screen.dart';
+import 'package:fivecourt/features/profile/viewmodel/profile_viewmodel.dart';
 
 /// Staff-only: pick player + month and generate the monthly development PDF.
 class CoachMonthlyReportScreen extends StatefulWidget {
@@ -166,7 +167,7 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
       context.read<InboxViewModel>().refresh();
       AppMessenger.showSnackBar(context, 
         SnackBar(
-          content: Text('Report sent in BallChart messages'),
+          content: Text('Report sent in ${Brand.name} messages'),
           backgroundColor: AppColors.success,
         ),
       );
@@ -361,7 +362,7 @@ class _CoachMonthlyReportScreenState extends State<CoachMonthlyReportScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Send puts the PDF in your BallChart chat with the player.',
+                      'Send puts the PDF in your ${Brand.name} chat with the player.',
                       style: TextStyle(
                         color: CoachTrainingAssignmentScreen.outlineColor.withValues(alpha: 0.85),
                         fontSize: 12,

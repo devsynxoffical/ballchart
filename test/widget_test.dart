@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ballchart/core/widgets/custom_button.dart';
+import 'package:fivecourt/core/widgets/custom_button.dart';
 
 void main() {
   testWidgets('CustomButton renders text and triggers onPressed', (WidgetTester tester) async {

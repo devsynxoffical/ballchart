@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/legal/app_legal_urls.dart';
-import 'package:ballchart/core/repositories/auth_repository.dart';
-import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/legal/app_legal_urls.dart';
+import 'package:fivecourt/core/repositories/auth_repository.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
 
 /// Coaches and players get a new password from their academy. Academy admins
 /// get a code by email.

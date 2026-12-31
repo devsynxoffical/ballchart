@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
-import 'package:ballchart/features/staff/service/staff_service.dart';
+import 'package:fivecourt/features/staff/service/staff_service.dart';
 
 class CreatePlayerDialog extends StatefulWidget {
   final Function(Map<String, String> player)? onPlayerCreated;

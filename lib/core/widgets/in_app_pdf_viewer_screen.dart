@@ -1,11 +1,11 @@
 import 'dart:typed_data';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:printing/printing.dart';
 
-/// In-app PDF viewer so report PDFs stay inside BallChart (no external browser).
+/// In-app PDF viewer so report PDFs stay inside FiveCourt (no external browser).
 class InAppPdfViewerScreen extends StatefulWidget {
   const InAppPdfViewerScreen({
     super.key,

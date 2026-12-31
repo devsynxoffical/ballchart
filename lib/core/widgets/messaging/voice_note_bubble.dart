@@ -1,9 +1,9 @@
 import 'dart:async';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 
 import '../../services/api_service.dart';
 import '../../services/voice_note_service.dart';

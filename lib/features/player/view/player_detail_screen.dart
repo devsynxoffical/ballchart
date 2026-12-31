@@ -1,26 +1,26 @@
-import 'package:ballchart/core/widgets/app_ui.dart';
-import 'package:ballchart/core/widgets/inbox_header_icons.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/widgets/inbox_header_icons.dart';
 import 'dart:io';
-import 'package:ballchart/core/utils/text_format.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/text_format.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 import 'package:flutter/services.dart'; // Add for Clipboard
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
-import 'package:ballchart/core/models/local_academy_models.dart';
-import 'package:ballchart/core/models/battle_model.dart';
-import 'package:ballchart/core/repositories/profile_repository.dart';
-import 'package:ballchart/core/services/api_service.dart';
-import 'package:ballchart/core/legal/app_legal_urls.dart';
-import 'package:ballchart/core/widgets/change_password_dialog.dart';
-import 'package:ballchart/core/widgets/delete_account_dialog.dart';
-import 'package:ballchart/features/auth/viewmodel/auth_viewmodel.dart';
-import 'package:ballchart/features/management/viewmodel/academy_provider.dart';
-import 'package:ballchart/features/profile/viewmodel/profile_viewmodel.dart';
-import 'package:ballchart/features/staff/service/staff_service.dart';
-import 'package:ballchart/core/widgets/square_image_crop_screen.dart';
+import 'package:fivecourt/core/models/local_academy_models.dart';
+import 'package:fivecourt/core/models/battle_model.dart';
+import 'package:fivecourt/core/repositories/profile_repository.dart';
+import 'package:fivecourt/core/services/api_service.dart';
+import 'package:fivecourt/core/legal/app_legal_urls.dart';
+import 'package:fivecourt/core/widgets/change_password_dialog.dart';
+import 'package:fivecourt/core/widgets/delete_account_dialog.dart';
+import 'package:fivecourt/features/auth/viewmodel/auth_viewmodel.dart';
+import 'package:fivecourt/features/management/viewmodel/academy_provider.dart';
+import 'package:fivecourt/features/profile/viewmodel/profile_viewmodel.dart';
+import 'package:fivecourt/features/staff/service/staff_service.dart';
+import 'package:fivecourt/core/widgets/square_image_crop_screen.dart';
 
 class PlayerDetailScreen extends StatefulWidget {
   final Player player;

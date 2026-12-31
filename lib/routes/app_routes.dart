@@ -1,16 +1,16 @@
 // app/app_routes.dart
 import 'package:flutter/material.dart';
-import 'package:ballchart/features/AppNavigator/app_navigator.dart';
-import 'package:ballchart/features/auth/completeyourprofile/coach/view/profile_coach_screen.dart';
-import 'package:ballchart/features/auth/forgotpassword/view/forgot_password_screen.dart';
-import 'package:ballchart/features/auth/view/auth_screen.dart';
-import 'package:ballchart/features/auth/view/new_password_screen.dart';
-import 'package:ballchart/features/auth/view/registration_success_screen.dart';
-import 'package:ballchart/features/court_timer/view/court_timer_screen.dart';
-import 'package:ballchart/features/login/view/login_screen.dart';
-import 'package:ballchart/features/management/view/academy_dashboard_screen.dart';
-import 'package:ballchart/features/onboarding/view/onboarding_screen.dart';
-import 'package:ballchart/features/splash/view/splash_screen.dart';
+import 'package:fivecourt/features/AppNavigator/app_navigator.dart';
+import 'package:fivecourt/features/auth/completeyourprofile/coach/view/profile_coach_screen.dart';
+import 'package:fivecourt/features/auth/forgotpassword/view/forgot_password_screen.dart';
+import 'package:fivecourt/features/auth/view/auth_screen.dart';
+import 'package:fivecourt/features/auth/view/new_password_screen.dart';
+import 'package:fivecourt/features/auth/view/registration_success_screen.dart';
+import 'package:fivecourt/features/court_timer/view/court_timer_screen.dart';
+import 'package:fivecourt/features/login/view/login_screen.dart';
+import 'package:fivecourt/features/management/view/academy_dashboard_screen.dart';
+import 'package:fivecourt/features/onboarding/view/onboarding_screen.dart';
+import 'package:fivecourt/features/splash/view/splash_screen.dart';
 
 import '../features/auth/completeyourprofile/player/view/profile_player_screen.dart';
 

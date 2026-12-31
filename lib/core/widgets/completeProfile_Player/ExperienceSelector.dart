@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 
 class ExperienceSelector extends StatelessWidget {
   final String selected;

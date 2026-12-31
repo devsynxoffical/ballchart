@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/widgets/user_avatar.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/widgets/user_avatar.dart';
 
 /// Network avatar with initials fallback — tuned for chat list / headers.
 class MessagingAvatar extends StatelessWidget {

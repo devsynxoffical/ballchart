@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'package:ballchart/app/theme_controller.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/services/api_service.dart';
-import 'package:ballchart/core/widgets/inbox_header_icons.dart';
-import 'package:ballchart/core/widgets/user_avatar.dart';
+import 'package:fivecourt/app/theme_controller.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/services/api_service.dart';
+import 'package:fivecourt/core/widgets/inbox_header_icons.dart';
+import 'package:fivecourt/core/widgets/user_avatar.dart';
 
 /// Horizontal page margin used by every top-level screen.
 const double kPagePadding = 20;

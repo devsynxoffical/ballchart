@@ -1,17 +1,17 @@
-import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 import 'package:provider/provider.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
-import 'package:ballchart/core/models/messaging_models.dart';
-import 'package:ballchart/core/repositories/messaging_repository.dart';
-import 'package:ballchart/core/services/api_service.dart';
-import 'package:ballchart/features/messaging/view/chat_safety_screens.dart';
-import 'package:ballchart/features/messaging/view/chat_screen.dart';
-import 'package:ballchart/features/messaging/widgets/messaging_avatar.dart';
-import 'package:ballchart/features/inbox/viewmodel/inbox_viewmodel.dart';
-import 'package:ballchart/features/profile/viewmodel/profile_viewmodel.dart';
+import 'package:fivecourt/core/models/messaging_models.dart';
+import 'package:fivecourt/core/repositories/messaging_repository.dart';
+import 'package:fivecourt/core/services/api_service.dart';
+import 'package:fivecourt/features/messaging/view/chat_safety_screens.dart';
+import 'package:fivecourt/features/messaging/view/chat_screen.dart';
+import 'package:fivecourt/features/messaging/widgets/messaging_avatar.dart';
+import 'package:fivecourt/features/inbox/viewmodel/inbox_viewmodel.dart';
+import 'package:fivecourt/features/profile/viewmodel/profile_viewmodel.dart';
 
 /// Inbox: lists DM threads and opens [ChatScreen].
 class ConversationsListScreen extends StatefulWidget {

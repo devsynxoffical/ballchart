@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/models/local_academy_models.dart';
-import 'package:ballchart/features/messaging/widgets/messaging_avatar.dart';
-import 'package:ballchart/features/player/view/player_detail_screen.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/models/local_academy_models.dart';
+import 'package:fivecourt/features/messaging/widgets/messaging_avatar.dart';
+import 'package:fivecourt/features/player/view/player_detail_screen.dart';
 
 /// WhatsApp-style contact sheet from chat header / avatar tap.
 Future<void> showChatParticipantProfileSheet(

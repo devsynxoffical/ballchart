@@ -1,9 +1,9 @@
-import 'package:ballchart/features/management/viewmodel/academy_provider.dart';
-import 'package:ballchart/core/utils/text_format.dart';
-import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:fivecourt/features/management/viewmodel/academy_provider.dart';
+import 'package:fivecourt/core/utils/text_format.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 
@@ -14,7 +14,7 @@ import '../../../core/utils/video_thumbnail.dart';
 import '../../../core/widgets/dialogues/CreateStrategyDialog.dart';
 import '../../../core/widgets/dialogues/strategy_creation_options_sheet.dart';
 import '../../../core/widgets/permission_wrapper.dart';
-import 'package:ballchart/features/strategy/widgets/strategy_kpis_sheet.dart';
+import 'package:fivecourt/features/strategy/widgets/strategy_kpis_sheet.dart';
 
 import '../../player_development/view/coach_training_assignment_screen.dart';
 import '../../profile/viewmodel/profile_viewmodel.dart';

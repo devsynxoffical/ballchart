@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 
 /// Shared palette for My Training, coach assign, and PDF report screens.
 abstract class PlayerDevelopmentTheme {

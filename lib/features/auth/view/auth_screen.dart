@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/legal/app_legal_urls.dart';
 import '../../../core/widgets/app_exit_scope.dart';
 import '../../auth/viewmodel/auth_viewmodel.dart';
 import 'package:provider/provider.dart';
-import 'package:ballchart/routes/routes_names.dart';
+import 'package:fivecourt/routes/routes_names.dart';
 
 class AuthScreen extends StatefulWidget {
   final String initialRole;

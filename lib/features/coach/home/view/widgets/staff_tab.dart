@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/text_format.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/features/staff/service/staff_service.dart';
+import 'package:fivecourt/core/utils/text_format.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/features/staff/service/staff_service.dart';
 import 'package:provider/provider.dart';
-import 'package:ballchart/features/profile/viewmodel/profile_viewmodel.dart';
-import 'package:ballchart/core/widgets/dialogues/CreateStaffDialog.dart';
-import 'package:ballchart/core/widgets/dialogues/CreatePlayerDialog.dart';
-import 'package:ballchart/core/models/local_academy_models.dart';
-import 'package:ballchart/features/management/viewmodel/academy_provider.dart';
+import 'package:fivecourt/features/profile/viewmodel/profile_viewmodel.dart';
+import 'package:fivecourt/core/widgets/dialogues/CreateStaffDialog.dart';
+import 'package:fivecourt/core/widgets/dialogues/CreatePlayerDialog.dart';
+import 'package:fivecourt/core/models/local_academy_models.dart';
+import 'package:fivecourt/features/management/viewmodel/academy_provider.dart';
 
 class StaffTab extends StatefulWidget {
   const StaffTab({super.key});
@@ -22,7 +22,7 @@ class _StaffTabState extends State<StaffTab> {
   bool _isLoading = true;
   String? _error;
 
-  // BallChart Design Tokens
+  // FiveCourt Design Tokens
   static Color get primaryColor => AppColors.primary;
   static Color get cardColor => AppColors.surface;
 

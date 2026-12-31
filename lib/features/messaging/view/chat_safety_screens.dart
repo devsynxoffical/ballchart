@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/models/messaging_models.dart';
-import 'package:ballchart/core/repositories/messaging_repository.dart';
-import 'package:ballchart/core/widgets/app_ui.dart';
-import 'package:ballchart/features/messaging/widgets/chat_safety.dart';
-import 'package:ballchart/features/messaging/widgets/messaging_avatar.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/models/messaging_models.dart';
+import 'package:fivecourt/core/repositories/messaging_repository.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
+import 'package:fivecourt/features/messaging/widgets/chat_safety.dart';
+import 'package:fivecourt/features/messaging/widgets/messaging_avatar.dart';
 
 /// Messages that members of the academy reported. Academy admins only.
 class ReportedMessagesScreen extends StatelessWidget {

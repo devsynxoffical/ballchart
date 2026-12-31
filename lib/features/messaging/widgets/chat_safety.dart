@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 
 const Map<String, String> kReportReasons = {
   'harassment': 'Bullying or harassment',

@@ -1,4 +1,4 @@
-import 'package:ballchart/features/management/viewmodel/academy_provider.dart';
+import 'package:fivecourt/features/management/viewmodel/academy_provider.dart';
 
 /// Players a coach can assign training or generate reports for.
 /// Prefers coach dashboard teams; falls back to academy overview teams.

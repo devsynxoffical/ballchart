@@ -51,11 +51,11 @@ app.get('/uploads/media/:id.:ext', serveMedia);
 app.get('/uploads/media/:id', serveMedia);
 
 app.get('/', (_req, res) => {
-    res.send('BallChart Backend is running!');
+    res.send('FiveCourt Backend is running!');
 });
 
 app.get('/health', (_req, res) => {
-    res.status(200).json({ ok: true, service: 'ballchart-api' });
+    res.status(200).json({ ok: true, service: 'fivecourt-api' });
 });
 
 app.use('/api/auth', require('./routes/authRoutes'));

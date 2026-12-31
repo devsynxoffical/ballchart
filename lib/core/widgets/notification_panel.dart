@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/models/notification_model.dart';
-import 'package:ballchart/core/repositories/notification_repository.dart';
-import 'package:ballchart/features/messaging/view/conversations_list_screen.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/models/notification_model.dart';
+import 'package:fivecourt/core/repositories/notification_repository.dart';
+import 'package:fivecourt/features/messaging/view/conversations_list_screen.dart';
 
 /// Opens the notifications bottom sheet (used from academy dashboard, coach home, player home).
 Future<void> showNotificationPanel(BuildContext context) {

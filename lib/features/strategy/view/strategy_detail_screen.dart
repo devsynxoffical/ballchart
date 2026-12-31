@@ -1,9 +1,10 @@
-import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/constants/brand.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
 import 'dart:io';
-import 'package:ballchart/core/utils/text_format.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/text_format.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -487,7 +488,7 @@ Future<void> shareStrategyAsPdf(BuildContext context, StrategyModel strategy) as
         .replaceAll(RegExp(r'[^\w\s-]'), '')
         .trim()
         .replaceAll(RegExp(r'\s+'), '_');
-    final fileName = 'BallChart_Strategy_${safeName.isEmpty ? 'Report' : safeName}.pdf';
+    final fileName = '${Brand.name}_Strategy_${safeName.isEmpty ? 'Report' : safeName}.pdf';
     final file = File('${tempDir.path}/$fileName');
     await file.writeAsBytes(pdfBytes);
 
@@ -495,8 +496,8 @@ Future<void> shareStrategyAsPdf(BuildContext context, StrategyModel strategy) as
     await shareFiles(
       context,
       files: [XFile(file.path)],
-      text: 'BallChart Strategy: ${strategy.title}\nCategory: ${BasketballStrategy.categoryLabel(strategy.category)}',
-      subject: 'BallChart Strategy: ${strategy.title}',
+      text: '${Brand.name} Strategy: ${strategy.title}\nCategory: ${BasketballStrategy.categoryLabel(strategy.category)}',
+      subject: '${Brand.name} Strategy: ${strategy.title}',
     );
   } catch (e) {
     if (context.mounted) {

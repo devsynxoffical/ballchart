@@ -1,8 +1,8 @@
-import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/text_format.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/utils/text_format.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -14,7 +14,7 @@ import '../../../core/services/api_service.dart';
 import '../../../core/utils/video_thumbnail.dart';
 import '../../../core/widgets/dialogues/CreateStrategyDialog.dart';
 import '../../../core/widgets/dialogues/strategy_creation_options_sheet.dart';
-import 'package:ballchart/core/repositories/development_repository.dart';
+import 'package:fivecourt/core/repositories/development_repository.dart';
 
 import '../../management/viewmodel/academy_provider.dart';
 import '../../player_development/view/my_development_screen.dart';

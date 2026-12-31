@@ -27,7 +27,7 @@ export const AuthProvider = ({ children }) => {
             const response = await api.post('/auth/admin/login', { email, password });
             const { token, ...userData } = response.data;
             if (userData.isPlatformAdmin === false) {
-                return { success: false, message: 'This account cannot manage BallChart. Academy admins use the app.' };
+                return { success: false, message: 'This account cannot manage FiveCourt. Academy admins use the app.' };
             }
 
             localStorage.setItem('adminToken', token);

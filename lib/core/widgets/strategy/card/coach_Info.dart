@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/widgets/strategy/card/role_Badge.dart';
-import 'package:ballchart/core/widgets/user_avatar.dart';
+import 'package:fivecourt/core/widgets/strategy/card/role_Badge.dart';
+import 'package:fivecourt/core/widgets/user_avatar.dart';
 
 import '../../../constants/colors.dart';
 

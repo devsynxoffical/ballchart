@@ -1,12 +1,12 @@
-import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/features/court_timer/court_clocks.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/features/court_timer/court_clocks.dart';
 
-/// BallChart Pro — Court Clock, Shot-Clock & Practice Drill Interval Studio
+/// FiveCourt — Court Clock, Shot-Clock & Practice Drill Interval Studio
 class CourtTimerScreen extends StatefulWidget {
   final bool showAppBar;
   const CourtTimerScreen({super.key, this.showAppBar = false});

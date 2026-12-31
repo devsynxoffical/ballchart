@@ -1,11 +1,12 @@
-import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/constants/brand.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
 import 'dart:async' show unawaited;
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 import 'dart:math' show sin, pi;
 
 import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 import 'package:flutter/services.dart' show MissingPluginException, HapticFeedback;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
@@ -375,8 +376,8 @@ class _TacticalLabScreenState extends State<TacticalLabScreen> with SingleTicker
         backgroundColor: _surface,
         title: Text('Microphone access needed', style: TextStyle(color: AppColors.textPrimary)),
         content: Text(
-          'BallChart needs the microphone for voice commands. '
-          'Open Settings and turn on Microphone for BallChart.',
+          '${Brand.name} needs the microphone for voice commands. '
+          'Open Settings and turn on Microphone for ${Brand.name}.',
           style: TextStyle(color: AppColors.textSecondary),
         ),
         actions: [

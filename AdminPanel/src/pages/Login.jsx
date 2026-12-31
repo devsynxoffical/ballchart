@@ -47,16 +47,16 @@ const Login = () => {
                     <motion.div
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
-                        className="w-20 h-20 bg-primary rounded-full mx-auto mb-4 flex items-center justify-center shadow-glow"
+                        className="w-20 h-20 mx-auto mb-4"
                     >
-                        <span className="text-3xl font-heading font-bold text-white">B</span>
+                        <img src="/favicon.png" alt="" className="w-full h-full rounded-2xl" />
                     </motion.div>
                     <motion.h1
                         initial={{ scale: 0.9 }}
                         animate={{ scale: 1 }}
                         className="text-4xl font-heading font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary to-yellow-500 mb-2"
                     >
-                        BALLCHART
+                        FIVECOURT
                     </motion.h1>
                     <p className="text-text-muted">Admin Access Portal</p>
                 </div>
@@ -71,7 +71,7 @@ const Login = () => {
                     <div className="relative">
                         <Input
                             type="email"
-                            placeholder="admin@ballchart.com"
+                            placeholder="admin@fivecourt.com"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             required

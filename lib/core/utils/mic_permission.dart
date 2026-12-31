@@ -1,3 +1,4 @@
+import 'package:fivecourt/core/constants/brand.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:permission_handler/permission_handler.dart';
 
@@ -34,7 +35,7 @@ Future<MicPermissionResult> ensureVoicePermissions() async {
     return const MicPermissionResult(
       granted: false,
       openSettings: true,
-      message: 'Microphone access is blocked. Open Settings and allow BallChart to use the Microphone.',
+      message: 'Microphone access is blocked. Open Settings and allow ${Brand.name} to use the Microphone.',
     );
   }
 

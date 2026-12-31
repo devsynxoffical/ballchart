@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/widgets/dialogues/CreatePlayerDialog.dart';
-import 'package:ballchart/core/widgets/dialogues/SelectCoachDialog.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/widgets/dialogues/CreatePlayerDialog.dart';
+import 'package:fivecourt/core/widgets/dialogues/SelectCoachDialog.dart';
 
 class HierarchyManagementWidget extends StatefulWidget {
   final Function(Map<String, String> player)? onPlayerAdded;

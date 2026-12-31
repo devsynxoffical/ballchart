@@ -53,7 +53,7 @@ const compactCommand = (steps) => steps.map((step) => {
     return `${actor} ${step.kind}${target}`;
 }).join(' → ');
 
-const SYSTEM_PROMPT = `You convert a basketball coach's natural-language instruction into BallChart play steps.
+const SYSTEM_PROMPT = `You convert a basketball coach's natural-language instruction into FiveCourt play steps.
 Return JSON only with {"steps":[...],"confidence":0.0-1.0}.
 Players P1-P5 are offense; D1-D5 are defense. Preserve spoken order and implied possession.
 Allowed kind values: ${[...ALLOWED_KINDS].join(', ')}.
@@ -84,7 +84,7 @@ const callGemini = async (command) => {
     return response.data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
 };
 
-// @desc Convert natural coaching language into BallChart animation steps
+// @desc Convert natural coaching language into FiveCourt animation steps
 // @route POST /api/tactical/parse-command
 // @access Private
 const parseCommand = asyncHandler(async (req, res) => {

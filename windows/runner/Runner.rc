@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.devsynx" "\0"
-            VALUE "FileDescription", "BallChart" "\0"
+            VALUE "FileDescription", "FiveCourt" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "ballchart" "\0"
+            VALUE "InternalName", "fivecourt" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.devsynx. All rights reserved." "\0"
-            VALUE "OriginalFilename", "ballchart.exe" "\0"
-            VALUE "ProductName", "BallChart" "\0"
+            VALUE "OriginalFilename", "fivecourt.exe" "\0"
+            VALUE "ProductName", "FiveCourt" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

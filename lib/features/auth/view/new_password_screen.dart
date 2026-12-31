@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/repositories/profile_repository.dart';
-import 'package:ballchart/features/auth/viewmodel/auth_viewmodel.dart';
-import 'package:ballchart/features/profile/viewmodel/profile_viewmodel.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/repositories/profile_repository.dart';
+import 'package:fivecourt/features/auth/viewmodel/auth_viewmodel.dart';
+import 'package:fivecourt/features/profile/viewmodel/profile_viewmodel.dart';
 
 /// Shown after signing in with a password that somebody else set.
 class NewPasswordScreen extends StatefulWidget {

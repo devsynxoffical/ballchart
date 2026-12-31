@@ -1,5 +1,6 @@
+import 'package:fivecourt/core/constants/brand.dart';
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 
 /// Post-registration setup steps — shown from Registration Success "View Guide".
 Future<void> showAcademySetupGuide(BuildContext context) {
@@ -79,7 +80,7 @@ Future<void> showAcademySetupGuide(BuildContext context) {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Quick steps to get your academy running on BallChart.',
+                  'Quick steps to get your academy running on ${Brand.name}.',
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 15, height: 1.4),
                 ),
                 const SizedBox(height: 24),

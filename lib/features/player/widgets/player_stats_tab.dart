@@ -1,14 +1,14 @@
-import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/text_format.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/text_format.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 import 'package:provider/provider.dart';
-import 'package:ballchart/core/constants/relentless_program.dart';
-import 'package:ballchart/core/models/development_models.dart';
-import 'package:ballchart/core/repositories/development_repository.dart';
-import 'package:ballchart/core/widgets/user_avatar.dart';
-import 'package:ballchart/features/player_development/view/my_development_screen.dart';
-import 'package:ballchart/features/player_development/view/training_completion_report_screen.dart';
+import 'package:fivecourt/core/constants/relentless_program.dart';
+import 'package:fivecourt/core/models/development_models.dart';
+import 'package:fivecourt/core/repositories/development_repository.dart';
+import 'package:fivecourt/core/widgets/user_avatar.dart';
+import 'package:fivecourt/features/player_development/view/my_development_screen.dart';
+import 'package:fivecourt/features/player_development/view/training_completion_report_screen.dart';
 import '../../management/viewmodel/academy_provider.dart';
 
 class PlayerStatsTab extends StatefulWidget {

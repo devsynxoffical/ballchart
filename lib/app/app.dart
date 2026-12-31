@@ -1,13 +1,14 @@
+import 'package:fivecourt/core/constants/brand.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:ballchart/app/theme.dart';
-import 'package:ballchart/app/theme_controller.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/services/api_service.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
-import 'package:ballchart/features/auth/viewmodel/auth_viewmodel.dart';
-import 'package:ballchart/features/splash/view/splash_screen.dart';
+import 'package:fivecourt/app/theme.dart';
+import 'package:fivecourt/app/theme_controller.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/services/api_service.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
+import 'package:fivecourt/features/auth/viewmodel/auth_viewmodel.dart';
+import 'package:fivecourt/features/splash/view/splash_screen.dart';
 
 import '../routes/app_routes.dart';
 
@@ -95,7 +96,7 @@ class _MyAppState extends State<MyApp> {
     }
 
     return MaterialApp(
-      title: 'BallChart Pro',
+      title: Brand.name,
       debugShowCheckedModeBanner: false,
       navigatorKey: _navigatorKey,
       theme: AppTheme.of(palette),

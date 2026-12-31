@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 void main() async {
   const baseUrl = 'https://ballchart-production.up.railway.app';
   
-  print('🧪 TESTING COMPLETE BALLCHART APP FLOW');
+  print('🧪 TESTING COMPLETE FIVECOURT APP FLOW');
   print('=' * 50);
   
   // Test 1: Server Connectivity
@@ -160,5 +160,5 @@ void main() async {
   print('4. Test real-time updates with multiple users');
   print('5. Verify permission-based access control');
   
-  print('\n🚀 BallChart is ready for production use!');
+  print('\n🚀 FiveCourt is ready for production use!');
 }

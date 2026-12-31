@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/repositories/profile_repository.dart';
+import 'package:fivecourt/core/repositories/profile_repository.dart';
 import '../../../../core/utils/user_friendly_errors.dart';
 import '../../../../routes/routes_names.dart';
 import 'package:provider/provider.dart';

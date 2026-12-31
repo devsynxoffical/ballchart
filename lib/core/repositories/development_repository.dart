@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:ballchart/core/models/development_models.dart';
-import 'package:ballchart/core/services/api_service.dart';
+import 'package:fivecourt/core/models/development_models.dart';
+import 'package:fivecourt/core/services/api_service.dart';
 
 class DevelopmentRepository {
   final ApiService _api = ApiService();

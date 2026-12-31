@@ -1,11 +1,11 @@
-import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
-import 'package:ballchart/core/constants/relentless_program.dart';
-import 'package:ballchart/core/models/development_models.dart';
-import 'package:ballchart/core/repositories/development_repository.dart';
-import 'package:ballchart/features/player_development/player_development_theme.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/constants/relentless_program.dart';
+import 'package:fivecourt/core/models/development_models.dart';
+import 'package:fivecourt/core/repositories/development_repository.dart';
+import 'package:fivecourt/features/player_development/player_development_theme.dart';
 
 /// Staff: edit Relentless-style period report (ratings, insights, summary, goals).
 class CoachPeriodReportEditorScreen extends StatefulWidget {

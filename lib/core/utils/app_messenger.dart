@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/text_format.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/text_format.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 
 /// App-wide message popups (replaces bottom SnackBars).
 enum AppMessageKind { error, success, info, warning }
@@ -46,7 +46,7 @@ class AppMessenger {
   }
 
   /// Drop-in replacement for [ScaffoldMessengerState.showSnackBar].
-  /// Converts SnackBar visuals into a centered BallChart popup.
+  /// Converts SnackBar visuals into a centered FiveCourt popup.
   static void showSnackBar(BuildContext context, SnackBar snackBar) {
     if (!context.mounted) return;
 
@@ -129,7 +129,7 @@ class AppMessenger {
     final g = color.g;
     final b = color.b;
 
-    // BallChart gold / yellow → success (check before any red heuristic).
+    // FiveCourt gold / yellow → success (check before any red heuristic).
     if (r > 0.5 && g > 0.5 && b < 0.4) {
       return AppMessageKind.success;
     }

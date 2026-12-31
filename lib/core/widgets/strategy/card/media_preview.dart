@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/widgets/strategy/card/strategy_card.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/widgets/strategy/card/strategy_card.dart';
 
 class MediaPreview extends StatelessWidget {
   final StrategyMedia type;

@@ -1,16 +1,16 @@
-import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/text_format.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/utils/text_format.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 import 'package:provider/provider.dart';
 
-import 'package:ballchart/core/constants/relentless_program.dart';
-import 'package:ballchart/core/models/development_models.dart';
-import 'package:ballchart/core/repositories/development_repository.dart';
-import 'package:ballchart/core/utils/coach_player_resolver.dart';
-import 'package:ballchart/features/management/viewmodel/academy_provider.dart';
-import 'package:ballchart/features/player_development/view/coach_monthly_report_screen.dart';
+import 'package:fivecourt/core/constants/relentless_program.dart';
+import 'package:fivecourt/core/models/development_models.dart';
+import 'package:fivecourt/core/repositories/development_repository.dart';
+import 'package:fivecourt/core/utils/coach_player_resolver.dart';
+import 'package:fivecourt/features/management/viewmodel/academy_provider.dart';
+import 'package:fivecourt/features/player_development/view/coach_monthly_report_screen.dart';
 
 /// Coach/admin: assign training. Monthly PDF is opened from the app bar (PDF icon).
 class CoachTrainingAssignmentScreen extends StatefulWidget {

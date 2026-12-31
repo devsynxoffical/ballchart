@@ -162,7 +162,7 @@ function drawPageChrome(doc, fonts, pageIndex, pageCount, meta) {
         doc.rect(0, 6, width, 3).fill(C.gold);
         doc.restore();
         chromeText(doc, fonts.bold, 7.5, C.soft,
-            'BALLCHART  \xB7  PERFORMANCE REPORT', 40, 17,
+            'FIVECOURT  \xB7  PERFORMANCE REPORT', 40, 17,
             { width: width - 80, align: 'left', characterSpacing: 0.7 });
         chromeText(doc, fonts.regular, 7.5, C.muted,
             meta.playerName, 40, 17,
@@ -175,7 +175,7 @@ function drawPageChrome(doc, fonts, pageIndex, pageCount, meta) {
         .strokeColor(C.line).lineWidth(0.6).stroke();
     doc.restore();
     chromeText(doc, fonts.regular, 7.5, C.soft,
-        'BallChart \xB7 Confidential Athlete Performance Report',
+        'FiveCourt \xB7 Confidential Athlete Performance Report',
         40, footerY, { width: width - 160, align: 'left' });
     chromeText(doc, fonts.regular, 7.5, C.muted,
         `Page ${pageIndex + 1} of ${pageCount}`,
@@ -198,7 +198,7 @@ function drawHeader(doc, fonts, meta) {
         try { doc.image(logoPath, width - 95, 16, { width: 52 }); } catch (_) {}
     }
 
-    staticText(doc, fonts.bold, 8, C.gold, 'BALLCHART', 40, 18,
+    staticText(doc, fonts.bold, 8, C.gold, 'FIVECOURT', 40, 18,
         { characterSpacing: 1.8 });
     staticText(doc, fonts.bold, 6, '#94A3B8', 'ATHLETE DEVELOPMENT NETWORK', 40, 30,
         { characterSpacing: 1 });
@@ -457,7 +457,7 @@ function drawSignatureBlock(doc, fonts) {
     doc.moveTo(x, y + 38).lineTo(x + colW, y + 38).strokeColor(C.soft).lineWidth(0.7).stroke();
     doc.restore();
     staticText(doc, fonts.bold, 8, C.header, 'HEAD COACH SIGNATURE', x, y + 44);
-    staticText(doc, fonts.regular, 7, C.soft, 'BallChart Certified Academy Staff', x, y + 54);
+    staticText(doc, fonts.regular, 7, C.soft, 'FiveCourt Certified Academy Staff', x, y + 54);
 
     const rightX = x + colW + 40;
     doc.save();
@@ -483,7 +483,7 @@ function buildPerformanceReportPdf(report, playerName, areas) {
             autoFirstPage: true,
             info: {
                 Title: 'Performance Development Report',
-                Author: 'BallChart',
+                Author: 'FiveCourt',
                 Subject: `Development report for ${playerName}`,
             },
         });
@@ -537,7 +537,7 @@ function buildPerformanceReportPdf(report, playerName, areas) {
         ensureSpace(doc, 52);
         const cx = 40, cy = doc.y + 4, cw = doc.page.width - 80;
         drawRoundedRect(doc, cx, cy, cw, 40, 8, C.header, null);
-        staticText(doc, fonts.bold, 8.5, C.gold, 'BALLCHART', cx + 18, cy + 10,
+        staticText(doc, fonts.bold, 8.5, C.gold, 'FIVECOURT', cx + 18, cy + 10,
             { characterSpacing: 1.4 });
         staticText(doc, fonts.regular, 7.5, '#94A3B8',
             'Train with intent. Measure progress. Raise the standard.',
@@ -560,7 +560,7 @@ function buildAssignmentCompletionPdf(assignment) {
             size: 'A4',
             margin: 40,
             bufferPages: true,
-            info: { Title: 'Training Completion Report', Author: 'BallChart' },
+            info: { Title: 'Training Completion Report', Author: 'FiveCourt' },
         });
         const fonts = applyReportFonts(doc);
         const chunks = [];
@@ -575,7 +575,7 @@ function buildAssignmentCompletionPdf(assignment) {
         doc.rect(0, 0, width, 108).fill(C.header);
         doc.rect(0, 108, width, 3).fill(C.gold);
         doc.restore();
-        staticText(doc, fonts.bold, 8.5, C.gold, 'BALLCHART', 40, 26, { characterSpacing: 1.8 });
+        staticText(doc, fonts.bold, 8.5, C.gold, 'FIVECOURT', 40, 26, { characterSpacing: 1.8 });
         staticText(doc, fonts.bold, 17, C.white, 'Training Assignment Completion', 40, 44);
         staticText(doc, fonts.regular, 8, '#CBD5E1', 'Official completion validation record', 40, 72);
 

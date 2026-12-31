@@ -1,18 +1,18 @@
-import 'package:ballchart/core/widgets/user_avatar.dart';
-import 'package:ballchart/core/widgets/app_ui.dart';
-import 'package:ballchart/core/widgets/inbox_header_icons.dart';
+import 'package:fivecourt/core/widgets/user_avatar.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/widgets/inbox_header_icons.dart';
 import 'dart:convert';
-import 'package:ballchart/core/utils/text_format.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/text_format.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
-import 'package:ballchart/features/player/view/player_detail_screen.dart';
-import 'package:ballchart/core/widgets/dialogues/CreatePlayerDialog.dart';
-import 'package:ballchart/features/management/viewmodel/academy_provider.dart';
-import 'package:ballchart/core/services/api_service.dart';
+import 'package:fivecourt/features/player/view/player_detail_screen.dart';
+import 'package:fivecourt/core/widgets/dialogues/CreatePlayerDialog.dart';
+import 'package:fivecourt/features/management/viewmodel/academy_provider.dart';
+import 'package:fivecourt/core/services/api_service.dart';
 import '../../../../core/models/local_academy_models.dart';
 
 String _formatDivisionLabel(String ageGroup) {
@@ -32,7 +32,7 @@ class TeamDetailScreen extends StatefulWidget {
 }
 
 class _AcademyTheme {
-  // BallChart Redesign Tokens - Same as Admin Panel
+  // FiveCourt Redesign Tokens - Same as Admin Panel
   static Color get primaryColor => AppColors.primary;
   static Color get bgColor => AppColors.bg;
   static Color get surfaceContainer => AppColors.surface;

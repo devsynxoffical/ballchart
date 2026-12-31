@@ -1,11 +1,12 @@
+import 'package:fivecourt/core/constants/brand.dart';
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 import 'package:provider/provider.dart';
 import '../../auth/viewmodel/auth_viewmodel.dart';
-import 'package:ballchart/features/login/viewmodel/login_viewmodel.dart';
-import 'package:ballchart/core/legal/app_legal_urls.dart';
-import 'package:ballchart/core/widgets/app_exit_scope.dart';
+import 'package:fivecourt/features/login/viewmodel/login_viewmodel.dart';
+import 'package:fivecourt/core/legal/app_legal_urls.dart';
+import 'package:fivecourt/core/widgets/app_exit_scope.dart';
 import '../../../routes/routes_names.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -58,7 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          'BallChart',
+                          Brand.name,
                           style: TextStyle(
                             color: AppColors.inkPrimary,
                             fontSize: 20,
@@ -122,7 +123,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 8),
                       _buildTextField(
                         controller: _emailController,
-                        hintText: 'coach@ballchart.com',
+                        hintText: 'coach@${Brand.domain}',
                         icon: Icons.mail_outline_rounded,
                         keyboardType: TextInputType.emailAddress,
                       ),

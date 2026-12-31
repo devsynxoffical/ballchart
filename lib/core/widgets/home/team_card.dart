@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/text_format.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/text_format.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 
 class TeamCard extends StatelessWidget {
   final String title;
@@ -16,7 +16,7 @@ class TeamCard extends StatelessWidget {
     required this.iconBg,
   });
 
-  // BallChart Design Tokens
+  // FiveCourt Design Tokens
   static Color get primaryColor => AppColors.primary;
   static Color get cardColor => AppColors.surface;
 

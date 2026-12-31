@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/widgets/app_ui.dart';
-import 'package:ballchart/core/widgets/user_avatar.dart';
-import 'package:ballchart/core/utils/text_format.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
-import 'package:ballchart/core/widgets/dialogues/CreateTeamDialog.dart';
-import 'package:ballchart/features/coach/team_details/view/team_detail_screen.dart';
-import 'package:ballchart/features/player_development/view/coach_training_assignment_screen.dart';
-import 'package:ballchart/core/models/battle_model.dart';
-import 'package:ballchart/core/models/local_academy_models.dart';
-import 'package:ballchart/core/services/api_service.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/widgets/user_avatar.dart';
+import 'package:fivecourt/core/utils/text_format.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/widgets/dialogues/CreateTeamDialog.dart';
+import 'package:fivecourt/features/coach/team_details/view/team_detail_screen.dart';
+import 'package:fivecourt/features/player_development/view/coach_training_assignment_screen.dart';
+import 'package:fivecourt/core/models/battle_model.dart';
+import 'package:fivecourt/core/models/local_academy_models.dart';
+import 'package:fivecourt/core/services/api_service.dart';
 import '../../../../management/viewmodel/academy_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -21,7 +21,7 @@ class TeamsTab extends StatefulWidget {
 }
 
 class _TeamsTabState extends State<TeamsTab> {
-  // BallChart Redesign Tokens - Same as Admin Panel
+  // FiveCourt Redesign Tokens - Same as Admin Panel
   static Color get primaryColor => AppColors.primary;
   static Color get surfaceHigh => AppColors.surfaceAlt;
   static Color get outlineColor => AppColors.textMuted;

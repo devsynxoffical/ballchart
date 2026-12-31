@@ -1,4 +1,4 @@
-import 'package:ballchart/features/court_timer/court_clocks.dart';
+import 'package:fivecourt/features/court_timer/court_clocks.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,15 +1,15 @@
-import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/text_format.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
-import 'package:ballchart/core/widgets/user_avatar.dart';
+import 'package:fivecourt/core/utils/text_format.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/widgets/user_avatar.dart';
 import 'package:provider/provider.dart';
 
-import 'package:ballchart/core/models/battle_model.dart';
-import 'package:ballchart/features/battle/viewmodel/battle_viewmodel.dart';
-import 'package:ballchart/features/profile/viewmodel/profile_viewmodel.dart';
-import 'package:ballchart/features/tactics/view/tactical_lab_screen.dart';
+import 'package:fivecourt/core/models/battle_model.dart';
+import 'package:fivecourt/features/battle/viewmodel/battle_viewmodel.dart';
+import 'package:fivecourt/features/profile/viewmodel/profile_viewmodel.dart';
+import 'package:fivecourt/features/tactics/view/tactical_lab_screen.dart';
 
 /// Game hub + play-by-play for one scheduled game (join, roster, tactical lab).
 Future<void> showBattleHubBottomSheet(

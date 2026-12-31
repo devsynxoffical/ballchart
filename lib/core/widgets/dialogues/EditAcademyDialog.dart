@@ -1,10 +1,10 @@
 import 'dart:convert';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:ballchart/features/management/viewmodel/academy_provider.dart';
+import 'package:fivecourt/features/management/viewmodel/academy_provider.dart';
 
 class EditAcademyDialog extends StatefulWidget {
   final String currentName;

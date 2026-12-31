@@ -1,18 +1,19 @@
+import 'package:fivecourt/core/constants/brand.dart';
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Public legal documents on [ballchart.com](https://ballchart.com).
+/// Public legal documents on the website in [Brand].
 abstract final class AppLegalUrls {
-  static Uri get privacyPolicy => Uri.parse('https://ballchart.com/privacy-policy');
-  static Uri get termsOfService => Uri.parse('https://ballchart.com/terms-of-service');
+  static Uri get privacyPolicy => Uri.parse('${Brand.website}/privacy-policy');
+  static Uri get termsOfService => Uri.parse('${Brand.website}/terms-of-service');
 
   static Future<void> openPrivacy(BuildContext context) => _open(context, privacyPolicy);
   static Future<void> openTerms(BuildContext context) => _open(context, termsOfService);
 
-  /// Until a support mailbox is confirmed, help runs through the website.
-  static Uri get support => Uri.parse('https://ballchart.com');
+  /// Help and the support address are on this page of the website.
+  static Uri get support => Uri.parse('${Brand.website}/support');
 
   static Future<void> contactSupport(BuildContext context) => _open(context, support);
 

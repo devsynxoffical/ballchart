@@ -119,7 +119,7 @@ class AppPalette {
   );
 }
 
-/// BallChart design tokens. Values follow the active [AppPalette]; the theme
+/// FiveCourt design tokens. Values follow the active [AppPalette]; the theme
 /// controller calls [AppColors.apply] to switch palettes.
 class AppColors {
   AppColors._();

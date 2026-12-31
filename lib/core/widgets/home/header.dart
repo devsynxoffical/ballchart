@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/text_format.dart';
+import 'package:fivecourt/core/utils/text_format.dart';
 import 'package:provider/provider.dart';
 import '../../../features/profile/viewmodel/profile_viewmodel.dart';
 import '../../constants/colors.dart';

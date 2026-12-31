@@ -20,8 +20,8 @@ const send = async (method, path, body, token) => {
 };
 
 (async () => {
-    const email = 'admin.review@ballchart.com';
-    const academyName = 'BallChart Review Academy';
+    const email = 'admin.review@fivecourt.com';
+    const academyName = 'FiveCourt Review Academy';
     await send('POST', '/auth/admin/signup', { username: 'Review Admin', email, password, academyName }).catch((e) =>
         console.log(e.message)
     );
@@ -30,13 +30,13 @@ const send = async (method, path, body, token) => {
     await send(
         'POST',
         '/auth/staff/create',
-        { username: 'Review Coach', email: 'coach.review@ballchart.com', password, role: 'coach', assignedTeamIds: [team._id] },
+        { username: 'Review Coach', email: 'coach.review@fivecourt.com', password, role: 'coach', assignedTeamIds: [team._id] },
         token
     );
     await send(
         'POST',
         '/auth/player/create',
-        { username: 'Review Player', email: 'player.review@ballchart.com', password, teamId: team._id, position: 'PG' },
+        { username: 'Review Player', email: 'player.review@fivecourt.com', password, teamId: team._id, position: 'PG' },
         token
     );
     console.log('Review accounts are ready.');

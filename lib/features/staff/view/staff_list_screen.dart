@@ -1,13 +1,13 @@
-import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/text_format.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/utils/text_format.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 import 'package:provider/provider.dart';
 import '../../management/viewmodel/academy_provider.dart';
-import 'package:ballchart/core/widgets/dialogues/CreateStaffDialog.dart';
-import 'package:ballchart/core/models/local_academy_models.dart';
-import 'package:ballchart/core/widgets/user_avatar.dart';
+import 'package:fivecourt/core/widgets/dialogues/CreateStaffDialog.dart';
+import 'package:fivecourt/core/models/local_academy_models.dart';
+import 'package:fivecourt/core/widgets/user_avatar.dart';
 
 class StaffListScreen extends StatefulWidget {
   const StaffListScreen({super.key});

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 import '../../../routes/routes_names.dart';
 import 'academy_setup_guide_sheet.dart';
 
@@ -7,7 +7,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
   final String role;
   const RegistrationSuccessScreen({super.key, required this.role});
 
-  // BallChart Design Colors
+  // FiveCourt Design Colors
   static Color get bgColor => AppColors.bg;
   static Color get cardColor => AppColors.surface; // slate-800
 

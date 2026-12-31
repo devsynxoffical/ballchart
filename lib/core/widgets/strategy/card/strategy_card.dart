@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/widgets/strategy/card/voice_explanation.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/widgets/strategy/card/voice_explanation.dart';
 
 import 'card_footer.dart';
 import 'coach_Info.dart';

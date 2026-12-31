@@ -1,27 +1,27 @@
 import 'dart:async';
-import 'package:ballchart/core/utils/text_format.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/text_format.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:provider/provider.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
-import 'package:ballchart/core/models/local_academy_models.dart';
-import 'package:ballchart/core/models/messaging_models.dart';
-import 'package:ballchart/core/repositories/messaging_repository.dart';
-import 'package:ballchart/core/services/api_service.dart';
-import 'package:ballchart/core/services/voice_note_service.dart';
-import 'package:ballchart/core/utils/mic_permission.dart';
-import 'package:ballchart/core/widgets/messaging/voice_note_bubble.dart';
+import 'package:fivecourt/core/models/local_academy_models.dart';
+import 'package:fivecourt/core/models/messaging_models.dart';
+import 'package:fivecourt/core/repositories/messaging_repository.dart';
+import 'package:fivecourt/core/services/api_service.dart';
+import 'package:fivecourt/core/services/voice_note_service.dart';
+import 'package:fivecourt/core/utils/mic_permission.dart';
+import 'package:fivecourt/core/widgets/messaging/voice_note_bubble.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:ballchart/features/messaging/widgets/chat_safety.dart';
-import 'package:ballchart/features/messaging/widgets/chat_participant_profile_sheet.dart';
-import 'package:ballchart/features/messaging/widgets/messaging_avatar.dart';
-import 'package:ballchart/features/player/view/player_detail_screen.dart';
-import 'package:ballchart/features/profile/viewmodel/profile_viewmodel.dart';
-import 'package:ballchart/features/inbox/viewmodel/inbox_viewmodel.dart';
-import 'package:ballchart/core/widgets/in_app_pdf_viewer_screen.dart';
+import 'package:fivecourt/features/messaging/widgets/chat_safety.dart';
+import 'package:fivecourt/features/messaging/widgets/chat_participant_profile_sheet.dart';
+import 'package:fivecourt/features/messaging/widgets/messaging_avatar.dart';
+import 'package:fivecourt/features/player/view/player_detail_screen.dart';
+import 'package:fivecourt/features/profile/viewmodel/profile_viewmodel.dart';
+import 'package:fivecourt/features/inbox/viewmodel/inbox_viewmodel.dart';
+import 'package:fivecourt/core/widgets/in_app_pdf_viewer_screen.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({

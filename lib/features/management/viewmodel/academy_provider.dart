@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:ballchart/core/models/local_academy_models.dart';
-import 'package:ballchart/core/services/api_service.dart';
-import 'package:ballchart/core/models/user_model.dart';
+import 'package:fivecourt/core/models/local_academy_models.dart';
+import 'package:fivecourt/core/services/api_service.dart';
+import 'package:fivecourt/core/models/user_model.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 
 class AcademyProvider extends ChangeNotifier {

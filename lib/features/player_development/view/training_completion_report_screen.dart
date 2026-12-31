@@ -1,16 +1,16 @@
-import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
 import 'dart:io';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:ballchart/core/models/development_models.dart';
-import 'package:ballchart/core/repositories/development_repository.dart';
-import 'package:ballchart/core/utils/share_utils.dart';
-import 'package:ballchart/features/player_development/player_development_theme.dart';
+import 'package:fivecourt/core/models/development_models.dart';
+import 'package:fivecourt/core/repositories/development_repository.dart';
+import 'package:fivecourt/core/utils/share_utils.dart';
+import 'package:fivecourt/features/player_development/player_development_theme.dart';
 
 /// Full-screen module: preview and share the PDF for one completed training assignment.
 class TrainingCompletionReportScreen extends StatefulWidget {

@@ -1,10 +1,11 @@
+import 'package:fivecourt/core/constants/brand.dart';
 import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import '../constants/basketball_strategy.dart';
 import '../models/strategy_model.dart';
 
-/// Professional BallChart strategy / playbook PDF export.
+/// Professional FiveCourt strategy / playbook PDF export.
 class StrategyPdfGenerator {
   static const PdfColor _ink = PdfColor.fromInt(0xFF111111);
   static const PdfColor _muted = PdfColor.fromInt(0xFF6B6B6B);
@@ -56,9 +57,9 @@ class StrategyPdfGenerator {
 
   static Future<Uint8List> generate(StrategyModel strategy) async {
     final pdf = pw.Document(
-      title: 'BallChart Strategy: ${_safe(strategy.title)}',
-      author: 'BallChart',
-      creator: 'BallChart',
+      title: '${Brand.name} Strategy: ${_safe(strategy.title)}',
+      author: Brand.name,
+      creator: Brand.name,
       subject: 'Strategy playbook report',
     );
 
@@ -211,7 +212,7 @@ class StrategyPdfGenerator {
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
                 pw.Text(
-                  'BALLCHART',
+                  Brand.nameUpper,
                   style: pw.TextStyle(
                     fontSize: 10,
                     fontWeight: pw.FontWeight.bold,
@@ -242,7 +243,7 @@ class StrategyPdfGenerator {
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
             pw.Text(
-              'BALLCHART  ·  STRATEGY REPORT',
+              '${Brand.nameUpper}  ·  STRATEGY REPORT',
               style: pw.TextStyle(
                 fontSize: 8,
                 fontWeight: pw.FontWeight.bold,
@@ -269,7 +270,7 @@ class StrategyPdfGenerator {
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
             pw.Text(
-              'BallChart',
+              Brand.name,
               style: const pw.TextStyle(fontSize: 8, color: _soft),
             ),
             pw.Text(
@@ -303,7 +304,7 @@ class StrategyPdfGenerator {
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
                 pw.Text(
-                  'BALLCHART STRATEGY REPORT',
+                  '${Brand.nameUpper} STRATEGY REPORT',
                   style: pw.TextStyle(
                     fontSize: 9,
                     fontWeight: pw.FontWeight.bold,

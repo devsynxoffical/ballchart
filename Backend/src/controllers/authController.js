@@ -708,8 +708,8 @@ const forgotAdminPassword = asyncHandler(async (req, res) => {
                 {
                     from: MAIL_FROM,
                     to: [admin.email],
-                    subject: 'Your BallChart reset code',
-                    text: `Your code to set a new BallChart password is ${code}. It works for ${RESET_MINUTES} minutes. If you did not ask for it, ignore this email.`,
+                    subject: 'Your FiveCourt reset code',
+                    text: `Your code to set a new FiveCourt password is ${code}. It works for ${RESET_MINUTES} minutes. If you did not ask for it, ignore this email.`,
                 },
                 { timeout: 15000, headers: { Authorization: `Bearer ${RESEND_API_KEY}` } }
             )

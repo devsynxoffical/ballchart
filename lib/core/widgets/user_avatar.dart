@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/services/api_service.dart';
-import 'package:ballchart/core/utils/avatar_url.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/services/api_service.dart';
+import 'package:fivecourt/core/utils/avatar_url.dart';
 
-export 'package:ballchart/core/utils/avatar_url.dart' show pickAvatarUrl;
+export 'package:fivecourt/core/utils/avatar_url.dart' show pickAvatarUrl;
 
-/// Shared BallChart profile avatar — resolves `/uploads/...` and falls back to initials.
+/// Shared FiveCourt profile avatar — resolves `/uploads/...` and falls back to initials.
 class UserAvatar extends StatelessWidget {
   const UserAvatar({
     super.key,

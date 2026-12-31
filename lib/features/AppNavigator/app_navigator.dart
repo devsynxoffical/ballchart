@@ -2,7 +2,7 @@ import 'dart:async' show unawaited;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:ballchart/core/widgets/app_exit_scope.dart';
+import 'package:fivecourt/core/widgets/app_exit_scope.dart';
 
 import '../home/view/home_screen.dart';
 import '../coach/home/view/coach_home_screen.dart';

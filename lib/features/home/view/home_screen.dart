@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/utils/text_format.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/utils/text_format.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 import 'package:provider/provider.dart';
 import '../../../core/widgets/home/header.dart';
 import '../../../features/management/viewmodel/academy_provider.dart';

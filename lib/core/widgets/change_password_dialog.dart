@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/core/repositories/profile_repository.dart';
-import 'package:ballchart/core/utils/app_messenger.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/core/repositories/profile_repository.dart';
+import 'package:fivecourt/core/utils/app_messenger.dart';
 
 Future<void> showChangePasswordDialog(BuildContext context) async {
   final oldCtrl = TextEditingController();

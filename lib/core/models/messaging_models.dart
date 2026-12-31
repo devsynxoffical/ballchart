@@ -1,4 +1,4 @@
-import 'package:ballchart/core/utils/avatar_url.dart';
+import 'package:fivecourt/core/utils/avatar_url.dart';
 
 int _toUnreadInt(dynamic raw) {
   if (raw is num) return raw.toInt().clamp(0, 999);

@@ -1,8 +1,9 @@
+import 'package:fivecourt/core/constants/brand.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
-import 'package:ballchart/routes/routes_names.dart';
+import 'package:fivecourt/core/constants/colors.dart';
+import 'package:fivecourt/routes/routes_names.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -82,7 +83,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        'BallChart',
+                        Brand.name,
                         style: TextStyle(
                           color: AppColors.inkPrimary,
                           fontSize: 18,

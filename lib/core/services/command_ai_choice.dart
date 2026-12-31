@@ -1,6 +1,7 @@
+import 'package:fivecourt/core/constants/brand.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 
 /// Whether a coach lets Google read the text of their play commands. Nothing is
 /// sent before they answer, and they can change it in Profile.
@@ -28,7 +29,7 @@ class CommandAiChoice {
         title: const Text('Use Google AI for commands?'),
         content: SingleChildScrollView(
           child: Text(
-            'BallChart can send the text of your play commands to Google (Gemini) to understand whole sentences. '
+            '${Brand.name} can send the text of your play commands to Google (Gemini) to understand whole sentences. '
             'Your voice recording and your name are not sent. Leave out names of players.\n\n'
             'Without it, commands are read on this device. Short ones like "P1 pass P2" work best then. '
             'You can change this in Profile.',

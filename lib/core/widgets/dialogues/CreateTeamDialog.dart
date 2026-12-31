@@ -1,17 +1,17 @@
-import 'package:ballchart/core/widgets/app_ui.dart';
+import 'package:fivecourt/core/widgets/app_ui.dart';
 import 'dart:convert';
-import 'package:ballchart/core/utils/text_format.dart';
+import 'package:fivecourt/core/utils/text_format.dart';
 import 'dart:typed_data';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:provider/provider.dart';
-import 'package:ballchart/features/management/viewmodel/academy_provider.dart';
-import 'package:ballchart/core/models/local_academy_models.dart';
-import 'package:ballchart/core/widgets/user_avatar.dart';
+import 'package:fivecourt/features/management/viewmodel/academy_provider.dart';
+import 'package:fivecourt/core/models/local_academy_models.dart';
+import 'package:fivecourt/core/widgets/user_avatar.dart';
 
 class CreateTeamDialog extends StatefulWidget {
   final FutureOr<void> Function(

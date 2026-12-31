@@ -1,6 +1,7 @@
+import 'package:fivecourt/core/constants/brand.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 import '../../../routes/routes_names.dart';
 import '../../auth/viewmodel/auth_viewmodel.dart';
 import '../../profile/viewmodel/profile_viewmodel.dart';
@@ -63,24 +64,13 @@ class _SplashScreenState extends State<SplashScreen> {
             children: [
               const Spacer(),
 
-              // Center Brand Emblem Card
-              Container(
-                width: 108,
-                height: 108,
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.border, width: 1.5),
-                  boxShadow: [
-                                      ],
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Image.asset(
-                    'basketball_icon.png',
-                    fit: BoxFit.cover,
-                  ),
+              // Logo
+              ClipRRect(
+                borderRadius: BorderRadius.circular(26),
+                child: Image.asset(
+                  'basketball_icon.png',
+                  width: 112,
+                  height: 112,
                 ),
               ),
               const SizedBox(height: 24),
@@ -89,7 +79,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'BallChart',
+                    Brand.name,
                     style: TextStyle(
                       color: AppColors.inkPrimary,
                       fontSize: 34,
@@ -123,16 +113,6 @@ class _SplashScreenState extends State<SplashScreen> {
                     valueColor:
                         AlwaysStoppedAnimation<Color>(AppColors.primary),
                   ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'Devsynx sports technology',
-                style: TextStyle(
-                  color: AppColors.inkMuted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0,
                 ),
               ),
             ],

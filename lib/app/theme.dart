@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 
 /// Material theme built from the active [AppPalette], so stock widgets
 /// (dialogs, inputs, sliders, switches, sheets, snack bars) match the

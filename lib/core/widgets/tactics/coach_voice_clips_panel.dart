@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ballchart/core/constants/colors.dart';
+import 'package:fivecourt/core/constants/colors.dart';
 
 import '../../models/tactical/tactical_voice_clip.dart';
 import '../messaging/voice_note_bubble.dart';

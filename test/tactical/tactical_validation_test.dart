@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ballchart/core/models/tactical/tactical_schema.dart';
-import 'package:ballchart/core/tactical/tactical_entities.dart';
-import 'package:ballchart/core/tactical/tactical_validation.dart';
+import 'package:fivecourt/core/models/tactical/tactical_schema.dart';
+import 'package:fivecourt/core/tactical/tactical_entities.dart';
+import 'package:fivecourt/core/tactical/tactical_validation.dart';
 
 void main() {
   test('validatePlaybook catches pass without ball', () {

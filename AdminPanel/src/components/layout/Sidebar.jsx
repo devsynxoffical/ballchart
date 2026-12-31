@@ -48,7 +48,7 @@ const Sidebar = ({ isCollapsed, toggleSidebar }) => {
                             exit={{ opacity: 0, width: 0 }}
                             className="text-2xl font-heading font-bold text-primary tracking-widest whitespace-nowrap overflow-hidden"
                         >
-                            BALLCHART
+                            FIVECOURT
                         </motion.h1>
                     )}
                 </AnimatePresence>
