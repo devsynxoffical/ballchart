@@ -182,16 +182,22 @@ async function ensureTeamConversation(team, scope) {
     if (!participants.length) return null;
 
     if (!conversation) {
-        conversation = await Conversation.create({
-            kind: 'team',
-            teamId: team._id,
-            teamName: team.name || 'Team chat',
-            managedBy: scope,
-            participants,
-            readBy,
-            lastMessagePreview: '',
-        });
-        return conversation;
+        // The team's own id, so two requests at once cannot make two chats.
+        try {
+            return await Conversation.create({
+                _id: team._id,
+                kind: 'team',
+                teamId: team._id,
+                teamName: team.name || 'Team chat',
+                managedBy: scope,
+                participants,
+                readBy,
+                lastMessagePreview: '',
+            });
+        } catch (error) {
+            if (error.code !== 11000) throw error;
+            return Conversation.findById(team._id);
+        }
     }
 
     conversation.teamName = team.name || conversation.teamName || 'Team chat';
